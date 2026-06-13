@@ -5,6 +5,122 @@ import * as THREE from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+const ICONS: Record<string, React.ReactNode> = {
+  scale: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3v17" /><path d="M7 20h10" /><path d="M4 7l8-2 8 2" />
+      <path d="M4 7l-2 5a2.5 2.5 0 0 0 4 0L4 7" />
+      <path d="M20 7l-2 5a2.5 2.5 0 0 0 4 0L20 7" />
+    </svg>
+  ),
+  brain: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 5a3 3 0 0 0-5 2 3 3 0 0 0-1 4 3 3 0 0 0 3 4h3z" />
+      <path d="M12 5a3 3 0 0 1 5 2 3 3 0 0 1 1 4 3 3 0 0 1-3 4h-3z" />
+      <path d="M12 5v14" />
+    </svg>
+  ),
+  hub: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="2.5" /><circle cx="12" cy="3.5" r="1.8" />
+      <circle cx="12" cy="20.5" r="1.8" /><circle cx="3.5" cy="12" r="1.8" />
+      <circle cx="20.5" cy="12" r="1.8" />
+      <path d="M12 9.5V5M12 19v-4.5M9.5 12H5M19 12h-4.5" />
+    </svg>
+  ),
+  search: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" />
+    </svg>
+  ),
+  sliders: (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h7M15 17h5" />
+      <circle cx="16" cy="7" r="2" /><circle cx="8" cy="12" r="2" />
+      <circle cx="13" cy="17" r="2" />
+    </svg>
+  ),
+  cube: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+      <path d="M12 3v18M4 7.5l8 4.5 8-4.5" />
+    </svg>
+  ),
+  gear: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 2v3M12 19v3M22 12h-3M5 12H2M19 5l-2 2M7 17l-2 2M19 19l-2-2M7 7L5 5" />
+    </svg>
+  ),
+  bolt: (
+    <svg viewBox="0 0 24 24">
+      <path d="M13 3 4 14h6l-1 7 9-11h-6z" />
+    </svg>
+  ),
+  flow: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="4" width="6" height="5" rx="1" />
+      <rect x="15" y="9" width="6" height="5" rx="1" />
+      <rect x="3" y="15" width="6" height="5" rx="1" />
+      <path d="M9 6.5h3a2 2 0 0 1 2 2v3M9 17.5h3a2 2 0 0 0 2-2v-3" />
+    </svg>
+  ),
+  doc: (
+    <svg viewBox="0 0 24 24">
+      <path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" />
+      <path d="M9 12h6M9 16h6" />
+    </svg>
+  ),
+  layers: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3 3 8l9 5 9-5z" /><path d="M3 13l9 5 9-5" />
+    </svg>
+  ),
+  eye: (
+    <svg viewBox="0 0 24 24">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+      <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  ),
+  terminal: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M7 9l3 3-3 3M13 15h4" />
+    </svg>
+  ),
+  network: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="6" cy="6" r="2" /><circle cx="18" cy="6" r="2" />
+      <circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" />
+      <circle cx="12" cy="12" r="2.4" />
+      <path d="M7.5 7.5l3 3M16.5 7.5l-3 3M7.5 16.5l3-3M16.5 16.5l-3-3" />
+    </svg>
+  ),
+  translate: (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 5h7M7.5 5v1.5C7.5 10 5.5 13 3 14M5 9c.5 2.5 3 4.5 5.5 5" />
+      <path d="M13 20l3.5-9 3.5 9M14.2 17h4.6" />
+    </svg>
+  ),
+  chat: (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 5h16v10H9l-4 4V5z" /><circle cx="9" cy="10" r="1.3" />
+      <path d="M13 12l2-2 2 2.5" />
+    </svg>
+  ),
+  chart: (
+    <svg viewBox="0 0 24 24">
+      <path d="M4 4v16h16" /><path d="M8 14l3-4 3 3 4-6" />
+    </svg>
+  ),
+  mic: (
+    <svg viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+    </svg>
+  ),
+};
+
 export default function Comic() {
   useEffect(() => {
     const reduceMotion = window.matchMedia(
@@ -772,6 +888,155 @@ export default function Comic() {
     };
   }, []);
 
+  const I = ICONS;
+  const PROJECTS = [
+    {
+      cat: "Legal AI",
+      title: "BharatLaw.ai",
+      icon: I.scale,
+      desc: "Production legal-AI platform for Indian law firms. Replaced a 7-stage LLM pipeline with a 2-call Gemini architecture — 25x cheaper NER on an 80-lakh judgment corpus, 98% document zero-failure.",
+      chips: ["Gemini 2.5", "Legal NER", "Multi-Agent"],
+      href: "",
+    },
+    {
+      cat: "Context",
+      title: "Memori",
+      icon: I.brain,
+      desc: "Intent-aware context management system that decides what an agent should remember, retrieve, and forget — keeping long-running LLM sessions coherent and cheap.",
+      chips: ["Context Eng.", "Memory", "LLM"],
+      href: "https://github.com/Vatsa10/memori",
+    },
+    {
+      cat: "Agents",
+      title: "AutoSteer",
+      icon: I.hub,
+      desc: "Multi-agent orchestration that routes every request through the right specialist across 42 agents — dynamic dispatch instead of one monolithic prompt.",
+      chips: ["Orchestration", "Routing", "Multi-Agent"],
+      href: "https://github.com/Vatsa10/AutoSteer",
+    },
+    {
+      cat: "Research",
+      title: "Deep Research",
+      icon: I.search,
+      desc: "Deep-research-as-a-service: multi-agent investigation with async DAG execution, parallel source gathering, and synthesised long-form answers.",
+      chips: ["Async DAG", "Multi-Agent", "RAG"],
+      href: "https://github.com/Vatsa10/Deep-Research",
+    },
+    {
+      cat: "SLM Training",
+      title: "AutoSLM",
+      icon: I.sliders,
+      desc: "Implementation of the Pioneer Agent paradigm — continual self-improvement of small language models in production, learning from their own deployment traffic.",
+      chips: ["SLM", "Continual", "RL Loop"],
+      href: "https://github.com/Vatsa10/autoslm",
+    },
+    {
+      cat: "Infra",
+      title: "TurboVecQuant",
+      icon: I.cube,
+      desc: "A vector index built on TurboQuant, written in Rust with Python bindings — quantised ANN search engineered for throughput and tight memory.",
+      chips: ["Rust", "ANN", "Quantization"],
+      href: "https://github.com/Vatsa10/turbovecquant",
+    },
+    {
+      cat: "From Scratch",
+      title: "Rustformer",
+      icon: I.gear,
+      desc: "A full transformer architecture implemented from scratch in Rust for inference research — attention, KV cache, and tokenizer, no framework crutches.",
+      chips: ["Rust", "Transformer", "Inference"],
+      href: "https://github.com/Vatsa10/Rustformer",
+    },
+    {
+      cat: "Automation",
+      title: "PersonAI",
+      icon: I.bolt,
+      desc: "Personal agent automating Gmail, Calendar, and Tasks through Google Workspace APIs with OAuth 2.1 — built on Groq, LangChain, and FastMCP.",
+      chips: ["LangChain", "FastMCP", "OAuth 2.1"],
+      href: "https://github.com/Vatsa10/PersonAI",
+    },
+    {
+      cat: "Workflows",
+      title: "FloWork",
+      icon: I.flow,
+      desc: "N8N-inspired agentic workflow platform with a visual node builder and AI conditional routing, on a LangGraph + Groq backend.",
+      chips: ["LangGraph", "Groq", "Visual Builder"],
+      href: "https://github.com/Vatsa10/FloWork",
+    },
+    {
+      cat: "Document AI",
+      title: "LegalOCR",
+      icon: I.doc,
+      desc: "Legal document parser with 22+ language OCR, semantic chunking, and Elasticsearch indexing for fast multilingual retrieval over scanned filings.",
+      chips: ["PaddleOCR", "FastAPI", "Elasticsearch"],
+      href: "https://github.com/Vatsa10/LegalOCR",
+    },
+    {
+      cat: "Memory",
+      title: "Synapse",
+      icon: I.layers,
+      desc: "Multi-channel AI memory unifying web, WhatsApp, email, and phone conversations into a single recall layer on Qdrant + Redis.",
+      chips: ["Qdrant", "Redis", "Next.js"],
+      href: "https://github.com/Vatsa10/Synapse",
+    },
+    {
+      cat: "Vision",
+      title: "Deepfake Detection",
+      icon: I.eye,
+      desc: "EfficientNetB7 + Bi-LSTM deepfake video detector. 2nd place at Tinkerthon 3.0, a 1-year SSIP Gujarat grant, and an IEEE Xplore publication.",
+      chips: ["EfficientNet", "Bi-LSTM", "IEEE"],
+      href: "https://github.com/Vatsa10/Deep-Fake-Video-Detection-System",
+    },
+    {
+      cat: "Dev Tooling",
+      title: "claude-multimodel",
+      icon: I.terminal,
+      desc: "Switch model providers — DeepSeek, Gemini, OpenAI, Groq, Anthropic — from inside Claude Code. One config, any backend, no lock-in.",
+      chips: ["TypeScript", "LLM Router", "CLI"],
+      href: "https://github.com/Vatsa10/claude-multimodel",
+    },
+    {
+      cat: "Framework",
+      title: "RustCrew",
+      icon: I.network,
+      desc: "Rust-native multi-agent orchestration framework, modelled on CrewAI — typed agents, roles, and task graphs with Rust-grade performance.",
+      chips: ["Rust", "Multi-Agent", "Framework"],
+      href: "https://github.com/Vatsa10/RustCrew",
+    },
+    {
+      cat: "Fine-Tune",
+      title: "Hindi2Guj-Qwen3.5",
+      icon: I.translate,
+      desc: "Fine-tuned Qwen3.5-0.8B for Hindi-to-Gujarati translation on ai4bharat IN22-Conv, using ZeRO distributed training with DeepSpeed and Accelerate.",
+      chips: ["Qwen3.5", "DeepSpeed", "ZeRO"],
+      href: "https://github.com/Vatsa10/Hindi2Guj-Qwen3.5",
+    },
+    {
+      cat: "RAG",
+      title: "MultiModal-RAG",
+      icon: I.chat,
+      desc: "Cross-modal retrieval pipeline over text, image, and document inputs — built for complex financial and policy corpora with unified embeddings.",
+      chips: ["Multimodal", "RAG", "Embeddings"],
+      href: "https://github.com/Vatsa10/MultiModal-RAG",
+    },
+    {
+      cat: "Finance",
+      title: "TradeXpert",
+      icon: I.chart,
+      desc: "Agentic financial intelligence platform with live market data and background analysis pipelines, orchestrated with Inngest on Next.js.",
+      chips: ["Agentic AI", "Inngest", "Next.js"],
+      href: "https://github.com/Vatsa10/TradeXpert",
+    },
+    {
+      cat: "On-Device",
+      title: "Taskify",
+      icon: I.mic,
+      desc: "High-performance, offline-first desktop app for real-time multilingual meeting transcription — Rust core, fully local, no cloud round-trips.",
+      chips: ["Rust", "ASR", "Offline"],
+      href: "https://github.com/Vatsa10/Taskify",
+    },
+  ];
+  const badgeClass = ["b-blue", "b-red", "b-yellow", "b-ink"];
+
   return (
     <>
       <div id="loader">
@@ -978,7 +1243,7 @@ export default function Comic() {
               </div>
               <div className="stats reveal">
                 <div className="stat">
-                  <div className="num" data-count="15" data-suffix="+">
+                  <div className="num" data-count="20" data-suffix="+">
                     0
                   </div>
                   <div className="lbl">Projects Shipped</div>
@@ -1012,94 +1277,39 @@ export default function Comic() {
               FROM RESEARCH TO <span className="accent-b">PRODUCTION</span>
             </h2>
             <div className="cards">
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #01</div>
-                <div className="glyph">⚖️</div>
-                <h3>BharatLaw.ai</h3>
-                <p>
-                  AI legal platform for Indian law firms. Replaced a 7-stage LLM
-                  pipeline with a 2-call Gemini architecture — 25× cheaper NER on
-                  an 80-lakh judgment corpus.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">Gemini 2.5</span>
-                  <span className="chip">NER</span>
-                  <span className="chip">Multi-Agent</span>
-                </div>
-              </div>
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #02</div>
-                <div className="glyph">🤖</div>
-                <h3>PersonAI</h3>
-                <p>
-                  Personal agent automating Gmail, Calendar, and Tasks through
-                  Google Workspace APIs with OAuth 2.1 — built on Groq, LangChain,
-                  and FastMCP.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">LangChain</span>
-                  <span className="chip">FastMCP</span>
-                  <span className="chip">OAuth 2.1</span>
-                </div>
-              </div>
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #03</div>
-                <div className="glyph">🕸️</div>
-                <h3>FloWork</h3>
-                <p>
-                  N8N-inspired agentic workflow platform with a visual node
-                  builder and AI conditional routing. LangGraph + Groq backend,
-                  Next.js front.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">LangGraph</span>
-                  <span className="chip">Groq</span>
-                  <span className="chip">Next.js</span>
-                </div>
-              </div>
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #04</div>
-                <div className="glyph">📄</div>
-                <h3>LegalOCR</h3>
-                <p>
-                  Legal document parser with 22+ language OCR, semantic chunking,
-                  and Elasticsearch indexing for fast multilingual retrieval.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">PaddleOCR</span>
-                  <span className="chip">FastAPI</span>
-                  <span className="chip">Elasticsearch</span>
-                </div>
-              </div>
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #05</div>
-                <div className="glyph">🧠</div>
-                <h3>Synapse</h3>
-                <p>
-                  Multi-channel AI memory unifying web, WhatsApp, email, and phone
-                  conversations into a single recall layer with Qdrant + Redis.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">Qdrant</span>
-                  <span className="chip">Redis</span>
-                  <span className="chip">Next.js</span>
-                </div>
-              </div>
-              <div className="card hoverable reveal">
-                <div className="badge">ISSUE #06</div>
-                <div className="glyph">🎬</div>
-                <h3>Deepfake Detection</h3>
-                <p>
-                  EfficientNetB7 + Bi-LSTM deepfake video detector. 2nd place at
-                  Tinkerthon 3.0, a 1-year SSIP Gujarat grant, and an IEEE Xplore
-                  publication.
-                </p>
-                <div className="chip-row">
-                  <span className="chip">EfficientNet</span>
-                  <span className="chip">Bi-LSTM</span>
-                  <span className="chip">IEEE</span>
-                </div>
-              </div>
+              {PROJECTS.map((p, i) => {
+                const Tag = p.href ? "a" : "div";
+                const linkProps = p.href
+                  ? {
+                      href: p.href,
+                      target: "_blank",
+                      rel: "noopener",
+                      "data-label": "VIEW REPO",
+                    }
+                  : {};
+                return (
+                  <Tag
+                    key={p.title}
+                    className="card hoverable reveal"
+                    {...(linkProps as Record<string, string>)}
+                  >
+                    <div className={`badge ${badgeClass[i % badgeClass.length]}`}>
+                      {p.cat}
+                    </div>
+                    <div className="glyph">{p.icon}</div>
+                    <h3>{p.title}</h3>
+                    <p>{p.desc}</p>
+                    <div className="chip-row">
+                      {p.chips.map((c) => (
+                        <span className="chip" key={c}>
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                    {p.href && <span className="repo-arrow">↗</span>}
+                  </Tag>
+                );
+              })}
             </div>
           </section>
 
