@@ -1111,11 +1111,6 @@ export default function Comic() {
         <i id="progFill"></i>
       </div>
 
-      <div className="hud hud-tl">
-        SYS // <b>VATSA.DEV</b>
-        <br />
-        NODE: BENGALURU-IN
-      </div>
       <div className="hud hud-br">
         WEB FIRED <b id="hudWeb">000%</b>
         <br />

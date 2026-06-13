@@ -78,10 +78,28 @@ nav{position:fixed;top:0;left:0;right:0;z-index:7500;display:flex;justify-conten
 /* ---------- layout ---------- */
 main{position:relative;z-index:2}
 section{position:relative;padding:clamp(90px,14vh,160px) clamp(20px,6vw,96px)}
-/* readable panel: keeps faint scene behind but text legible */
-section.panel{background:rgba(251,250,245,.95);backdrop-filter:blur(3px)}
-section.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ink)}
-section.contact.panel{background:rgba(251,250,245,.9)}
+/* readability over the live 3D scene WITHOUT hiding motion:
+   no background box — instead each text glyph carries a paper halo
+   so it stays legible over busy/dark/light areas, scene visible around it. */
+.halo,
+section.panel .eyebrow,
+section.panel .about-text p,
+section.panel .about-text .quote,
+section.panel .step h4,
+section.panel .step .role-meta,
+section.panel .step p,
+.hero-sub,
+.hero-tag,
+.hero-meta{
+  text-shadow:
+    0 0 4px var(--paper),0 0 4px var(--paper),
+    0 0 8px var(--paper),0 0 8px var(--paper),
+    0 0 14px var(--paper),0 1px 1px var(--paper);
+}
+/* bump body copy to full ink for stronger contrast over the scene */
+section.panel .about-text p{color:var(--ink)}
+section.panel .about-text p b{color:#000}
+section.panel .step p{color:var(--ink)}
 .skew-wrap{will-change:transform}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:14px;margin-bottom:28px;font-weight:500}
 .eyebrow::before{content:"";width:36px;height:3px;background:var(--red)}
