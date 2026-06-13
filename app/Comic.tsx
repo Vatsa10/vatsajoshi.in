@@ -140,6 +140,20 @@ const ICONS: Record<string, React.ReactNode> = {
       <path d="M10 9l5 3-5 3z" />
     </svg>
   ),
+  chip: (
+    <svg viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="1.5" />
+      <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3" />
+    </svg>
+  ),
+  headset: (
+    <svg viewBox="0 0 24 24">
+      <path d="M5 13v-1a7 7 0 0 1 14 0v1" />
+      <rect x="3" y="13" width="4" height="6" rx="1.5" />
+      <rect x="17" y="13" width="4" height="6" rx="1.5" />
+      <path d="M19 19a4 4 0 0 1-4 3h-2" />
+    </svg>
+  ),
 };
 
 export default function Comic() {
@@ -1048,12 +1062,20 @@ export default function Comic() {
       href: "https://github.com/Vatsa10/Taskify",
     },
     {
-      cat: "HR Agents",
-      title: "Hiring-Assistant",
-      icon: I.people,
-      desc: "Agentic recruitment chatbot that screens candidates, generates dynamic technical assessments, and scores responses with sentiment-aware evaluation.",
-      chips: ["CrewAI", "Gemini", "Streamlit"],
-      href: "https://github.com/Vatsa10/Hiring-Assistant",
+      cat: "Edge AI",
+      title: "fn-gemma",
+      icon: I.chip,
+      desc: "Hybrid AI router orchestrating Google's on-device FunctionGemma-270M alongside cloud Gemini — function-calling stays local until a task needs the big model, cutting latency and cost.",
+      chips: ["FunctionGemma", "On-Device", "Routing"],
+      href: "https://github.com/Vatsa10/fn-gemma",
+    },
+    {
+      cat: "Support Agent",
+      title: "Resolve",
+      icon: I.headset,
+      desc: "Agentic AI support operator that actually resolves tickets — tool-using agents that read context, take action across systems, and close the loop instead of deflecting.",
+      chips: ["Agentic AI", "Tool Use", "Support"],
+      href: "https://github.com/Vatsa10/Support-Agent",
     },
     {
       cat: "Voice Agent",
@@ -1062,14 +1084,6 @@ export default function Comic() {
       desc: "Voice-first inbox assistant that reads, summarises, stars, and composes email hands-free — LangGraph orchestration over Deepgram and the Gmail API.",
       chips: ["LangGraph", "Deepgram", "Gmail API"],
       href: "https://github.com/Vatsa10/email-ai-agent",
-    },
-    {
-      cat: "Video AI",
-      title: "Video-AI",
-      icon: I.play,
-      desc: "A system that understands video — frame and audio grounding for search, summarisation, and question answering over long-form footage.",
-      chips: ["Vision", "Multimodal", "LLM"],
-      href: "https://github.com/Vatsa10/video-ai",
     },
   ];
   const badgeClass = ["b-blue", "b-red", "b-yellow", "b-ink"];
