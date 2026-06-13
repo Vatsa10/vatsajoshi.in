@@ -313,51 +313,114 @@ export default function Comic() {
     }
     scene.add(clouds);
 
-    /* ---------- HERO SILHOUETTE ---------- */
+    /* ---------- HERO: EXTRUDED VECTOR SILHOUETTE (paper-cut comic hero) ----------
+       Real 2D shapes (capsule limbs, circle joints) extruded with a clean bevel,
+       assembled into a crouched web-firing pose, then stood up facing the camera. */
+    const BLUE = 0x2342d6;
     const hero = new THREE.Group();
     const inkMat = new THREE.MeshBasicMaterial({ color: INK });
-    function part(
-      geom: THREE.BufferGeometry,
+    const blueMat = new THREE.MeshBasicMaterial({ color: BLUE });
+    const redMat = new THREE.MeshBasicMaterial({ color: RED });
+
+    function roundRect(w: number, h: number, r: number) {
+      const s = new THREE.Shape();
+      const x = -w / 2,
+        y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+      s.lineTo(x + w, y + h - r);
+      s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+      s.lineTo(x + r, y + h);
+      s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+      s.lineTo(x, y + r);
+      s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+      return s;
+    }
+    function circleShape(r: number) {
+      const s = new THREE.Shape();
+      s.absarc(0, 0, r, 0, Math.PI * 2, false);
+      return s;
+    }
+    function ringShape(ro: number, ri: number) {
+      const s = circleShape(ro);
+      const h = new THREE.Path();
+      h.absarc(0, 0, ri, 0, Math.PI * 2, true);
+      s.holes.push(h);
+      return s;
+    }
+    const EX = {
+      depth: 0.26,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.04,
+      bevelSegments: 2,
+    };
+    const FLAT = { depth: 0.06, bevelEnabled: false };
+    function piece(
+      shape: THREE.Shape,
       x: number,
       y: number,
-      z: number,
-      rx = 0,
-      ry = 0,
       rz = 0,
-      sx = 1,
-      sy = 1,
-      sz = 1
+      mat: THREE.Material = inkMat,
+      zoff = 0,
+      flat = false
     ) {
-      const m = new THREE.Mesh(geom, inkMat);
-      m.position.set(x, y, z);
-      m.rotation.set(rx, ry, rz);
-      m.scale.set(sx, sy, sz);
+      const g = new THREE.ExtrudeGeometry(shape, flat ? FLAT : EX);
+      g.translate(0, 0, -(flat ? FLAT.depth : EX.depth) / 2);
+      const m = new THREE.Mesh(g, mat);
+      m.position.set(x, y, zoff);
+      m.rotation.z = rz;
       hero.add(m);
       return m;
     }
-    part(new THREE.SphereGeometry(0.34, 14, 14), 0.12, 1.62, 0, 0, 0, 0, 1, 0.92, 1);
-    part(new THREE.CylinderGeometry(0.26, 0.34, 0.95, 10), -0.08, 0.95, 0, 0, 0, 0.5);
-    part(new THREE.CylinderGeometry(0.11, 0.13, 0.85, 8), -0.42, 0.42, 0.16, 0, 0, 1.25);
-    part(new THREE.CylinderGeometry(0.09, 0.11, 0.8, 8), -0.95, 0.18, 0.16, 0, 0, -0.9);
-    part(new THREE.CylinderGeometry(0.11, 0.13, 0.8, 8), -0.1, 0.36, -0.18, 0, 0, 0.35);
-    part(new THREE.CylinderGeometry(0.09, 0.11, 0.75, 8), 0.12, 0.0, -0.18, 0, 0, -0.15);
-    part(new THREE.BoxGeometry(0.34, 0.12, 0.16), 0.16, -0.36, -0.18);
-    part(new THREE.BoxGeometry(0.34, 0.12, 0.16), -1.2, -0.1, 0.16);
-    part(new THREE.CylinderGeometry(0.09, 0.1, 0.8, 8), 0.58, 1.45, 0.05, 0, 0, -1.35);
-    part(new THREE.SphereGeometry(0.12, 10, 10), 0.98, 1.62, 0.05);
-    part(new THREE.CylinderGeometry(0.08, 0.09, 0.6, 8), -0.28, 1.15, -0.22, 0, 0, 0.9);
-    part(new THREE.SphereGeometry(0.1, 10, 10), -0.52, 0.88, -0.22);
-    hero.scale.setScalar(2.2);
+    // a limb = vertical capsule (rounded rect), centred, rotated into place
+    const limb = (len: number, r: number) => roundRect(2 * r, len + 2 * r, r);
+
+    // ---- body (ink) ----
+    piece(limb(0.62, 0.28), 0.01, 1.28, 0.02); // torso
+    piece(limb(0.32, 0.16), 0, 0.9, Math.PI / 2); // hips
+    // firing arm (raised toward emitter, upper-right)
+    piece(limb(0.36, 0.11), 0.475, 1.66, -1.345); // upper
+    piece(limb(0.36, 0.09), 0.8, 1.8, -0.983); // fore
+    piece(circleShape(0.16), 0.3, 1.62); // shoulder R
+    piece(circleShape(0.11), 0.65, 1.7); // elbow R
+    // support arm (lowered, left)
+    piece(limb(0.42, 0.1), -0.39, 1.4, 2.64); // upper
+    piece(limb(0.26, 0.085), -0.52, 1.07, 2.94); // fore
+    piece(circleShape(0.16), -0.28, 1.6); // shoulder L
+    piece(circleShape(0.11), -0.5, 1.2); // elbow L
+    piece(circleShape(0.1), -0.55, 0.95); // hand L
+    // right leg (forward, planted)
+    piece(limb(0.34, 0.13), 0.24, 0.67, -2.81); // thigh
+    piece(limb(0.4, 0.11), 0.3, 0.28, Math.PI); // shin
+    piece(circleShape(0.13), 0.3, 0.5); // knee R
+    piece(limb(0.3, 0.09), 0.42, 0.05, Math.PI / 2); // foot R
+    // left leg (braced back)
+    piece(limb(0.34, 0.13), -0.27, 0.67, 2.76); // thigh
+    piece(limb(0.4, 0.11), -0.4, 0.28, 3.0); // shin
+    piece(circleShape(0.13), -0.34, 0.5); // knee L
+    piece(limb(0.3, 0.09), -0.5, 0.05, Math.PI / 2); // foot L
+    // head + antenna
+    piece(circleShape(0.33), 0.08, 1.92); // head
+    piece(limb(0.3, 0.03), 0.08, 2.4); // antenna
+    piece(circleShape(0.06), 0.08, 2.58, 0, redMat, 0.04); // antenna tip
+    // ---- accents (slightly forward so they read on the silhouette) ----
+    piece(roundRect(0.26, 0.12, 0.06), 0.22, 1.96, -0.25, blueMat, 0.14, true); // visor
+    piece(circleShape(0.1), 0.2, 1.32, 0, redMat, 0.14, true); // chest core
+    piece(circleShape(0.14), 0.95, 1.9, 0, redMat, 0.16, true); // emitter
+    piece(ringShape(0.22, 0.16), 0.95, 1.9, 0, blueMat, 0.1, true); // emitter ring
+    hero.scale.setScalar(1.8);
     const perch = new THREE.Vector3(
       heroBuilding.position.x - 0.4,
       heroBuilding.position.y + HERO_BH / 2 + 0.25,
       heroBuilding.position.z + 1.2
     );
     hero.position.copy(perch);
-    const HERO_BASE_ROT = 2.75;
+    const HERO_BASE_ROT = 0.18; // face the camera (cutout reads as a clean silhouette)
     hero.rotation.y = HERO_BASE_ROT;
     scene.add(hero);
-    const handLocal = new THREE.Vector3(0.98, 1.62, 0.05);
+    const handLocal = new THREE.Vector3(0.95, 1.9, 0.16);
     function handWorld() {
       return hero.localToWorld(handLocal.clone());
     }
