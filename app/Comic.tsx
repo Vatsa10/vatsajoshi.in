@@ -1199,48 +1199,60 @@ export default function Comic() {
             Contact
           </a>
         </div>
-        <div className="nav-mini">
+        <div className="nav-right">
+          {/* desktop: matching LinkedIn + GitHub pills (LinkedIn first) */}
           <a
-            className="icon-btn hoverable"
+            className="nav-cta nav-cta-li hoverable"
             href="https://linkedin.com/in/vatsa-joshi"
             target="_blank"
             rel="noopener"
-            aria-label="LinkedIn"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.4 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.56-2.3 3.2V21H9z" />
-            </svg>
+            in/vatsa-joshi ↗
           </a>
           <a
-            className="icon-btn gh-only hoverable"
+            className="nav-cta hoverable"
             href="https://github.com/Vatsa10"
             target="_blank"
             rel="noopener"
-            aria-label="GitHub"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.16.58.67.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2z" />
-            </svg>
+            github.com/Vatsa10 ↗
           </a>
-          <button
-            className={`hamb${menuOpen ? " open" : ""}`}
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <i></i>
-            <i></i>
-            <i></i>
-          </button>
+          {/* mobile: small icon buttons + hamburger */}
+          <div className="nav-mini">
+            <a
+              className="icon-btn hoverable"
+              href="https://linkedin.com/in/vatsa-joshi"
+              target="_blank"
+              rel="noopener"
+              aria-label="LinkedIn"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.4 8.65 21 11 21 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.56-2.3 3.2V21H9z" />
+              </svg>
+            </a>
+            <a
+              className="icon-btn hoverable"
+              href="https://github.com/Vatsa10"
+              target="_blank"
+              rel="noopener"
+              aria-label="GitHub"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.16.58.67.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2z" />
+              </svg>
+            </a>
+            <button
+              className={`hamb${menuOpen ? " open" : ""}`}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <i></i>
+              <i></i>
+              <i></i>
+            </button>
+          </div>
         </div>
-        <a
-          className="nav-cta hoverable"
-          href="https://github.com/Vatsa10"
-          target="_blank"
-          rel="noopener"
-        >
-          github.com/Vatsa10 ↗
-        </a>
       </nav>
       <div className={`mobile-menu${menuOpen ? " open" : ""}`}>
         <a href="#about" onClick={() => setMenuOpen(false)}>

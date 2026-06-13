@@ -75,13 +75,13 @@ nav{position:fixed;top:0;left:0;right:0;z-index:7500;display:flex;justify-conten
 .nav-cta{font-family:'Bangers',cursive;font-size:16px;letter-spacing:.08em;border:3px solid var(--ink);padding:8px 20px;border-radius:99px;color:var(--ink);background:var(--yellow);box-shadow:3px 3px 0 var(--ink);transition:.25s}
 .nav-cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 
-/* nav icon buttons (LinkedIn always; GitHub-icon + hamburger are mobile-only) */
-.nav-mini{display:flex;align-items:center;gap:9px}
+/* right-side nav group: desktop pills (LinkedIn + GitHub) / mobile icons + hamburger */
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-mini{display:none;align-items:center;gap:9px}
 .icon-btn{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--ink);transition:.2s}
 .icon-btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink);background:var(--yellow)}
 .icon-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .icon-btn svg{width:17px;height:17px}
-.gh-only{display:none}
 .hamb{width:38px;height:36px;display:none;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);box-shadow:2px 2px 0 var(--ink);cursor:pointer;padding:0}
 .hamb i{display:block;width:18px;height:2.5px;background:var(--ink);border-radius:2px;transition:transform .3s,opacity .2s}
 .hamb.open i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
@@ -244,9 +244,12 @@ footer{position:relative;z-index:2;border-top:3px solid var(--ink);padding:30px 
   nav{padding:12px 16px}
   .nav-logo{font-size:20px}
   .nav-cta{display:none}
-  .gh-only{display:inline-flex}
+  .nav-mini{display:flex}
   .hamb{display:flex}
   .mobile-menu{display:flex}
+  /* faster but still readable marquee on mobile */
+  .m-fwd .marquee-track{animation-duration:12s}
+  .m-rev .marquee-track{animation-duration:14s}
   .hero{padding-top:108px;min-height:92svh}
   .hero h1{font-size:clamp(42px,13.5vw,90px)}
   .hero-sub{margin-top:26px}
