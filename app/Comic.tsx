@@ -119,6 +119,27 @@ const ICONS: Record<string, React.ReactNode> = {
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
     </svg>
   ),
+  people: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20c0-3.5 3-5 6-5s6 1.5 6 5" />
+      <circle cx="17" cy="9" r="2.2" />
+      <path d="M16 14c3 .3 5 1.8 5 6" />
+    </svg>
+  ),
+  mail: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="6" width="13" height="12" rx="2" />
+      <path d="M3 8l6.5 5L16 8" />
+      <path d="M19 9a4 4 0 0 1 0 6M21.5 7a7 7 0 0 1 0 10" />
+    </svg>
+  ),
+  play: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M10 9l5 3-5 3z" />
+    </svg>
+  ),
 };
 
 export default function Comic() {
@@ -891,14 +912,6 @@ export default function Comic() {
   const I = ICONS;
   const PROJECTS = [
     {
-      cat: "Legal AI",
-      title: "BharatLaw.ai",
-      icon: I.scale,
-      desc: "Production legal-AI platform for Indian law firms. Replaced a 7-stage LLM pipeline with a 2-call Gemini architecture — 25x cheaper NER on an 80-lakh judgment corpus, 98% document zero-failure.",
-      chips: ["Gemini 2.5", "Legal NER", "Multi-Agent"],
-      href: "",
-    },
-    {
       cat: "Context",
       title: "Memori",
       icon: I.brain,
@@ -1033,6 +1046,30 @@ export default function Comic() {
       desc: "High-performance, offline-first desktop app for real-time multilingual meeting transcription — Rust core, fully local, no cloud round-trips.",
       chips: ["Rust", "ASR", "Offline"],
       href: "https://github.com/Vatsa10/Taskify",
+    },
+    {
+      cat: "HR Agents",
+      title: "Hiring-Assistant",
+      icon: I.people,
+      desc: "Agentic recruitment chatbot that screens candidates, generates dynamic technical assessments, and scores responses with sentiment-aware evaluation.",
+      chips: ["CrewAI", "Gemini", "Streamlit"],
+      href: "https://github.com/Vatsa10/Hiring-Assistant",
+    },
+    {
+      cat: "Voice Agent",
+      title: "Email Voice AI",
+      icon: I.mail,
+      desc: "Voice-first inbox assistant that reads, summarises, stars, and composes email hands-free — LangGraph orchestration over Deepgram and the Gmail API.",
+      chips: ["LangGraph", "Deepgram", "Gmail API"],
+      href: "https://github.com/Vatsa10/email-ai-agent",
+    },
+    {
+      cat: "Video AI",
+      title: "Video-AI",
+      icon: I.play,
+      desc: "A system that understands video — frame and audio grounding for search, summarisation, and question answering over long-form footage.",
+      chips: ["Vision", "Multimodal", "LLM"],
+      href: "https://github.com/Vatsa10/video-ai",
     },
   ];
   const badgeClass = ["b-blue", "b-red", "b-yellow", "b-ink"];
@@ -1216,7 +1253,7 @@ export default function Comic() {
           </div>
 
           {/* ABOUT */}
-          <section id="about">
+          <section id="about" className="panel">
             <div className="eyebrow reveal">01 — Who is Vatsa</div>
             <h2 className="h2 flip3d">
               CS STUDENT TURNED <span className="accent">AI ENGINEER</span>
@@ -1271,7 +1308,7 @@ export default function Comic() {
           </section>
 
           {/* PROJECTS */}
-          <section id="work">
+          <section id="work" className="panel">
             <div className="eyebrow reveal">02 — Selected Projects</div>
             <h2 className="h2 flip3d">
               FROM RESEARCH TO <span className="accent-b">PRODUCTION</span>
@@ -1314,7 +1351,7 @@ export default function Comic() {
           </section>
 
           {/* EXPERIENCE */}
-          <section id="process">
+          <section id="process" className="panel">
             <div className="eyebrow reveal">03 — Experience</div>
             <h2 className="h2 flip3d">
               FOUR TEAMS, <span className="accent">ONE</span> THROUGH-LINE
@@ -1369,7 +1406,7 @@ export default function Comic() {
           </section>
 
           {/* CONTACT */}
-          <section id="contact" className="contact">
+          <section id="contact" className="contact panel">
             <div className="eyebrow reveal" style={{ justifyContent: "center" }}>
               04 — Let&apos;s Build
             </div>
