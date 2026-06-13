@@ -401,15 +401,12 @@ export default function Comic() {
     piece(limb(0.4, 0.11), -0.4, 0.28, 3.0); // shin
     piece(circleShape(0.13), -0.34, 0.5); // knee L
     piece(limb(0.3, 0.09), -0.5, 0.05, Math.PI / 2); // foot L
-    // head + antenna
+    // head
     piece(circleShape(0.33), 0.08, 1.92); // head
-    piece(limb(0.3, 0.03), 0.08, 2.4); // antenna
-    piece(circleShape(0.06), 0.08, 2.58, 0, redMat, 0.04); // antenna tip
-    // ---- accents (slightly forward so they read on the silhouette) ----
-    piece(roundRect(0.26, 0.12, 0.06), 0.22, 1.96, -0.25, blueMat, 0.14, true); // visor
-    piece(circleShape(0.1), 0.2, 1.32, 0, redMat, 0.14, true); // chest core
-    piece(circleShape(0.14), 0.95, 1.9, 0, redMat, 0.16, true); // emitter
-    piece(ringShape(0.22, 0.16), 0.95, 1.9, 0, blueMat, 0.1, true); // emitter ring
+    // ---- accents: clean eye-visor + the meaningful firing emitter only ----
+    piece(roundRect(0.28, 0.07, 0.035), 0.1, 1.97, -0.06, blueMat, 0.2, true); // eye visor slit
+    piece(circleShape(0.14), 0.95, 1.9, 0, redMat, 0.2, true); // emitter
+    piece(ringShape(0.22, 0.16), 0.95, 1.9, 0, blueMat, 0.14, true); // emitter ring
     hero.scale.setScalar(1.8);
     const perch = new THREE.Vector3(
       heroBuilding.position.x - 0.4,
@@ -636,8 +633,11 @@ export default function Comic() {
       const dt = clock.getDelta(),
         t = clock.getElapsedTime();
 
-      hero.position.y = perch.y + Math.sin(t * 1.6) * 0.04;
-      hero.rotation.y = HERO_BASE_ROT + Math.sin(t * 0.5) * 0.05 + mouse.x * 0.15;
+      // visible idle: bob, balance-sway, and a slow aim drift so the droid clearly moves
+      hero.position.y = perch.y + Math.sin(t * 1.5) * 0.13 - 0.04;
+      hero.position.x = perch.x + Math.sin(t * 0.7) * 0.06;
+      hero.rotation.y = HERO_BASE_ROT + Math.sin(t * 0.6) * 0.13 + mouse.x * 0.2;
+      hero.rotation.z = Math.sin(t * 0.9) * 0.035;
       moon.lookAt(camera.position);
       const mp = 1 + Math.sin(t * 1.2) * 0.015;
       moon.scale.set(mp, mp, mp);
@@ -1182,7 +1182,7 @@ export default function Comic() {
 
       <nav>
         <a className="nav-logo hoverable" href="#top">
-          VATSA<span>.DEV</span>
+          Vatsa<span>.Joshi</span>
         </a>
         <div className="nav-links">
           <a className="hoverable" href="#about">
