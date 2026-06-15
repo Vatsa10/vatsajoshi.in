@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { GithubLogo, LinkedinLogo } from "@phosphor-icons/react";
 
 const NAV_LINKS = [
   { href: "/projects", label: "Projects" },
@@ -41,8 +42,9 @@ export default function Nav() {
               rel="noopener"
               className="nav-cta no-line"
               style={{ borderRight: "none" }}
+              aria-label="LinkedIn"
             >
-              <span className="cta-label">[ LI ]</span>
+              <LinkedinLogo size={16} weight="fill" color="#fff" />
             </a>
             <a
               href="https://github.com/Vatsa10"
@@ -50,8 +52,9 @@ export default function Nav() {
               rel="noopener"
               className="nav-cta no-line"
               style={{ borderRight: "none" }}
+              aria-label="GitHub"
             >
-              <span className="cta-label">[ GH ]</span>
+              <GithubLogo size={16} weight="fill" color="#fff" />
             </a>
             <button
               className={`hamburger${menuOpen ? " open" : ""}`}
