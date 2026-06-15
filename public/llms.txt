@@ -4,10 +4,17 @@
 > multi-agent systems, retrieval-augmented generation (RAG), and deep-learning
 > models end to end — data, model, agent, API, and deployment.
 
+## Site Structure
+
+- Home: https://vatsajoshi.in
+- Projects: https://vatsajoshi.in/projects (20 projects)
+- Experience: https://vatsajoshi.in/experience (4 roles, awards, publications)
+- About: https://vatsajoshi.in/about (bio, skills, contact)
+
 ## Summary
 
 Vatsa Joshi is a final-year B.Tech Computer Science student at Navrachana
-University (Vadodara, graduating Sep 2026) and an AI/ML engineer who has shipped
+University (Vadodara, graduating 2026) and an AI/ML engineer who has shipped
 across four engineering teams: Promact, Hiraeth Tech, Prodigal AI, and Sparks To
 Ideas. Notable production impact: reduced legal NER extraction cost 25x on an
 80-lakh judgment corpus and achieved 98% document-level zero-failure across

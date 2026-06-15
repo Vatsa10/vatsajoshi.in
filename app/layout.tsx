@@ -1,5 +1,21 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 const SITE = "https://vatsajoshi.in";
 
@@ -10,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Vatsa Joshi",
   },
   description:
-    "Vatsa Joshi is an AI/ML engineer in Bengaluru, India, building production LLM pipelines, multi-agent systems, RAG, and deep-learning models. Cut legal NER cost 25x at 80-lakh scale, fine-tuned transformers, IEEE-published deepfake detection.",
+    "Vatsa Joshi is an AI/ML engineer in Bengaluru, building production LLM pipelines, multi-agent systems, RAG, and deep-learning models. 20+ shipped projects, IEEE published.",
   keywords: [
     "Vatsa Joshi",
     "AI Engineer",
@@ -27,14 +43,10 @@ export const metadata: Metadata = {
     "Fine-tuning",
     "Bengaluru",
     "India",
-    "AI Engineer India",
-    "Vatsa Joshi portfolio",
   ],
   authors: [{ name: "Vatsa Joshi", url: SITE }],
   creator: "Vatsa Joshi",
   publisher: "Vatsa Joshi",
-  applicationName: "Vatsa Joshi Portfolio",
-  category: "technology",
   alternates: {
     canonical: SITE,
   },
@@ -43,7 +55,7 @@ export const metadata: Metadata = {
     siteName: "Vatsa Joshi",
     title: "Vatsa Joshi — AI / ML Engineer",
     description:
-      "AI/ML engineer building production LLM agents, RAG, and deep-learning systems. 20+ shipped projects, IEEE publication, 4 engineering roles.",
+      "AI/ML engineer building production LLM agents, RAG, and deep-learning systems. 20+ shipped projects, IEEE publication.",
     url: SITE,
     locale: "en_IN",
     firstName: "Vatsa",
@@ -55,7 +67,6 @@ export const metadata: Metadata = {
     title: "Vatsa Joshi — AI / ML Engineer",
     description:
       "AI/ML engineer building production LLM agents, RAG, and deep-learning systems. 20+ shipped projects, IEEE publication.",
-    creator: "@Vatsa10",
   },
   robots: {
     index: true,
@@ -143,24 +154,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <div className="halftone" />
+        <Nav />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

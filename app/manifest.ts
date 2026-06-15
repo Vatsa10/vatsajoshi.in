@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "AI/ML engineer building production LLM agents, RAG, and deep-learning systems.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FBFAF5",
-    theme_color: "#E0202F",
+    background_color: "#ffffff",
+    theme_color: "#3291ff",
     icons: [
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
     ],
