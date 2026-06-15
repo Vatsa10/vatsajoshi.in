@@ -8,8 +8,8 @@
   --paper-raised: #EBE9E3;
   --paper-muted: #DEDCD5;
   --ink: #0A0A0A;
-  --ink-soft: #1A1A1A;
-  --ink-muted: #333333;
+  --ink-soft: #0A0A0A;
+  --ink-muted: #0A0A0A;
   --accent: #1A56DB;
   --accent-hover: #1648BA;
   --alert: #E61919;
@@ -83,7 +83,7 @@ h1, h2, h3, h4 {
 }
 
 p {
-  color: var(--ink-soft);
+  color: var(--ink);
   max-width: 65ch;
   line-height: 1.5;
 }
@@ -156,7 +156,7 @@ hr {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
 .nav-links a {
@@ -379,7 +379,7 @@ hr {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
   margin-bottom: 24px;
   padding: 6px 12px;
   border: var(--border-w) solid var(--ink);
@@ -411,7 +411,7 @@ hr {
 .hero-sub {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   max-width: 520px;
   margin-top: 28px;
   line-height: 1.6;
@@ -444,7 +444,7 @@ hr {
   font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--ink-muted);
+  color: var(--ink);
   text-transform: uppercase;
   writing-mode: vertical-rl;
   pointer-events: none;
@@ -491,7 +491,7 @@ hr {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
   margin-top: 4px;
 }
 
@@ -580,7 +580,7 @@ hr {
 .project-card-desc {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   line-height: 1.5;
   flex: 1;
   margin-bottom: 16px;
@@ -602,7 +602,7 @@ hr {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--paper-raised);
-  color: var(--ink-muted);
+  color: var(--ink);
   border: var(--border-w) solid var(--ink-muted);
 }
 
@@ -646,7 +646,7 @@ hr {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -680,7 +680,7 @@ hr {
   border-bottom: none;
   border-left: none;
   background: var(--paper);
-  color: var(--ink-muted);
+  color: var(--ink);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -757,7 +757,7 @@ hr {
 .timeline-company {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   margin: 4px 0 8px;
@@ -766,7 +766,7 @@ hr {
 .timeline-desc {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--ink);
   line-height: 1.5;
   max-width: 580px;
 }
@@ -813,7 +813,7 @@ hr {
 .pub-doi {
   font-family: var(--font-mono);
   font-size: 0.5625rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   margin-top: 4px;
 }
 
@@ -857,7 +857,7 @@ hr {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: var(--paper-raised);
-  color: var(--ink-soft);
+  color: var(--ink);
   border: var(--border-w) solid var(--ink-muted);
 }
 
@@ -925,7 +925,7 @@ hr {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
 .footer-links a {
@@ -948,7 +948,7 @@ hr {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
 /* ── Page Header ── */
@@ -983,7 +983,7 @@ hr {
 .page-header-sub {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   max-width: 500px;
@@ -1087,14 +1087,14 @@ hr {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink);
   margin-top: 6px;
 }
 
 .bento-text {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   letter-spacing: 0.04em;
   line-height: 1.5;
 }
@@ -1180,7 +1180,7 @@ hr {
 .stack-card-desc {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   max-width: 560px;
@@ -1237,7 +1237,7 @@ hr {
 .pan-slide-sub {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1322,7 +1322,7 @@ hr {
   font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--ink-muted);
+  color: var(--ink);
   text-transform: uppercase;
   line-height: 1.8;
 }

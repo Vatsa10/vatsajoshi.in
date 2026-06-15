@@ -12,8 +12,8 @@ export default {
         },
         ink: {
           DEFAULT: "#0A0A0A",
-          soft: "#1A1A1A",
-          muted: "#333333",
+          soft: "#0A0A0A",
+          muted: "#0A0A0A",
         },
         accent: {
           DEFAULT: "#1A56DB",

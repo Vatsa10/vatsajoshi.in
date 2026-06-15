@@ -245,7 +245,7 @@ export default function HomePage() {
         </div>
 
         <div className="hero-bracket">
-          <span>[ B.TECH CSE · NAVRACHANA UNIV. ]</span>
+          <span>[ B.TECH CSE · GRADUATED 2026 ]</span>
           <span>[ 20+ PROJECTS · 4 ROLES ]</span>
           <span>[ IEEE PUBLISHED ]</span>
         </div>
@@ -348,11 +348,11 @@ export default function HomePage() {
           {/* Cell 7: 4 teams + circuit pattern */}
           <div className="bento-cell pattern-circuit">
             <ScrollReveal delay={0.3}>
-              <div className="bento-stat" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>
+              <div className="bento-stat" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)", color: "var(--ink)" }}>
                 4 TEAMS
               </div>
-              <div className="bento-label">Engineering Roles</div>
-              <p className="bento-text" style={{ marginTop: 6 }}>
+              <div className="bento-label" style={{ color: "var(--ink)" }}>Engineering Roles</div>
+              <p className="bento-text" style={{ marginTop: 6, color: "var(--ink)" }}>
                 Promact · Prodigal AI · Hiraeth Tech · Sparks To Ideas
               </p>
             </ScrollReveal>
@@ -361,10 +361,10 @@ export default function HomePage() {
           {/* Cell 8: Speed lines + graduation */}
           <div className="bento-cell pattern-speed">
             <ScrollReveal delay={0.2} direction="left">
-              <div className="bracket-block" style={{ textAlign: "center" }}>
+              <div className="bracket-block" style={{ textAlign: "center", color: "var(--ink)" }}>
                 [ B.TECH CSE ]<br />
                 [ NAVRACHANA UNIVERSITY ]<br />
-                [ VADODARA · GRADUATED 2026 ]<br /><br />
+                [ GRADUATED 2026 ]<br /><br />
                 [ LOCATED IN BENGALURU, IN ]
               </div>
             </ScrollReveal>
@@ -499,11 +499,11 @@ export default function HomePage() {
           {/* Promact highlights — dot pattern */}
           <div className="bento-cell col-span-2 pattern-dots" style={{ padding: 40 }}>
             <ScrollReveal direction="right">
-              <div className="bento-label" style={{ fontSize: "0.6875rem", marginBottom: 12 }}>
+              <div className="bento-label" style={{ fontSize: "0.6875rem", marginBottom: 12, color: "var(--ink)" }}>
                 Key Results
               </div>
               {EXPERIENCES[0].highlights.map((h, j) => (
-                <p key={j} className="bento-text" style={{ marginTop: 10, fontSize: "0.8125rem" }}>
+                <p key={j} className="bento-text" style={{ marginTop: 10, fontSize: "0.8125rem", color: "var(--ink)" }}>
                   — {h}
                 </p>
               ))}
@@ -545,14 +545,14 @@ export default function HomePage() {
           {/* Sparks To Ideas */}
           <div className="bento-cell pattern-circuit" style={{ padding: 32 }}>
             <ScrollReveal delay={0.2}>
-              <div className="timeline-date">{EXPERIENCES[3].date}</div>
-              <div className="timeline-role" style={{ fontSize: "1.0625rem" }}>
+              <div className="timeline-date" style={{ color: "var(--accent)" }}>{EXPERIENCES[3].date}</div>
+              <div className="timeline-role" style={{ fontSize: "1.0625rem", color: "var(--ink)" }}>
                 AI / ML Engineer
               </div>
-              <div className="timeline-company" style={{ fontSize: "0.75rem" }}>
+              <div className="timeline-company" style={{ fontSize: "0.75rem", color: "var(--ink)" }}>
                 {EXPERIENCES[3].company} — {EXPERIENCES[3].location}
               </div>
-              <p className="bento-text" style={{ marginTop: 8 }}>
+              <p style={{ marginTop: 8, fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--ink)", letterSpacing: "0.04em" }}>
                 XGBoost churn model at 95%. FAISS HNSW multilingual dedup pipeline.
               </p>
             </ScrollReveal>
@@ -563,8 +563,8 @@ export default function HomePage() {
             <ScrollReveal direction="none">
               <div style={{ textAlign: "center" }}>
                 <div style={{
-                  fontFamily: "var(--font-mono)", fontSize: "0.625rem",
-                  fontWeight: 700, letterSpacing: "0.14em", color: "var(--ink-muted)",
+                  fontFamily: "var(--font-mono)", fontSize: "0.6875rem",
+                  fontWeight: 700, letterSpacing: "0.14em", color: "var(--ink)",
                   textTransform: "uppercase",
                 }}>
                   [ BUILT ACROSS 4 ROLES ]

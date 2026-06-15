@@ -5,9 +5,9 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-links">
-          <a href="/projects" className="no-line">Projects</a>
-          <a href="/experience" className="no-line">Experience</a>
           <a href="/about" className="no-line">About</a>
+          <a href="/experience" className="no-line">Experience</a>
+          <a href="/projects" className="no-line">Projects</a>
           <a href="https://github.com/Vatsa10" target="_blank" rel="noopener" className="no-line">
             GitHub
           </a>

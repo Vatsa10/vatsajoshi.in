@@ -4,9 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import { GithubLogo, LinkedinLogo } from "@phosphor-icons/react";
 
 const NAV_LINKS = [
-  { href: "/projects", label: "Projects" },
-  { href: "/experience", label: "Experience" },
   { href: "/about", label: "About" },
+  { href: "/experience", label: "Experience" },
+  { href: "/projects", label: "Projects" },
 ];
 
 export default function Nav() {
