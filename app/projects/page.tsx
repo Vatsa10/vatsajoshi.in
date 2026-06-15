@@ -27,11 +27,33 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <section style={{ padding: 0 }}>
-        <div className="project-grid">
-          {PROJECTS.map((p) => (
-            <ProjectCard key={p.title} project={p} />
-          ))}
+      {/* Section intro */}
+      <div className="section-spacer" />
+
+      <section className="section-lg" style={{ paddingTop: 64 }}>
+        <div className="container">
+          <div style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 16,
+            marginBottom: 48,
+            padding: "16px 20px",
+            border: "var(--border-w) solid var(--ink)",
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.6875rem",
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--ink-muted)",
+          }}>
+            [ FILTER ] LLM Agents · RAG · Vision · Rust/Systems · Full-Stack · On-Device · All Projects
+          </div>
+
+          <div className="project-grid">
+            {PROJECTS.map((p) => (
+              <ProjectCard key={p.title} project={p} />
+            ))}
+          </div>
         </div>
       </section>
     </>

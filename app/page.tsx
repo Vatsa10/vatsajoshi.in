@@ -57,10 +57,11 @@ function AnimatedCount({ target, suffix = "", duration = 2, delay = 0 }: {
 }
 
 /* ── Magnetic Button ── */
-function MagneticBtn({ children, href, className = "" }: {
+function MagneticBtn({ children, href, className = "", style }: {
   children: React.ReactNode;
   href: string;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
@@ -89,7 +90,7 @@ function MagneticBtn({ children, href, className = "" }: {
       ref={ref}
       href={href}
       className={`${className} no-line`}
-      style={{ x: springX, y: springY }}
+      style={{ x: springX, y: springY, ...style }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
     >
@@ -281,12 +282,11 @@ export default function HomePage() {
               <div className="bento-visual" style={{ flexDirection: "column", gap: 16 }}>
                 <div className="bento-geo" style={{ maxWidth: 160 }}>
                   {Array.from({ length: 16 }).map((_, i) => (
-                    <div key={i} className={`bento-geo-sq${
-                      i === 0 || i === 5 || i === 10 || i === 15 ? " accent"
-                      : i === 3 || i === 12 ? " alert"
-                      : i % 3 === 0 ? " light"
-                      : ""
-                    }`} />
+                    <div key={i} className={`bento-geo-sq${i === 0 || i === 5 || i === 10 || i === 15 ? " accent"
+                        : i === 3 || i === 12 ? " alert"
+                          : i % 3 === 0 ? " light"
+                            : ""
+                      }`} />
                   ))}
                 </div>
                 <div className="bracket-block" style={{ textAlign: "center" }}>
@@ -364,7 +364,7 @@ export default function HomePage() {
               <div className="bracket-block" style={{ textAlign: "center" }}>
                 [ B.TECH CSE ]<br />
                 [ NAVRACHANA UNIVERSITY ]<br />
-                [ VADODARA · GRADUATING 2026 ]<br /><br />
+                [ VADODARA · GRADUATED 2026 ]<br /><br />
                 [ LOCATED IN BENGALURU, IN ]
               </div>
             </ScrollReveal>
