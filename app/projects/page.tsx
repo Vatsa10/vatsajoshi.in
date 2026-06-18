@@ -37,7 +37,7 @@ export default function Projects() {
         <div id="projSticky" style={{ position: "sticky", top: 0, height: "100vh", display: "flex", alignItems: "center", overflow: "hidden", borderTop: `1.5px solid ${INK}` }}>
           <div id="projTrack" style={{ display: "flex", gap: 28, padding: "0 40px", willChange: "transform" }}>
             {GALLERY.map((c) => (
-              <div key={c.num} style={{ flex: "none", width: 520, height: "62vh", background: c.dark ? INK : CARD, color: c.dark ? CREAM : INK, padding: 40, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div data-projcard key={c.num} style={{ flex: "none", width: 520, height: "62vh", background: c.dark ? INK : CARD, color: c.dark ? CREAM : INK, padding: 40, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                 <div>
                   <div style={{ fontFamily: MONO, fontSize: 12, color: c.dark ? TAUPE : FAINT }}>{c.num}</div>
                   <h3 style={{ fontSize: c.small ? 40 : 44, fontWeight: 700, letterSpacing: "-0.03em", marginTop: 18, lineHeight: c.small ? 1.02 : 1 }}>{c.title}</h3>
@@ -55,7 +55,7 @@ export default function Projects() {
       <section style={{ padding: "110px 40px 120px", maxWidth: 1280, margin: "0 auto" }}>
         <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: FAINT, borderTop: `1.5px solid ${INK}`, paddingTop: 18, marginBottom: 8 }}>MORE WORK</div>
         {MORE.map(([name, stack]) => (
-          <div key={name} data-reveal style={{ borderBottom: `1px solid ${LINE}`, padding: "26px 4px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20 }}>
+          <div data-rowstack key={name} data-reveal style={{ borderBottom:`1px solid ${LINE}`, padding: "26px 4px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20 }}>
             <span style={{ fontSize: "clamp(20px,2.2vw,30px)", fontWeight: 600 }}>{name}</span>
             <span style={{ fontFamily: MONO, fontSize: 12, color: FAINT, textAlign: "right" }}>{stack}</span>
           </div>

@@ -20,7 +20,7 @@ export default function Contact() {
         </div>
       </div>
 
-      <section style={{ padding: "80px 40px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60 }}>
+      <section data-stack style={{ padding: "80px 40px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60 }}>
         <div data-reveal>
           <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.1em", marginBottom: 14 }}>EMAIL</div>
           <a href="mailto:vatsajoshi2@gmail.com" style={{ fontSize: "clamp(24px,3vw,44px)", fontWeight: 600, color: CREAM, textDecoration: "none", letterSpacing: "-0.02em", borderBottom: "1px solid #4a463c", display: "inline-block" }}>vatsajoshi2@gmail.com</a>
@@ -45,7 +45,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <section style={{ padding: "30px 40px 60px", maxWidth: 1280, margin: "0 auto", display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, color: "#8c8676", borderTop: `1px solid ${BORDER}`, paddingTop: 30 }}>
+      <section data-rowstack style={{ padding: "30px 40px 60px", maxWidth: 1280, margin: "0 auto", display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, color: "#8c8676", borderTop:`1px solid ${BORDER}`, paddingTop: 30 }}>
         <span>© 2026 VATSA JOSHI</span>
         <span>DESIGNED &amp; BUILT WITH MOTION</span>
       </section>

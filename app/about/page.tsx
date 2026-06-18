@@ -20,9 +20,9 @@ export default function About() {
         </h1>
       </section>
 
-      <section style={{ padding: "40px 40px 100px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64 }}>
+      <section data-stack style={{ padding: "40px 40px 100px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64 }}>
         <p data-reveal style={{ fontSize: "clamp(20px,2vw,30px)", lineHeight: 1.45, fontWeight: 300 }}>
-          I&apos;m <strong style={{ fontWeight: 600 }}>Vatsa Joshi</strong> — a final-year Computer Science student and AI/ML engineer based in Bengaluru. I work across the full stack of applied intelligence: training and fine-tuning models, architecting multi-agent systems, and shipping them as products people actually use.
+          I&apos;m <strong style={{ fontWeight: 600 }}>Vatsa Joshi</strong> — a Computer Science graduate and AI/ML engineer based in Bengaluru. I work across the full stack of applied intelligence: training and fine-tuning models, architecting multi-agent systems, and shipping them as products people actually use.
         </p>
         <div data-reveal style={{ fontSize: 16, lineHeight: 1.7, color: MUTED, alignSelf: "end" }}>
           <p>Over the last year I&apos;ve built legal AI in production at Promact, fine-tuned LLMs for low-resource translation, trained vision pipelines for real-time detection, and written a transformer from scratch in Rust. I care about systems that are <em>cheap to run, hard to break, and honest about their limits</em>.</p>
@@ -33,9 +33,9 @@ export default function About() {
         <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: FAINT, borderTop: `1.5px solid ${INK}`, paddingTop: 18 }}>CAPABILITIES</div>
       </section>
 
-      <section style={{ padding: "0 40px 90px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 0 }}>
+      <section data-stack style={{ padding: "0 40px 90px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 0 }}>
         {CAPABILITIES.map((c, i) => (
-          <div key={c.k} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ borderBottom: `1px solid ${LINE}`, padding: "30px 0", display: "grid", gridTemplateColumns: "200px 1fr", gap: 20 }}>
+          <div data-stack key={c.k} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ borderBottom:`1px solid ${LINE}`, padding: "30px 0", display: "grid", gridTemplateColumns: "200px 1fr", gap: 20 }}>
             <div style={{ fontWeight: 600, fontSize: 19 }}>{c.k}</div>
             <div style={{ fontFamily: MONO, fontSize: 13.5, color: MUTED, lineHeight: 1.9 }}>{c.v}</div>
           </div>
@@ -43,7 +43,7 @@ export default function About() {
       </section>
 
       <section style={{ background: INK, color: CREAM, padding: "100px 40px" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64 }}>
+        <div data-stack style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64 }}>
           <div data-reveal>
             <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>EDUCATION</div>
             <div style={{ fontSize: "clamp(24px,2.6vw,38px)", fontWeight: 600, lineHeight: 1.15 }}>B.Tech, Computer Science</div>

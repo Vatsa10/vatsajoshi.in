@@ -37,7 +37,7 @@ export default function Home() {
       {/* HERO */}
       <section id="hero" style={{ position: "relative", height: "100vh", minHeight: 680, background: INK, overflow: "hidden", color: CREAM }}>
         <canvas id="flow" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-        <div style={{ position: "absolute", top: 84, left: 40, right: 40, display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: TAUPE, zIndex: 3 }}>
+        <div data-hero-row style={{ position: "absolute", top: 84, left: 40, right: 40, display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: TAUPE, zIndex: 3 }}>
           <span>PORTFOLIO / 2026</span>
           <span>BENGALURU · 12.97°N</span>
         </div>
@@ -52,9 +52,9 @@ export default function Home() {
             <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{TECH}</span>
           </div>
         </div>
-        <div style={{ position: "absolute", bottom: 40, left: 40, right: 40, display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, zIndex: 3 }}>
+        <div data-hero-row data-hero-foot style={{ position: "absolute", bottom: 40, left: 40, right: 40, display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, zIndex: 3 }}>
           <span style={{ maxWidth: 440, lineHeight: 1.6, color: LIGHT }}>
-            CS final year. I design, train &amp; ship intelligent systems — fine-tuned models to multi-agent products in production. <strong style={{ color: "#fff", fontWeight: 600 }}>Now open to AI/ML roles.</strong>
+            CS Grad. I design, train &amp; ship intelligent systems — fine-tuned models to multi-agent products in production. <strong style={{ color: "#fff", fontWeight: 600 }}>Now open to AI/ML roles.</strong>
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
             SCROLL <span style={{ display: "inline-block", animation: "scrollPulse 1.6s ease-in-out infinite" }}>↓</span>
@@ -87,7 +87,7 @@ export default function Home() {
 
       {/* STATS */}
       <section style={{ padding: "0 40px 120px", maxWidth: 1280, margin: "0 auto" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 1, background: LINE, border: `1px solid ${LINE}` }}>
+        <div data-stack2 style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 1, background: LINE, border:`1px solid ${LINE}` }}>
           {STATS.map((s) => (
             <div key={s.label} data-reveal data-delay={s.delay || undefined} style={{ background: CREAM, padding: "38px 28px" }}>
               <div style={{ fontSize: "clamp(44px,5vw,78px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>
@@ -105,7 +105,7 @@ export default function Home() {
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}>( 02 ) — FOCUS AREAS</div>
           <h2 data-reveal style={{ fontSize: "clamp(30px,4.6vw,64px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginBottom: 60 }}>Three things I go deep on.</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, background: BORDER, border: `1px solid ${BORDER}` }}>
+          <div data-stack style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, background: BORDER, border:`1px solid ${BORDER}` }}>
             {/* card 1 — agentic / orbit */}
             <div data-focus data-reveal style={{ background: INK, padding: "44px 34px", display: "flex", flexDirection: "column", gap: 30, minHeight: 380 }}>
               <div style={{ height: 96, display: "flex", alignItems: "center" }}>
@@ -174,14 +174,14 @@ export default function Home() {
           <div style={{ position: "absolute", top: 90, left: 40, fontFamily: MONO, fontSize: 12, color: FAINT, letterSpacing: "0.08em" }}>
             PIPELINE / <span id="pipePct">00</span>%
           </div>
-          <div style={{ maxWidth: 1280, width: "100%", margin: "0 auto", padding: "0 40px" }}>
+          <div data-pad style={{ maxWidth: 1280, width: "100%", margin: "0 auto", padding: "0 40px" }}>
             <div style={{ overflow: "hidden", marginBottom: 60, paddingBottom: 14 }}>
               <div id="pipeStage" style={{ fontSize: "clamp(40px,11vw,168px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.96, whiteSpace: "nowrap" }}>INGEST</div>
             </div>
             <div style={{ position: "relative", marginTop: 20 }}>
               <div style={{ position: "absolute", top: 9, left: 0, right: 0, height: 2, background: "rgba(23,21,15,0.16)" }} />
               <div id="pipeFill" style={{ position: "absolute", top: 9, left: 0, width: "0%", height: 2, background: INK }} />
-              <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
+              <div data-stack2 style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
                 {PIPELINE.map((p) => (
                   <div key={p.n} data-pipe-node style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                     <span data-pipe-dot style={{ width: 20, height: 20, borderRadius: "50%", border: `2px solid ${INK}`, display: "block" }} />
@@ -206,7 +206,7 @@ export default function Home() {
             <h3 style={{ fontSize: "clamp(40px,7vw,118px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.9 }}>BharatLaw.ai</h3>
             <div style={{ fontFamily: MONO, fontSize: 13, color: LIGHT, textAlign: "right", lineHeight: 1.8 }}>@ PROMACT · JAN–MAY 2026<br />LEGAL AI · NOW IN PRODUCTION</div>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 60, marginTop: 44 }}>
+          <div data-stack style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 60, marginTop: 44 }}>
             <p data-reveal style={{ fontSize: "clamp(18px,1.7vw,26px)", lineHeight: 1.5, color: "#e8e3d8", fontWeight: 300 }}>
               An AI-powered legal-technology product for Indian law firms. I cut NER extraction cost <strong style={{ fontWeight: 600, color: "#fff" }}>25%</strong> on an 80-lakh judgment corpus by replacing a 7-stage LLM pipeline with a 2-call Gemini-2.5-Flash-Lite architecture — and hit <strong style={{ fontWeight: 600, color: "#fff" }}>98% document-level zero-failure</strong> across 40-lakh test rows.
             </p>
@@ -229,7 +229,7 @@ export default function Home() {
           </div>
           <Link href="/projects" style={{ fontFamily: MONO, fontSize: 13, letterSpacing: "0.06em", borderBottom: `1.5px solid ${INK}`, paddingBottom: 4, color: INK, textDecoration: "none" }}>ALL PROJECTS →</Link>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 20 }}>
+        <div data-stack style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 20 }}>
           {SELECTED.map((s) => (
             <Link key={s.title} href="/projects" data-sel data-reveal data-delay={s.delay || undefined} style={{ background: CARD, padding: 34, minHeight: 280, display: "flex", flexDirection: "column", justifyContent: "space-between", color: INK, textDecoration: "none" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>

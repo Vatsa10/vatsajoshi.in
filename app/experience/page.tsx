@@ -75,7 +75,7 @@ export default function Experience() {
           <div style={{ position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)", width: 2, height: 240, background: "rgba(23,21,15,0.14)" }}>
             <div id="expFill" style={{ width: "100%", height: "0%", background: INK }} />
           </div>
-          <div style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", padding: "0 40px", height: "60vh" }}>
+          <div data-pad style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", padding: "0 40px", height: "60vh" }}>
             {EXPERIENCES.map((e) => (
               <div key={e.org} data-exp-panel style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 18, flexWrap: "wrap" }}>

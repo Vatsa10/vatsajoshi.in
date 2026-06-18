@@ -22,7 +22,7 @@ export default function Blog() {
 
       <section style={{ padding: "20px 40px 120px", maxWidth: 1280, margin: "0 auto", borderTop: `1.5px solid ${INK}` }}>
         {DRAFTS.map(([cat, title, desc], i) => (
-          <div key={title} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ padding: "36px 0", borderBottom: `1px solid ${LINE}`, display: "grid", gridTemplateColumns: "120px 1fr 130px", gap: 24, alignItems: "baseline" }}>
+          <div data-stack key={title} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ padding: "36px 0", borderBottom:`1px solid ${LINE}`, display: "grid", gridTemplateColumns: "120px 1fr 130px", gap: 24, alignItems: "baseline" }}>
             <span style={{ fontFamily: MONO, fontSize: 12, color: FAINT }}>{cat}</span>
             <div>
               <h3 style={{ fontSize: "clamp(22px,2.6vw,36px)", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{title}</h3>

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { INK, CREAM, MONO } from "@/lib/tokens";
 
 // [href, label, page-key]
 const LINKS: [string, string, string][] = [
-  ["/", "Index", "home"],
+  ["/", "Home", "home"],
   ["/about", "About", "about"],
   ["/experience", "Experience", "experience"],
   ["/projects", "Projects", "projects"],
@@ -21,17 +21,23 @@ const PAGE: Record<string, string> = Object.fromEntries(LINKS.map(([h, , k]) => 
  * Mounted once in the layout; re-binds on route change. Page components are
  * plain server-rendered markup carrying the ids / data-attrs this hooks into —
  * exactly how support.js drove the original single-page version.
+ * Also owns the responsive nav: full bar on desktop, floating pill + menu on mobile.
  */
 export default function Chrome() {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const page = PAGE[path] ?? "home";
+
+  // close the mobile menu whenever the route changes
+  useEffect(() => setOpen(false), [path]);
 
   useEffect(() => {
-    const page = PAGE[path] ?? "home";
     window.scrollTo(0, 0);
 
     const raf: number[] = [];
     let tickId = 0;
     const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+    const mq = window.matchMedia("(max-width: 768px)");
 
     // ---- reveals + count-up ------------------------------------------------
     const reveals = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -68,13 +74,21 @@ export default function Chrome() {
     const navTheme = (dark: boolean) => {
       const nav = document.getElementById("nav");
       if (!nav) return;
+      const mobile = mq.matches;
       const fg = dark ? CREAM : INK;
       nav.style.color = fg;
-      nav.style.background = dark ? "transparent" : "rgba(243,240,233,0.82)";
-      nav.style.backdropFilter = dark ? "none" : "blur(10px)";
-      (nav.style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter =
-        dark ? "none" : "blur(10px)";
-      nav.style.borderBottomColor = dark ? "transparent" : "rgba(23,21,15,0.1)";
+      // On mobile the bar is a floating pill, so it always needs a visible
+      // translucent fill (never fully transparent over the hero).
+      nav.style.background = dark
+        ? mobile
+          ? "rgba(23,21,15,0.55)"
+          : "transparent"
+        : "rgba(243,240,233,0.82)";
+      const blur = dark && !mobile ? "none" : "blur(10px)";
+      nav.style.backdropFilter = blur;
+      (nav.style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter = blur;
+      // Desktop draws a bottom hairline; the pill's full border is owned by CSS.
+      if (!mobile) nav.style.borderBottomColor = dark ? "transparent" : "rgba(23,21,15,0.1)";
       const logo = document.getElementById("logo");
       if (logo) logo.style.color = fg;
       for (const [, , key] of LINKS) {
@@ -229,7 +243,15 @@ export default function Chrome() {
       cancelAnimationFrame(tickId);
       raf.forEach(cancelAnimationFrame);
     };
-  }, [path]);
+  }, [path, page]);
+
+  const bar: React.CSSProperties = {
+    width: 20,
+    height: 2,
+    background: "currentColor",
+    borderRadius: 2,
+    transition: "transform .3s cubic-bezier(.16,1,.3,1), opacity .2s ease",
+  };
 
   return (
     <>
@@ -258,7 +280,7 @@ export default function Chrome() {
         >
           VJ<span style={{ opacity: 0.5 }}>/</span>
         </Link>
-        <div style={{ display: "flex", gap: 30, fontFamily: MONO, fontSize: 12.5, letterSpacing: "0.05em" }}>
+        <div id="nav-links" style={{ display: "flex", gap: 30, fontFamily: MONO, fontSize: 12.5, letterSpacing: "0.05em" }}>
           {LINKS.map(([href, label, key]) => (
             <Link
               key={href}
@@ -270,11 +292,88 @@ export default function Chrome() {
             </Link>
           ))}
         </div>
-        <div style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#3da57a", display: "inline-block", animation: "blink 1.5s steps(1) infinite" }} />
-          OPEN TO WORK
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span id="nav-badge" style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#3da57a", display: "inline-block", animation: "blink 1.5s steps(1) infinite" }} />
+            OPEN TO WORK
+          </span>
+          <button
+            id="nav-burger"
+            type="button"
+            aria-label="Menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            style={{
+              display: "none",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: 5,
+              width: 38,
+              height: 38,
+              background: "transparent",
+              border: "none",
+              padding: 0,
+              color: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            <span style={{ ...bar, transform: open ? "translateY(7px) rotate(45deg)" : "none" }} />
+            <span style={{ ...bar, opacity: open ? 0 : 1 }} />
+            <span style={{ ...bar, transform: open ? "translateY(-7px) rotate(-45deg)" : "none" }} />
+          </button>
         </div>
       </nav>
+
+      {open && (
+        <>
+          <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 78 }} />
+          <div
+            id="nav-menu"
+            style={{
+              position: "fixed",
+              top: 76,
+              left: 12,
+              right: 12,
+              zIndex: 79,
+              background: CREAM,
+              color: INK,
+              border: "1px solid rgba(23,21,15,0.12)",
+              borderRadius: 22,
+              padding: "8px 14px 14px",
+              boxShadow: "0 20px 54px rgba(23,21,15,0.20)",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            {LINKS.map(([href, label, key], i) => {
+              const active = key === page;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "14px 4px",
+                    fontFamily: MONO,
+                    fontSize: 15,
+                    letterSpacing: "0.04em",
+                    color: INK,
+                    textDecoration: "none",
+                    fontWeight: active ? 700 : 400,
+                    borderBottom: i === LINKS.length - 1 ? "none" : "1px solid rgba(23,21,15,0.08)",
+                  }}
+                >
+                  {label}
+                  <span style={{ opacity: active ? 1 : 0.3 }}>{active ? "●" : "→"}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      )}
     </>
   );
 }

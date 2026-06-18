@@ -55,3 +55,39 @@ body {
 [data-sel]:hover [data-sel-meta] { color: #a39d8e; }
 [data-sel]:hover [data-sel-arrow] { transform: translate(6px, -6px); }
 [data-sel-arrow] { transition: transform .5s cubic-bezier(.16,1,.3,1); }
+
+/* ---------- Responsive: mobile (≤768px) ---------- */
+@media (max-width: 768px) {
+  /* trim the 40px gutters (hero positions its own children, so skip it) */
+  section:not(#hero) { padding-left: 20px !important; padding-right: 20px !important; }
+  [data-pad] { padding-left: 20px !important; padding-right: 20px !important; }
+
+  /* collapse the fixed multi-column grids */
+  [data-stack] { grid-template-columns: 1fr !important; }
+  [data-stack2] { grid-template-columns: 1fr 1fr !important; }
+
+  /* flex rows that should stack instead of sitting side by side */
+  [data-rowstack] { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; }
+  [data-rowstack] > * { text-align: left !important; }
+
+  /* hero: pull the edge labels in, stack the footer line */
+  [data-hero-row] { left: 20px !important; right: 20px !important; }
+  [data-hero-foot] { flex-direction: column !important; align-items: flex-start !important; gap: 16px !important; }
+
+  /* horizontal gallery cards: narrower so each ~fills the screen on swipe */
+  [data-projcard] { width: 80vw !important; max-width: 380px; height: 54vh !important; padding: 28px !important; }
+
+  /* nav collapses to a floating pill + dropdown menu */
+  #nav {
+    left: 12px !important;
+    right: 12px !important;
+    top: 12px !important;
+    height: 54px !important;
+    padding: 0 8px 0 20px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(120,116,105,0.30) !important;
+  }
+  #nav-links { display: none !important; }
+  #nav-badge { display: none !important; }
+  #nav-burger { display: flex !important; }
+}
