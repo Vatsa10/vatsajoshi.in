@@ -47,7 +47,7 @@ export default function Home() {
           <div data-reveal data-delay="90" style={{ fontSize: "clamp(56px,13vw,210px)", lineHeight: 0.92, fontWeight: 700, letterSpacing: "-0.045em" }}>JOSHI</div>
         </div>
         <div style={{ position: "absolute", bottom: 118, left: 0, right: 0, zIndex: 2, borderTop: "1px solid #34302750", borderBottom: "1px solid #34302750", padding: "14px 0", background: "rgba(23,21,15,0.35)" }}>
-          <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 30s linear infinite", willChange: "transform" }}>
+          <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 22s linear infinite", willChange: "transform" }}>
             <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{TECH}</span>
             <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{TECH}</span>
           </div>

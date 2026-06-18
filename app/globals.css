@@ -74,8 +74,13 @@ body {
   [data-hero-row] { left: 20px !important; right: 20px !important; }
   [data-hero-foot] { flex-direction: column !important; align-items: flex-start !important; gap: 16px !important; }
 
-  /* horizontal gallery cards: narrower so each ~fills the screen on swipe */
-  [data-projcard] { width: 80vw !important; max-width: 380px; height: 54vh !important; padding: 28px !important; }
+  /* projects gallery: drop the horizontal pin, lay the cards out 2-up */
+  #projWrap { height: auto !important; }
+  #projSticky { position: static !important; height: auto !important; display: block !important; overflow: visible !important; }
+  #projTrack { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 14px !important; transform: none !important; padding: 22px 20px !important; }
+  [data-projcard] { width: auto !important; height: auto !important; min-height: 200px; padding: 20px !important; }
+  [data-projcard] h3 { font-size: 24px !important; line-height: 1.05 !important; margin-top: 12px !important; }
+  [data-projcard] p { font-size: 13px !important; }
 
   /* nav collapses to a floating pill + dropdown menu */
   #nav {
@@ -90,4 +95,6 @@ body {
   #nav-links { display: none !important; }
   #nav-badge { display: none !important; }
   #nav-burger { display: flex !important; }
+  /* social icons centered in the pill on mobile */
+  #nav-social { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; gap: 20px !important; }
 }
