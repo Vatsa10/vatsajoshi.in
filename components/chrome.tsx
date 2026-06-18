@@ -1,0 +1,280 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { INK, CREAM, MONO } from "@/lib/tokens";
+
+// [href, label, page-key]
+const LINKS: [string, string, string][] = [
+  ["/", "Index", "home"],
+  ["/about", "About", "about"],
+  ["/experience", "Experience", "experience"],
+  ["/projects", "Projects", "projects"],
+  ["/blog", "Blog", "blog"],
+  ["/contact", "Contact", "contact"],
+];
+const PAGE: Record<string, string> = Object.fromEntries(LINKS.map(([h, , k]) => [h, k]));
+
+/**
+ * Single client island that drives every scroll-based behaviour in the design.
+ * Mounted once in the layout; re-binds on route change. Page components are
+ * plain server-rendered markup carrying the ids / data-attrs this hooks into —
+ * exactly how support.js drove the original single-page version.
+ */
+export default function Chrome() {
+  const path = usePathname();
+
+  useEffect(() => {
+    const page = PAGE[path] ?? "home";
+    window.scrollTo(0, 0);
+
+    const raf: number[] = [];
+    let tickId = 0;
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+    // ---- reveals + count-up ------------------------------------------------
+    const reveals = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const count = (el: HTMLElement & { _counted?: boolean }) => {
+      if (!el || el._counted) return;
+      el._counted = true;
+      const target = parseInt(el.getAttribute("data-count") || "0", 10) || 0;
+      const dur = 1300;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * e));
+        if (p < 1) raf.push(requestAnimationFrame(step));
+      };
+      raf.push(requestAnimationFrame(step));
+    };
+    const revealPass = (vh: number) => {
+      const trigger = vh * 0.9;
+      for (const el of reveals) {
+        if (el.hasAttribute("data-in")) continue;
+        if (el.getBoundingClientRect().top < trigger) {
+          if (el.dataset.delay) el.style.transitionDelay = el.dataset.delay + "ms";
+          el.setAttribute("data-in", "1");
+          const c = el.matches("[data-count]")
+            ? el
+            : el.querySelector<HTMLElement>("[data-count]");
+          if (c) count(c);
+        }
+      }
+    };
+
+    // ---- nav theme + active marker ----------------------------------------
+    const navTheme = (dark: boolean) => {
+      const nav = document.getElementById("nav");
+      if (!nav) return;
+      const fg = dark ? CREAM : INK;
+      nav.style.color = fg;
+      nav.style.background = dark ? "transparent" : "rgba(243,240,233,0.82)";
+      nav.style.backdropFilter = dark ? "none" : "blur(10px)";
+      (nav.style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter =
+        dark ? "none" : "blur(10px)";
+      nav.style.borderBottomColor = dark ? "transparent" : "rgba(23,21,15,0.1)";
+      const logo = document.getElementById("logo");
+      if (logo) logo.style.color = fg;
+      for (const [, , key] of LINKS) {
+        const el = document.getElementById("nav-" + key);
+        if (!el) continue;
+        const active = key === page;
+        el.style.color = fg;
+        el.style.borderBottomColor = active ? fg : "transparent";
+        el.style.opacity = active ? "1" : "0.7";
+        el.style.fontWeight = active ? "700" : "400";
+      }
+    };
+
+    // ---- hero flow-field canvas (home only) -------------------------------
+    let onResize: (() => void) | null = null;
+    const cv = document.getElementById("flow") as HTMLCanvasElement | null;
+    if (cv) {
+      const ctx = cv.getContext("2d")!;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const fit = () => {
+        const r = cv.getBoundingClientRect();
+        cv.width = Math.max(1, r.width * dpr);
+        cv.height = Math.max(1, r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#17150F";
+        ctx.fillRect(0, 0, r.width, r.height);
+      };
+      fit();
+      onResize = fit;
+      window.addEventListener("resize", fit);
+      const W = () => cv.width / dpr;
+      const H = () => cv.height / dpr;
+      const N = 280;
+      const ps = Array.from({ length: N }, () => ({ x: Math.random() * W(), y: Math.random() * H() }));
+      const field = (x: number, y: number, t: number) =>
+        Math.sin(x * 0.006 + t * 0.18) + Math.cos(y * 0.007 - t * 0.14) + Math.sin((x + y) * 0.0038 + t * 0.1);
+      const loop = (now: number) => {
+        const t = now / 1000,
+          w = W(),
+          h = H();
+        ctx.fillStyle = "rgba(23,21,15,0.05)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(243,240,233,0.30)";
+        ctx.lineWidth = 1;
+        for (const p of ps) {
+          const a = field(p.x, p.y, t) * Math.PI;
+          const nx = p.x + Math.cos(a) * 1.25,
+            ny = p.y + Math.sin(a) * 1.25;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+          p.x = nx;
+          p.y = ny;
+          if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+            p.x = Math.random() * w;
+            p.y = Math.random() * h;
+          }
+        }
+        raf.push(requestAnimationFrame(loop));
+      };
+      raf.push(requestAnimationFrame(loop));
+    }
+
+    // ---- master scroll handler --------------------------------------------
+    let pipeIdx = -1;
+    const onScroll = () => {
+      const st = window.pageYOffset || document.documentElement.scrollTop;
+      const vh = window.innerHeight;
+      const dh = document.documentElement.scrollHeight - vh;
+      const prog = document.getElementById("prog");
+      if (prog) prog.style.width = (dh > 0 ? (st / dh) * 100 : 0) + "%";
+
+      revealPass(vh);
+
+      if (page === "home") {
+        const hero = document.getElementById("hero");
+        const hb = hero ? hero.offsetHeight - 80 : 600;
+        navTheme(st < hb);
+      } else if (page === "contact") {
+        navTheme(true);
+      } else {
+        navTheme(false);
+      }
+
+      const hn = document.getElementById("heroName");
+      if (hn) hn.style.transform = "translateY(calc(-54% + " + st * 0.18 + "px))";
+
+      // Experience — pinned panel stepper
+      const ew = document.getElementById("expWrap");
+      if (ew) {
+        const total = ew.offsetHeight - vh;
+        const p = clamp(-ew.getBoundingClientRect().top / total, 0, 1);
+        const fill = document.getElementById("expFill");
+        if (fill) fill.style.height = p * 100 + "%";
+        const ghost = document.getElementById("expGhost");
+        const panels = document.querySelectorAll("[data-exp-panel]");
+        const idx = clamp(Math.floor(p * panels.length - 0.0001), 0, panels.length - 1);
+        if (ghost) ghost.textContent = "0" + (idx + 1);
+        panels.forEach((pan, i) => pan.toggleAttribute("data-on", i === idx));
+      }
+
+      // Pipeline — frame-scrubbed stage word + rail
+      const piw = document.getElementById("pipeWrap");
+      if (piw) {
+        const total = piw.offsetHeight - vh;
+        const p = clamp(-piw.getBoundingClientRect().top / total, 0, 1);
+        const fill = document.getElementById("pipeFill");
+        if (fill) fill.style.width = p * 100 + "%";
+        const pct = document.getElementById("pipePct");
+        if (pct) pct.textContent = String(Math.round(p * 100)).padStart(2, "0");
+        const nodes = document.querySelectorAll("[data-pipe-node]");
+        const stages = ["INGEST", "FINE-TUNE", "ORCHESTRATE", "SHIP"];
+        const idx = clamp(Math.floor(p * nodes.length - 0.0001), 0, nodes.length - 1);
+        nodes.forEach((n, i) => n.toggleAttribute("data-on", i <= idx));
+        const stage = document.getElementById("pipeStage");
+        if (stage && pipeIdx !== idx) {
+          pipeIdx = idx;
+          stage.textContent = stages[idx];
+          stage.style.animation = "none";
+          void stage.offsetHeight;
+          stage.style.animation = "popWord .5s cubic-bezier(.16,1,.3,1)";
+        }
+      }
+
+      // Projects — horizontal pinned gallery
+      const pw = document.getElementById("projWrap");
+      if (pw) {
+        const track = document.getElementById("projTrack");
+        const total = pw.offsetHeight - vh;
+        const p = clamp(-pw.getBoundingClientRect().top / total, 0, 1);
+        if (track) {
+          const maxX = Math.max(0, track.scrollWidth - window.innerWidth + 40);
+          track.style.transform = "translateX(" + -p * maxX + "px)";
+        }
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    // rAF tick re-asserts scroll-driven transforms every frame so they stay
+    // smooth and survive any stray re-render. Matches the original runtime.
+    const tick = () => {
+      onScroll();
+      tickId = requestAnimationFrame(tick);
+    };
+    tickId = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (onResize) window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(tickId);
+      raf.forEach(cancelAnimationFrame);
+    };
+  }, [path]);
+
+  return (
+    <>
+      <div id="prog" style={{ position: "fixed", top: 0, left: 0, height: 3, width: "0%", background: INK, zIndex: 90 }} />
+      <nav
+        id="nav"
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 66,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 40px",
+          zIndex: 80,
+          transition: "background .4s, color .4s, border-color .4s",
+          borderBottom: "1px solid transparent",
+        }}
+      >
+        <Link
+          href="/"
+          id="logo"
+          style={{ fontFamily: MONO, fontWeight: 700, fontSize: 15, letterSpacing: "0.04em", color: INK, textDecoration: "none" }}
+        >
+          VJ<span style={{ opacity: 0.5 }}>/</span>
+        </Link>
+        <div style={{ display: "flex", gap: 30, fontFamily: MONO, fontSize: 12.5, letterSpacing: "0.05em" }}>
+          {LINKS.map(([href, label, key]) => (
+            <Link
+              key={href}
+              href={href}
+              id={"nav-" + key}
+              style={{ padding: "4px 0", borderBottom: "1.5px solid transparent", color: INK, textDecoration: "none" }}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#3da57a", display: "inline-block", animation: "blink 1.5s steps(1) infinite" }} />
+          OPEN TO WORK
+        </div>
+      </nav>
+    </>
+  );
+}
