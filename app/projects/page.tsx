@@ -3,25 +3,29 @@ import { INK, CREAM, CARD, TAUPE, LIGHT, MUTED, FAINT, LINE, MONO } from "@/lib/
 type Card = { num: string; title: string; desc: string; stack: string; dark?: boolean; small?: boolean };
 
 const GALLERY: Card[] = [
-  { num: "01 / FLAGSHIP", title: "BharatLaw.ai", desc: "Production legal AI — multi-agent drafting & NER at 80-lakh-judgment scale.", stack: "LANGGRAPH · GEMINI · RAG · FASTAPI", dark: true },
-  { num: "02 / AGENTS", title: "FloWork", desc: "N8N-inspired agentic workflow platform — visual node builder with AI conditional routing.", stack: "LANGGRAPH · GROQ · NEXT.JS · FLASK" },
-  { num: "03 / AUTOMATION", title: "PersonAI", desc: "Agent automating Gmail, Calendar & Tasks through Workspace APIs with OAuth 2.1.", stack: "GROQ · LANGCHAIN · FASTMCP" },
-  { num: "04 / MULTI-AGENT", title: "Booky", desc: "Conversational appointment booking with availability checks & automated confirmations.", stack: "MULTI-AGENT · LLM · EMAIL" },
-  { num: "05 / VISION", title: "LegalOCR", desc: "Legal document parser — 22+ language OCR, semantic chunking & Elasticsearch indexing.", stack: "PADDLEOCR · FASTAPI · ELASTIC" },
-  { num: "06 / MEMORY", title: "Synapse", desc: "Multi-channel AI memory unifying web, WhatsApp, email & phone conversations.", stack: "NEXT.JS · QDRANT · REDIS" },
-  { num: "07 / FINE-TUNING", title: "Hindi2Guj-Qwen3.5", desc: "Fine-tuned Qwen3.5 for Hindi→Gujarati translation using ZeRO distributed training.", stack: "QWEN · DEEPSPEED · ACCELERATE", small: true },
-  { num: "08 / SYSTEMS", title: "Rustformer", desc: "A transformer architecture implemented from scratch in Rust for inference research.", stack: "RUST · TRANSFORMERS", dark: true },
+  { num: "01 / AGENTS", title: "AutoSteer", desc: "Multi-agent orchestration routing every request to the right specialist — 42 agents across 12 departments, config-driven in YAML.", stack: "PYTHON · MULTI-AGENT · YAML", dark: true },
+  { num: "02 / RAG", title: "ChemRAG", desc: "Function-calling compliance agent — hybrid deterministic + RAG retrieval, grounding & injection guardrails, LLM-as-judge eval.", stack: "RAG · LITELLM · LANGFUSE" },
+  { num: "03 / ROUTING", title: "fn-gemma", desc: "Hybrid router pairing on-device FunctionGemma-270M with Gemini 2.5 Flash-Lite — 99% function-calling under 550ms.", stack: "GEMMA · GEMINI · ON-DEVICE" },
+  { num: "04 / TOOLING", title: "claude-multimodel", desc: "Swap model providers — DeepSeek, Gemini, OpenAI, Groq, Anthropic — inside Claude Code. Install once, works everywhere.", stack: "TYPESCRIPT · NPM · CLI", small: true },
+  { num: "05 / RESEARCH", title: "autoslm", desc: "Pioneer Agent implementation — continual improvement of small language models in production, straight from the arXiv paper.", stack: "PYTHON · SLM · AGENTS" },
+  { num: "06 / FINE-TUNING", title: "Hindi2Guj-Qwen3.5", desc: "Fine-tuned Qwen3.5 for Hindi→Gujarati on IN22-Conv using Accelerate + DeepSpeed ZeRO.", stack: "QWEN · DEEPSPEED · ACCELERATE", small: true },
+  { num: "07 / EXTENSION", title: "navis", desc: "Chrome minimap sidebar for AI chats (ChatGPT, Gemini, Claude) — a GPS for long conversations.", stack: "JAVASCRIPT · CHROME" },
+  { num: "08 / SYSTEMS", title: "RustCrew", desc: "Rust-native multi-agent orchestration framework, CrewAI-style — built from scratch.", stack: "RUST · MULTI-AGENT", dark: true },
 ];
 
 const MORE: [string, string][] = [
-  ["Hiring-Assistant", "CREWAI · GEMINI · STREAMLIT"],
-  ["Deepfake Video Detection", "2ND @ TINKERTHON · SSIP GRANT"],
-  ["Gemma3 Fine-tune", "UNSLOTH · LORA · HUGGINGFACE"],
-  ["AarogyaKosh", "REACT NATIVE · FASTAPI · DOCKER"],
-  ["TradeXpert", "NEXT.JS · AGENTIC AI · INNGEST"],
-  ["Multi-Agent Finance Advisor", "RAG · MULTI-AGENT · LLM"],
-  ["Email Voice AI Agent", "LANGGRAPH · DEEPGRAM · GMAIL"],
-  ["Flash-Banana", "NEXT.JS · FIREBASE · GENKIT"],
+  ["Financial-Analyzer", "RAG · MULTI-AGENT · PYTHON"],
+  ["Deep-Research", "MULTI-AGENT · ASYNC DAG · AGENTSCOPE"],
+  ["memori", "INTENT-AWARE CONTEXT · PYTHON"],
+  ["Booky", "MULTI-AGENT · BOOKING · RENDER"],
+  ["video-ai", "VIDEO UNDERSTANDING · PYTHON"],
+  ["NyayCheck", "LEGAL AI · NEXT.JS · HINDI / EN"],
+  ["Taskify", "RUST · OFFLINE STT · TRANSLATION"],
+  ["email-ai-agent", "VOICE · LANGGRAPH · GMAIL"],
+  ["AarogyaKosh", "HEALTH AI · REACT NATIVE"],
+  ["LegalOCR", "PADDLEOCR · 22+ LANGS · ELASTIC"],
+  ["Hiring-Assistant", "AGENTIC · GEMINI · CHATBOT"],
+  ["TradeXpert", "NEXT.JS · AGENTIC · TRADING"],
 ];
 
 export default function Projects() {

@@ -73,6 +73,8 @@ body {
   /* hero: pull the edge labels in, stack the footer line */
   [data-hero-row] { left: 20px !important; right: 20px !important; }
   [data-hero-foot] { flex-direction: column !important; align-items: flex-start !important; gap: 16px !important; }
+  /* the long blurb collides with the marquee strip on short phones — drop it (it repeats below) */
+  [data-hero-desc] { display: none !important; }
 
   /* projects gallery: drop the horizontal pin, lay the cards out 2-up */
   #projWrap { height: auto !important; }

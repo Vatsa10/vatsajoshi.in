@@ -19,9 +19,9 @@ const PIPELINE = [
 ];
 
 const SELECTED = [
-  { meta: "01 / AGENTS", title: "FloWork", desc: "N8N-inspired agentic workflow platform with AI conditional routing.", stack: "LANGGRAPH · GROQ · NEXT.JS", delay: 0 },
-  { meta: "02 / AUTOMATION", title: "PersonAI", desc: "Agent automating Gmail, Calendar & Tasks via Workspace APIs.", stack: "GROQ · LANGCHAIN · FASTMCP", delay: 90 },
-  { meta: "03 / SYSTEMS", title: "Rustformer", desc: "A transformer architecture written from scratch in Rust.", stack: "RUST · TRANSFORMERS", delay: 180 },
+  { meta: "01 / AGENTS", title: "AutoSteer", desc: "Multi-agent orchestration routing each request to the right specialist — 42 agents, config-driven.", stack: "PYTHON · MULTI-AGENT · YAML", delay: 0 },
+  { meta: "02 / RAG", title: "ChemRAG", desc: "Compliance agent with hybrid RAG, grounding guardrails and LLM-as-judge evaluation.", stack: "RAG · LITELLM · LANGFUSE", delay: 90 },
+  { meta: "03 / TOOLING", title: "claude-multimodel", desc: "Swap LLM providers inside Claude Code — a published npm package, global install.", stack: "TYPESCRIPT · NPM · CLI", delay: 180 },
 ];
 
 const label = (color: string): React.CSSProperties => ({
@@ -53,7 +53,7 @@ export default function Home() {
           </div>
         </div>
         <div data-hero-row data-hero-foot style={{ position: "absolute", bottom: 40, left: 40, right: 40, display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, zIndex: 3 }}>
-          <span style={{ maxWidth: 440, lineHeight: 1.6, color: LIGHT }}>
+          <span data-hero-desc style={{ maxWidth: 440, lineHeight: 1.6, color: LIGHT }}>
             CS Grad. I design, train &amp; ship intelligent systems — fine-tuned models to multi-agent products in production. <strong style={{ color: "#fff", fontWeight: 600 }}>Now open to AI/ML roles.</strong>
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
