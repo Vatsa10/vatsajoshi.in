@@ -28,6 +28,21 @@ const MORE: [string, string][] = [
   ["TradeXpert", "NEXT.JS · AGENTIC · TRADING"],
 ];
 
+function card(c: Card) {
+  return (
+    <div data-projcard key={c.num} style={{ flex: "none", width: 440, height: "38vh", minHeight: 260, background: c.dark ? INK : CARD, color: c.dark ? CREAM : INK, padding: 34, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <div>
+        <div style={{ fontFamily: MONO, fontSize: 12, color: c.dark ? TAUPE : FAINT }}>{c.num}</div>
+        <h3 style={{ fontSize: c.small ? 34 : 40, fontWeight: 700, letterSpacing: "-0.03em", marginTop: 14, lineHeight: c.small ? 1.04 : 1 }}>{c.title}</h3>
+      </div>
+      <div>
+        <p style={{ fontSize: 15, color: c.dark ? LIGHT : MUTED, lineHeight: 1.5 }}>{c.desc}</p>
+        <div style={{ fontFamily: MONO, fontSize: 11, color: c.dark ? "#8c8676" : FAINT, marginTop: 14, letterSpacing: "0.05em" }}>{c.stack}</div>
+      </div>
+    </div>
+  );
+}
+
 export default function Projects() {
   return (
     <div style={{ paddingTop: 66 }}>
@@ -38,20 +53,12 @@ export default function Projects() {
       </section>
 
       <div id="projWrap" style={{ position: "relative", height: "320vh" }}>
-        <div id="projSticky" style={{ position: "sticky", top: 0, height: "100vh", display: "flex", alignItems: "center", overflow: "hidden", borderTop: `1.5px solid ${INK}` }}>
-          <div id="projTrack" style={{ display: "flex", gap: 28, padding: "0 40px", willChange: "transform" }}>
-            {GALLERY.map((c) => (
-              <div data-projcard key={c.num} style={{ flex: "none", width: 520, height: "62vh", background: c.dark ? INK : CARD, color: c.dark ? CREAM : INK, padding: 40, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <div>
-                  <div style={{ fontFamily: MONO, fontSize: 12, color: c.dark ? TAUPE : FAINT }}>{c.num}</div>
-                  <h3 style={{ fontSize: c.small ? 40 : 44, fontWeight: 700, letterSpacing: "-0.03em", marginTop: 18, lineHeight: c.small ? 1.02 : 1 }}>{c.title}</h3>
-                </div>
-                <div>
-                  <p style={{ fontSize: 16, color: c.dark ? LIGHT : MUTED, lineHeight: 1.5 }}>{c.desc}</p>
-                  <div style={{ fontFamily: MONO, fontSize: 11.5, color: c.dark ? "#8c8676" : FAINT, marginTop: 18, letterSpacing: "0.05em" }}>{c.stack}</div>
-                </div>
-              </div>
-            ))}
+        <div id="projSticky" style={{ position: "sticky", top: 0, height: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: 22, overflow: "hidden", borderTop: `1.5px solid ${INK}` }}>
+          <div id="projTrack" style={{ display: "flex", gap: 22, padding: "0 40px", willChange: "transform" }}>
+            {GALLERY.slice(0, 4).map(card)}
+          </div>
+          <div id="projTrack2" style={{ display: "flex", gap: 22, padding: "0 40px", willChange: "transform" }}>
+            {GALLERY.slice(4).map(card)}
           </div>
         </div>
       </div>

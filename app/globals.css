@@ -79,7 +79,8 @@ body {
   /* projects gallery: drop the horizontal pin, lay the cards out 2-up */
   #projWrap { height: auto !important; }
   #projSticky { position: static !important; height: auto !important; display: block !important; overflow: visible !important; }
-  #projTrack { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 14px !important; transform: none !important; padding: 22px 20px !important; }
+  #projTrack, #projTrack2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 14px !important; transform: none !important; padding: 22px 20px !important; }
+  #projTrack2 { padding-top: 0 !important; }
   [data-projcard] { width: auto !important; height: auto !important; min-height: 200px; padding: 20px !important; }
   [data-projcard] h3 { font-size: 24px !important; line-height: 1.05 !important; margin-top: 12px !important; }
   [data-projcard] p { font-size: 13px !important; }

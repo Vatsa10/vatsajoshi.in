@@ -217,12 +217,18 @@ export default function Chrome() {
       // Projects — horizontal pinned gallery
       const pw = document.getElementById("projWrap");
       if (pw) {
-        const track = document.getElementById("projTrack");
         const total = pw.offsetHeight - vh;
         const p = clamp(-pw.getBoundingClientRect().top / total, 0, 1);
+        const track = document.getElementById("projTrack");
         if (track) {
           const maxX = Math.max(0, track.scrollWidth - window.innerWidth + 40);
           track.style.transform = "translateX(" + -p * maxX + "px)";
+        }
+        const track2 = document.getElementById("projTrack2");
+        if (track2) {
+          // opposite direction: starts shifted left, slides back right as you scroll
+          const maxX2 = Math.max(0, track2.scrollWidth - window.innerWidth + 40);
+          track2.style.transform = "translateX(" + (-maxX2 + p * maxX2) + "px)";
         }
       }
     };
