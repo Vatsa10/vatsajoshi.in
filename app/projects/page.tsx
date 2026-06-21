@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { INK, CREAM, CARD, TAUPE, LIGHT, MUTED, FAINT, LINE, MONO } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Selected AI/ML work — AutoSteer, ChemRAG, fn-gemma, claude-multimodel, autoslm, Hindi2Guj-Qwen3.5, navis, RustCrew and more.",
+  alternates: { canonical: "/projects" },
+};
 
 type Card = { num: string; title: string; desc: string; stack: string; dark?: boolean; small?: boolean };
 

@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { INK, CREAM, TAUPE, BORDER, MONO } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Get in touch with Vatsa Joshi — AI/ML engineer, Bengaluru. Email, phone, LinkedIn and GitHub. Open to AI/ML roles.",
+  alternates: { canonical: "/contact" },
+};
 
 const SOCIALS: [string, string, string][] = [
   ["LinkedIn", "/in/vatsa-joshi ↗", "https://linkedin.com/in/vatsa-joshi"],

@@ -1,0 +1,25 @@
+# Vatsa Joshi — AI / ML Engineer
+
+> AI/ML engineer based in Bengaluru, India. Designs, trains, and ships intelligent systems — agentic AI, fine-tuned LLMs, and vision/NLP pipelines that hold up under real production load. Currently open to AI/ML engineering roles.
+
+## Pages
+- [Home](https://www.vatsajoshi.in/): Overview, focus areas, build pipeline, featured work.
+- [About](https://www.vatsajoshi.in/about): Bio, capabilities, education, recognition.
+- [Experience](https://www.vatsajoshi.in/experience): Roles at Promact (BharatLaw.ai legal AI), Hiraeth Tech, Prodigal AI, SparksToIdeas.
+- [Projects](https://www.vatsajoshi.in/projects): Selected work — AutoSteer, ChemRAG, fn-gemma, claude-multimodel, autoslm, Hindi2Guj-Qwen3.5, navis, RustCrew.
+- [Blog](https://www.vatsajoshi.in/blog): Notes on shipping AI systems (coming soon).
+- [Contact](https://www.vatsajoshi.in/contact): Email, phone, social links.
+
+## Focus areas
+- Agentic systems: multi-agent orchestration, tool use, conditional routing (LangGraph, CrewAI, MCP).
+- Model fine-tuning: LoRA / QLoRA, distributed training for low-resource translation (Unsloth, DeepSpeed, HF).
+- Vision & NLP: real-time detection, multilingual OCR, semantic retrieval (YOLO, PaddleOCR, FAISS).
+
+## Highlights
+- BharatLaw.ai @ Promact: cut legal NER extraction cost 25% on an 80-lakh judgment corpus; 98% document-level zero-failure across 40-lakh test rows.
+- 2nd place — Tinkerthon 3.0 + 1-year SSIP Gujarat grant (Deepfake Video Detection).
+
+## Links
+- GitHub: https://github.com/Vatsa10
+- LinkedIn: https://linkedin.com/in/vatsa-joshi
+- Email: vatsajoshi2@gmail.com

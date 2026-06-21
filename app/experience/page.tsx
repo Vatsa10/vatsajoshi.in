@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { INK, MUTED, FAINT, MONO } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "Experience",
+  description:
+    "Four roles, one trajectory — AI & full-stack engineering at Promact (BharatLaw.ai), Hiraeth Tech, Prodigal AI and SparksToIdeas.",
+  alternates: { canonical: "/experience" },
+};
 
 type Exp = {
   org: string;

@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { INK, CREAM, TAUPE, LIGHT, MUTED, FAINT, LINE, MONO } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Vatsa Joshi — AI/ML engineer in Bengaluru. Capabilities across LLMs & agents, model fine-tuning, vision and backend, plus education and recognition.",
+  alternates: { canonical: "/about" },
+};
 
 const CAPABILITIES = [
   { k: "LLMs & Agents", v: "LangChain · LangGraph · CrewAI · RAG · CAG · LoRA / QLoRA · FAISS · Groq" },

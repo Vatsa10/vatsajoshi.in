@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { INK, TAUPE, MUTED, FAINT, LINE, MONO } from "@/lib/tokens";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description:
+    "Notes & field reports on shipping AI systems — architecture decisions, cost trade-offs, and what broke. Coming soon.",
+  alternates: { canonical: "/blog" },
+};
 
 const DRAFTS: [string, string, string][] = [
   ["ENGINEERING", "Cutting an LLM pipeline 25% on 80-lakh judgments", "Why seven model calls became two — and what it cost in accuracy."],
