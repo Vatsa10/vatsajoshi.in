@@ -26,7 +26,7 @@ const PAGE: Record<string, string> = Object.fromEntries(LINKS.map(([h, , k]) => 
 export default function Chrome() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const page = PAGE[path] ?? "home";
+  const page = PAGE[path] ?? (path.startsWith("/blog") ? "blog" : "home");
 
   // close the mobile menu whenever the route changes
   useEffect(() => setOpen(false), [path]);

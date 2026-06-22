@@ -101,3 +101,22 @@ body {
   /* social icons centered in the pill on mobile */
   #nav-social { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; gap: 20px !important; }
 }
+
+/* ---------- Article body (blog posts) ---------- */
+.prose { max-width: 760px; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 48px 0 16px; }
+.prose h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 32px 0 12px; }
+.prose p { font-size: 17px; line-height: 1.75; color: #2a2820; margin: 0 0 20px; }
+.prose ul, .prose ol { margin: 0 0 22px; padding-left: 22px; }
+.prose li { font-size: 17px; line-height: 1.7; color: #2a2820; margin-bottom: 9px; }
+.prose a { color: #17150F; text-decoration: underline; text-underline-offset: 3px; }
+.prose strong { font-weight: 700; }
+.prose em { font-style: italic; }
+.prose code { font-family: 'Space Mono', monospace; font-size: 0.86em; background: rgba(23, 21, 15, 0.06); padding: 2px 6px; border-radius: 4px; }
+.prose pre { background: #17150F; color: #F3F0E9; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 0 0 24px; }
+.prose pre code { background: none; padding: 0; color: inherit; font-size: 13.5px; line-height: 1.6; }
+.prose blockquote { border-left: 2px solid #17150F; padding-left: 18px; margin: 0 0 24px; font-size: 18px; font-style: italic; color: #56524a; }
+@media (max-width: 768px) {
+  .prose p, .prose li { font-size: 16px; }
+}
