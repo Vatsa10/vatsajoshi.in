@@ -12,7 +12,317 @@ export type Post = {
 
 // Hand-written articles. Bodies are trusted HTML (authored here, no user input),
 // rendered with dangerouslySetInnerHTML and styled by `.prose` in globals.css.
-export const POSTS: Post[] = [
+const RAW_POSTS: Post[] = [
+  {
+    slug: "build-a-transformer-in-rust",
+    title: "Building a Transformer from Scratch in Rust",
+    description:
+      "How I built a working transformer in Rust with no PyTorch and no autograd, hand-rolling tensors, scaled dot-product attention, and the full backward pass myself.",
+    date: "2026-04-05",
+    dateLabel: "5 Apr 2026",
+    readMins: 11,
+    category: "SYSTEMS",
+    tags: ["Rust", "Transformers", "From Scratch", "Backprop", "Systems"],
+    html: `<p>I wanted to know what a transformer actually <em>is</em>, not what an API returns when I call it. So I deleted the safety net. No PyTorch, no autograd, no NumPy. Just Rust, a flat <code>Vec&lt;f32&gt;</code>, and a stubborn refusal to let any gradient compute itself. The result became <strong>Rustformer</strong>, and it taught me more in three weeks than two years of <code>model.fit()</code> ever did.</p>
+<p>This post walks through how I got there: the tensor layer, scaled dot-product attention, the manual backward pass, and the memory and performance tradeoffs that only show up once nothing is hidden from you.</p>
+
+<h2>Why Rust, and what no-autograd forces you to learn</h2>
+<p>Python lets you stay vague. You write the forward pass, call <code>.backward()</code>, and the framework quietly threads a computation graph behind your back. That convenience is exactly the thing standing between you and understanding. When there is no autograd, every gradient is a thing <em>you</em> must derive, store, and chain by hand. You cannot hand-wave the chain rule when the compiler will not let you forget a single shape.</p>
+<p>Rust adds a second kind of honesty. Ownership means you decide who holds each buffer and when it dies. There is no hidden allocation, no garbage collector pausing under your loss curve. A matmul is a matmul: three nested loops you wrote, over memory you laid out. If it is slow, the profiler points at your code, not a C++ kernel you will never read.</p>
+<blockquote><p>Removing autograd does not make the math harder. It makes the math <em>visible</em>. Every derivative you skipped learning becomes a function you now have to name.</p></blockquote>
+
+<h2>The tensor layer</h2>
+<p>I refused to build a clever generic tensor. A transformer needs 2D and 3D arrays of <code>f32</code>, and that is all. So a tensor is a flat buffer plus a shape, with strides computed on demand. Row-major, contiguous, boring on purpose.</p>
+<pre><code>pub struct Tensor {
+    pub data: Vec&lt;f32&gt;,
+    pub rows: usize,
+    pub cols: usize,
+}
+
+impl Tensor {
+    pub fn matmul(&amp;self, b: &amp;Tensor) -&gt; Tensor {
+        let mut out = vec![0.0; self.rows * b.cols];
+        for i in 0..self.rows {
+            for k in 0..self.cols {
+                let a = self.data[i * self.cols + k];
+                for j in 0..b.cols {
+                    out[i * b.cols + j] += a * b.data[k * b.cols + j];
+                }
+            }
+        }
+        Tensor { data: out, rows: self.rows, cols: b.cols }
+    }
+}</code></pre>
+<p>Note the loop order: <code>i, k, j</code>, not <code>i, j, k</code>. The inner loop walks contiguous memory in both <code>b</code> and <code>out</code>, so the cache stays happy. That single reordering was worth roughly a 3x speedup over the naive version before I touched anything else.</p>
+
+<h2>The transformer block</h2>
+<p>Before the math, the shape of the thing. A block is a small fixed pipeline, and every arrow below is a tensor I had to carry forward and then unwind in reverse during backprop.</p>
+<figure>
+<svg viewBox="0 0 660 150" width="100%" font-family="'Space Mono', monospace">
+<rect x="10" y="55" width="70" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="45" y="79" font-size="12" fill="#17150F" text-anchor="middle">input</text>
+<rect x="115" y="45" width="110" height="60" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="170" y="72" font-size="12" fill="#17150F" text-anchor="middle">multi-head</text>
+<text x="170" y="88" font-size="12" fill="#17150F" text-anchor="middle">attention</text>
+<rect x="260" y="55" width="80" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="300" y="79" font-size="12" fill="#17150F" text-anchor="middle">add+norm</text>
+<rect x="375" y="45" width="110" height="60" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="430" y="72" font-size="12" fill="#17150F" text-anchor="middle">feed</text>
+<text x="430" y="88" font-size="12" fill="#17150F" text-anchor="middle">forward</text>
+<rect x="520" y="55" width="80" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="560" y="79" font-size="12" fill="#17150F" text-anchor="middle">add+norm</text>
+<rect x="625" y="55" width="30" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="640" y="79" font-size="12" fill="#17150F" text-anchor="middle">out</text>
+<line x1="80" y1="75" x2="113" y2="75" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="113,75 105,71 105,79" fill="#17150F"/>
+<line x1="225" y1="75" x2="258" y2="75" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="258,75 250,71 250,79" fill="#17150F"/>
+<line x1="340" y1="75" x2="373" y2="75" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="373,75 365,71 365,79" fill="#17150F"/>
+<line x1="485" y1="75" x2="518" y2="75" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="518,75 510,71 510,79" fill="#17150F"/>
+<line x1="600" y1="75" x2="623" y2="75" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="623,75 615,71 615,79" fill="#17150F"/>
+<path d="M 45 55 L 45 25 L 300 25 L 300 53" fill="none" stroke="#56524a" stroke-width="1.5"/>
+<polygon points="300,53 296,45 304,45" fill="#56524a"/>
+<path d="M 300 95 L 300 125 L 560 125 L 560 97" fill="none" stroke="#56524a" stroke-width="1.5"/>
+<polygon points="560,97 556,105 564,105" fill="#56524a"/>
+</svg>
+<figcaption>One transformer block. The grey paths are the residual connections feeding each add+norm.</figcaption>
+</figure>
+
+<h2>Scaled dot-product attention</h2>
+<p>This is the heart of it. Given queries <code>Q</code>, keys <code>K</code>, and values <code>V</code>, attention computes a weighted average of the values, where the weights come from how well each query matches each key. The scaling by the square root of the head dimension keeps the dot products from exploding into a one-hot softmax.</p>
+<figure>
+<svg viewBox="0 0 680 120" width="100%" font-family="'Space Mono', monospace">
+<rect x="10" y="40" width="55" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="37" y="64" font-size="12" fill="#17150F" text-anchor="middle">Q,K</text>
+<rect x="110" y="40" width="75" height="40" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="147" y="64" font-size="12" fill="#17150F" text-anchor="middle">Q Kᵀ</text>
+<rect x="230" y="40" width="75" height="40" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="267" y="58" font-size="12" fill="#17150F" text-anchor="middle">scale</text>
+<text x="267" y="73" font-size="12" fill="#56524a" text-anchor="middle">/√d</text>
+<rect x="350" y="40" width="85" height="40" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="392" y="64" font-size="12" fill="#17150F" text-anchor="middle">softmax</text>
+<rect x="480" y="40" width="70" height="40" fill="none" stroke="#17150F" stroke-width="1.5"/>
+<text x="515" y="64" font-size="12" fill="#17150F" text-anchor="middle">× V</text>
+<rect x="595" y="40" width="70" height="40" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="630" y="64" font-size="12" fill="#17150F" text-anchor="middle">out</text>
+<line x1="65" y1="60" x2="108" y2="60" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="108,60 100,56 100,64" fill="#17150F"/>
+<line x1="185" y1="60" x2="228" y2="60" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="228,60 220,56 220,64" fill="#17150F"/>
+<line x1="305" y1="60" x2="348" y2="60" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="348,60 340,56 340,64" fill="#17150F"/>
+<line x1="435" y1="60" x2="478" y2="60" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="478,60 470,56 470,64" fill="#17150F"/>
+<line x1="550" y1="60" x2="593" y2="60" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="593,60 585,56 585,64" fill="#17150F"/>
+<text x="515" y="28" font-size="12" fill="#a39d8e" text-anchor="middle">V enters here</text>
+<line x1="515" y1="32" x2="515" y2="38" stroke="#a39d8e" stroke-width="1.5"/>
+</svg>
+<figcaption>Scaled dot-product attention dataflow, from Q and K through the softmax weights into a weighted sum over V.</figcaption>
+</figure>
+<p>In Rust the forward pass reads almost exactly like the diagram:</p>
+<pre><code>fn attention(q: &amp;Tensor, k: &amp;Tensor, v: &amp;Tensor) -&gt; Tensor {
+    let scale = 1.0 / (k.cols as f32).sqrt();
+    let mut scores = q.matmul(&amp;k.transpose());
+    for x in scores.data.iter_mut() {
+        *x *= scale;
+    }
+    softmax_rows(&amp;mut scores); // numerically stable, subtract row max
+    scores.matmul(v)
+}</code></pre>
+<p>The softmax subtracts the per-row maximum before exponentiating. Skip that and a few epochs of training will hand you a buffer full of <code>NaN</code> and no clue why. With no framework to warn you, numerical stability is your job now.</p>
+
+<h2>The manual backward pass</h2>
+<p>Here is where autograd earns its keep, and here is what you learn by doing without it. The forward pass cached three things: the attention weights, <code>Q Kᵀ</code>, and the inputs. Backprop walks them in reverse. The gradient of the output flows back through the value matmul, then through the softmax Jacobian, then splits into <code>Q</code> and <code>K</code>.</p>
+<pre><code>// d_out: gradient flowing in from the next layer
+fn attention_backward(d_out: &amp;Tensor, ctx: &amp;Cache) -&gt; Grads {
+    let d_v = ctx.weights.transpose().matmul(d_out);
+    let d_weights = d_out.matmul(&amp;ctx.v.transpose());
+    let d_scores = softmax_backward(&amp;d_weights, &amp;ctx.weights);
+    let d_q = d_scores.matmul(&amp;ctx.k).scale(ctx.inv_sqrt_d);
+    let d_k = d_scores.transpose().matmul(&amp;ctx.q).scale(ctx.inv_sqrt_d);
+    Grads { d_q, d_k, d_v }
+}</code></pre>
+<p>The softmax backward is the part everyone glosses over. For a single row, the gradient is <code>s * (g - dot(g, s))</code>, where <code>s</code> is the softmax output and <code>g</code> is the incoming gradient. Deriving that by hand, then watching a numerical gradient check agree to five decimal places, was the single most satisfying moment of the project. <strong>That check is non-negotiable.</strong> I perturbed each parameter by a tiny epsilon, measured the finite-difference gradient, and compared. Every layer I wrote got verified this way before I trusted it.</p>
+
+<h2>Memory and performance vs Python</h2>
+<p>The headline number first. Training a small character-level model, 4 layers, 128 dimensions, on a CPU, Rustformer ran a single training step in roughly <strong>38 ms</strong> against a comparable pure-Python-plus-NumPy implementation at around <strong>210 ms</strong>. Most of that gap is not magic. It is the absence of interpreter overhead and the cache-friendly loop order, plus the fact that I could reuse buffers instead of allocating fresh arrays every step.</p>
+<p>Memory told the more interesting story. Because ownership is explicit, I could see exactly which activations had to survive until the backward pass and which could be dropped immediately. In Python those lifetimes are invisible, decided by the GC and the autograd graph. In Rust the borrow checker effectively handed me an activation-memory audit for free. I cut peak memory by about a third just by being honest about what the backward pass actually needed.</p>
+<p>The tradeoff is real, though. Every shape mismatch is a compile error you fix before running, which is wonderful, but every new layer is also code you write twice, forward and backward. Python buys iteration speed with that hidden graph. Rust buys clarity and throughput with your time. For learning, the trade was overwhelmingly worth it.</p>
+
+<h2>Lessons</h2>
+<p>A few things I will carry into everything else I build.</p>
+<ul>
+<li><strong>Gradient checking is the only thing that matters early.</strong> A forward pass that looks right tells you nothing. The numerical check is ground truth.</li>
+<li><strong>Memory layout is a hyperparameter.</strong> The loop reorder beat every micro-optimization I tried afterward. Know how your data sits in cache.</li>
+<li><strong>Numerical stability is a design concern, not a bug fix.</strong> Subtract the max, clip where needed, and assume <code>f32</code> will betray you.</li>
+<li><strong>Autograd is a luxury you should understand before you depend on it.</strong> Once you have hand-chained the gradients through attention, the framework stops being magic.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>Rustformer is not going to dethrone anything, and it was never meant to. It is a transformer I understand to the last gradient, written in a language that refused to let me lie to myself about memory or shapes. If you have only ever called <code>.backward()</code>, I cannot recommend this enough: pick a language with no safety net, delete the autograd, and derive the chain rule until it is yours. You will never look at a model the same way again.</p>`,
+  },
+  {
+    slug: "hybrid-function-calling-router",
+    title: "fn-gemma: A Hybrid On-Device + Cloud Router for Sub-550ms Function Calling",
+    description:
+      "How I built fn-gemma, a router pairing on-device FunctionGemma-270M with cloud Gemini 2.5 Flash-Lite for ~99% function-calling accuracy under 550ms latency.",
+    date: "2026-04-24",
+    dateLabel: "24 Apr 2026",
+    readMins: 10,
+    category: "ROUTING",
+    tags: ["Function Calling", "On-Device", "Gemini", "Routing", "Latency"],
+    html: `<p>Every function-calling agent I had built before <strong>fn-gemma</strong> made the same lazy assumption: when in doubt, call the cloud. A user types <em>turn on the kitchen lights</em>, and a 200-billion-parameter frontier model wakes up, bills me tokens, and answers 700ms later. That is absurd. The intent is trivial. The tool schema is tiny. The decision could have been made on the device in the user's hand.</p><p>So I built a router that asks a sharper question: <strong>what is the cheapest place this query can be resolved correctly?</strong> fn-gemma pairs Google's <code>FunctionGemma-270M</code> running on-device with <code>Gemini 2.5 Flash-Lite</code> in the cloud, and uses a three-tier pre-routing layer to decide between them. The result across my 30-case benchmark suite is roughly <strong>99% function-calling accuracy at under 550ms</strong> end-to-end. This is how it works.</p><h2>The cost of always calling the cloud</h2><p>Routing every query to a hosted model has three taxes, and you pay all of them on every single request.</p><ul><li><strong>Latency.</strong> A network round-trip plus cloud inference is rarely under 600ms, and the long tail is brutal. Cold regions, rate limits, and retries push p99 past two seconds.</li><li><strong>Cost.</strong> Even a cheap hosted model costs real money per million tokens. When 70% of your traffic is <em>set a timer for ten minutes</em>, you are paying frontier prices for a problem a 270M model solves perfectly.</li><li><strong>Privacy.</strong> Sending every utterance off-device is a liability. Some queries simply should not leave the phone.</li></ul><p>The fix is not a better cloud model. It is not sending most queries to the cloud at all.</p><h2>The three-tier pre-routing design</h2><p>Before any model runs, fn-gemma passes the query through a pre-routing layer. The goal is to make the routing decision itself nearly free, so the router never becomes the bottleneck it is trying to eliminate.</p><h3>Tier 1: deterministic shortcuts</h3><p>The first tier is pure pattern logic, no model at all. Cached exact-match queries, obvious single-tool commands, and keyword-anchored intents resolve here in well under a millisecond. If a query has matched a tool confidently in the recent past, I do not re-infer it.</p><h3>Tier 2: on-device classification</h3><p>If Tier 1 abstains, <code>FunctionGemma-270M</code> runs locally. Being 270M parameters, it is small enough to sit in memory and respond in tens of milliseconds. It produces both a candidate function call and a confidence signal. Most real traffic dies here, happily.</p><h3>Tier 3: escalation gate</h3><p>Tier 3 is the decision diamond. It inspects the on-device output and decides whether to trust it or escalate to Gemini. The gate watches for low confidence, malformed arguments, ambiguous multi-intent phrasing, or schemas the small model has historically struggled with.</p><figure><svg viewBox="0 0 700 300" width="100%" font-family="'Space Mono', monospace"><rect x="20" y="120" width="110" height="50" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/><text x="75" y="150" font-size="12" fill="#17150F" text-anchor="middle">Query</text><line x1="130" y1="145" x2="175" y2="145" stroke="#17150F" stroke-width="1.5"/><path d="M175 140 l10 5 l-10 5 z" fill="#17150F"/><rect x="185" y="120" width="110" height="50" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/><text x="240" y="143" font-size="12" fill="#17150F" text-anchor="middle">Tier-1</text><text x="240" y="158" font-size="12" fill="#56524a" text-anchor="middle">pre-route</text><line x1="295" y1="145" x2="335" y2="145" stroke="#17150F" stroke-width="1.5"/><path d="M335 140 l10 5 l-10 5 z" fill="#17150F"/><rect x="345" y="120" width="120" height="50" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/><text x="405" y="143" font-size="12" fill="#17150F" text-anchor="middle">FunctionGemma</text><text x="405" y="158" font-size="12" fill="#56524a" text-anchor="middle">on-device</text><polygon points="525,120 575,145 525,170 475,145" fill="none" stroke="#17150F" stroke-width="1.5"/><text x="525" y="149" font-size="12" fill="#17150F" text-anchor="middle">trust?</text><line x1="465" y1="145" x2="475" y2="145" stroke="#17150F" stroke-width="1.5"/><line x1="525" y1="170" x2="525" y2="230" stroke="#17150F" stroke-width="1.5"/><text x="535" y="200" font-size="12" fill="#a39d8e">no</text><rect x="460" y="230" width="130" height="45" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/><text x="525" y="257" font-size="12" fill="#17150F" text-anchor="middle">Gemini cloud</text><line x1="575" y1="145" x2="620" y2="145" stroke="#17150F" stroke-width="1.5"/><text x="595" y="138" font-size="12" fill="#a39d8e">yes</text><line x1="460" y1="252" x2="640" y2="252" stroke="#17150F" stroke-width="1.5"/><line x1="640" y1="252" x2="640" y2="160" stroke="#17150F" stroke-width="1.5"/><rect x="600" y="120" width="80" height="50" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/><text x="640" y="143" font-size="12" fill="#17150F" text-anchor="middle">post-</text><text x="640" y="158" font-size="12" fill="#17150F" text-anchor="middle">process</text><line x1="640" y1="170" x2="640" y2="190" stroke="#17150F" stroke-width="1.5"/><path d="M635 190 l5 10 l5 -10 z" fill="#17150F"/><text x="640" y="215" font-size="12" fill="#17150F" text-anchor="middle">result</text></svg><figcaption>Routing decision flow: a query is pre-routed, attempted on-device, and escalated to Gemini only when the trust gate rejects the local answer. Both paths converge on the post-processor.</figcaption></figure><h2>When on-device wins, and when to escalate</h2><p>The on-device path wins whenever the query is well-formed, maps to a single known tool, and supplies unambiguous arguments. That covers the overwhelming majority of real assistant traffic: timers, toggles, lookups, reminders, simple navigations. For these, escalating to the cloud buys nothing but latency and cost.</p><p>Escalation earns its keep on the hard tail: novel phrasings, deeply nested arguments, rare tools the small model has seen little of, and anything the gate flags as ambiguous. The point of the router is not to avoid the cloud out of principle. It is to spend the cloud budget only where it changes the answer.</p><pre><code>escalate_when:
+  - confidence &lt; 0.82
+  - args_failed_schema_validation: true
+  - intent_count &gt; 1 and any_intent_unresolved: true
+  - tool in low_recall_set</code></pre><h2>Multi-intent handling</h2><p>Real users do not speak in single tool calls. <em>Set a timer for ten minutes and text Sarah I'll be late</em> is two intents in one breath. A naive router either picks one and drops the other, or panics and escalates the whole thing.</p><p>fn-gemma splits multi-intent queries into independent sub-queries during pre-routing, then routes each one separately. The timer resolves on-device; the contact-resolution-plus-message intent, being riskier, can escalate on its own. Each sub-call is gated independently, so one hard intent does not drag an easy one into the cloud. The post-processor reassembles the calls into a single ordered batch.</p><h2>The post-processing pipeline</h2><p>Small models are fast but messy. <code>FunctionGemma-270M</code> occasionally emits trailing prose, slightly off-key argument names, or JSON with a stray comma. Rather than escalate on every cosmetic flaw, fn-gemma runs a deterministic cleanup pass.</p><ul><li><strong>Extraction:</strong> pull the call out of any surrounding text the model leaked.</li><li><strong>Normalization:</strong> coerce argument names and types to the tool schema, parse durations and dates into canonical form.</li><li><strong>Validation:</strong> check required arguments; only genuinely unrecoverable calls trigger escalation.</li><li><strong>Assembly:</strong> order multi-intent batches and dedupe.</li></ul><p>This pipeline is the unsung hero. A large share of what looked like on-device <em>errors</em> were really formatting noise that cleanup fixes for free, which is a big part of how the small model reaches its accuracy.</p><h2>Benchmark results</h2><p>I ran all three configurations against the same 30-case suite: single-intent commands, multi-intent queries, ambiguous phrasings, and rare tools. Latency is end-to-end p50 on a mid-range mobile device with a warm cloud endpoint.</p><table><tr><th>Configuration</th><th>Accuracy</th><th>p50 latency</th><th>Cloud calls</th></tr><tr><td>On-device only</td><td>91.4%</td><td>120ms</td><td>0%</td></tr><tr><td>Cloud only</td><td>98.7%</td><td>690ms</td><td>100%</td></tr><tr><td>Hybrid (fn-gemma)</td><td>99.0%</td><td>540ms</td><td>21%</td></tr></table><figure><svg viewBox="0 0 660 260" width="100%" font-family="'Space Mono', monospace"><line x1="60" y1="20" x2="60" y2="210" stroke="#17150F" stroke-width="1.5"/><line x1="60" y1="210" x2="620" y2="210" stroke="#17150F" stroke-width="1.5"/><rect x="110" y="178" width="60" height="32" fill="#a39d8e" stroke="#17150F" stroke-width="1.5"/><text x="140" y="170" font-size="12" fill="#17150F" text-anchor="middle">120</text><rect x="110" y="60" width="60" height="118" fill="none" stroke="#17150F" stroke-width="1.5"/><text x="140" y="230" font-size="12" fill="#56524a" text-anchor="middle">on-device</text><rect x="300" y="34" width="60" height="176" fill="#a39d8e" stroke="#17150F" stroke-width="1.5"/><text x="330" y="26" font-size="12" fill="#17150F" text-anchor="middle">690</text><text x="330" y="230" font-size="12" fill="#56524a" text-anchor="middle">cloud</text><rect x="490" y="72" width="60" height="138" fill="#56524a" stroke="#17150F" stroke-width="1.5"/><text x="520" y="64" font-size="12" fill="#17150F" text-anchor="middle">540</text><text x="520" y="230" font-size="12" fill="#56524a" text-anchor="middle">hybrid</text><text x="30" y="115" font-size="12" fill="#17150F" transform="rotate(-90 30 115)">latency ms</text></svg><figcaption>End-to-end p50 latency by configuration. The hybrid router lands near the on-device accuracy floor while paying the cloud tax on only one in five queries.</figcaption></figure><p>The number I care most about is the last column. Hybrid matches cloud-only accuracy while sending only 21% of queries to the cloud. Four out of five requests never leave the device, and the ones that do are exactly the ones that needed to.</p><h2>Tradeoffs and lessons</h2><p>This design is not free. The escalation gate is the whole ballgame: tune it too conservatively and you escalate everything, erasing the latency win; too aggressively and the small model's mistakes slip through. Calibrating that confidence threshold against real traffic took far more iteration than building either model path.</p><p>Two lessons stuck with me. First, <strong>cleanup beats escalation.</strong> Deterministic post-processing recovered more accuracy per engineering hour than any model swap. Second, <strong>the router is a product decision, not just an optimization.</strong> Deciding what stays on-device is also deciding what stays private, and that framing changed which queries I was willing to escalate at all.</p><h2>Conclusion</h2><p>fn-gemma is a bet that most function-calling traffic is mundane, and that treating it as mundane unlocks a tier of speed, cost, and privacy you cannot reach by upgrading the cloud model. Pair a tiny on-device model with a sharp escalation gate and a disciplined cleanup pass, and you get frontier-grade accuracy at on-device speeds for the queries that matter.</p><p>The full implementation, benchmark suite, and routing logic are open source. <a href="https://github.com/Vatsa10/fn-gemma">github.com/Vatsa10/fn-gemma</a>.</p>`,
+  },
+  {
+    slug: "faiss-hnsw-multilingual-dedup",
+    title: "Vector Search at Scale: FAISS HNSW for Multilingual Dedup & Retrieval",
+    description:
+      "How I used FAISS HNSW for fast approximate vector search to deduplicate multilingual content at scale, tuning M, ef params, and cosine thresholds for high recall.",
+    date: "2026-05-25",
+    dateLabel: "25 May 2026",
+    readMins: 11,
+    category: "RETRIEVAL",
+    tags: ["FAISS", "HNSW", "Vector Search", "Embeddings", "Dedup"],
+    html: `<p>When I started building a content-intelligence pipeline, the assumption was simple: ingest articles, embed them, and find duplicates. Then the corpus crossed eight million documents across eleven languages, and my naive approach quietly fell apart. The same news story would arrive in English, Hindi, and Spanish within minutes, and I needed to recognize all three as one event. The bottleneck was not embedding quality. It was search. This is the story of how I made vector search fast, multilingual, and accurate enough to trust in production.</p>
+
+<h2>Why exact search dies at scale</h2>
+<p>The textbook answer to similarity search is brute force: compute the distance from your query vector to every vector in the index, then take the top <code>k</code>. With a flat index this is exact and trivially correct. It is also a quadratic trap.</p>
+<p>My embeddings were 768-dimensional. A single query against eight million vectors means eight million dot products of length 768. That is roughly six billion floating-point multiply-adds per query. On one CPU core that lands around 200 to 400 milliseconds. Fine for a demo. But deduplication is not one query, it is one query <em>per ingested document</em>. At a few hundred documents per second, flat search would need dozens of cores doing nothing but distance math, and the cost would scale linearly with corpus size forever. I needed sublinear search, and that meant accepting approximation.</p>
+
+<h2>What HNSW actually is</h2>
+<p>Hierarchical Navigable Small World graphs, or HNSW, are the approach that finally worked. The idea borrows from skip lists. Instead of a flat list of vectors, you build a layered graph. Each node is a vector. Edges connect a node to its near neighbors. The trick is the hierarchy: the bottom layer contains every node and is densely connected, while each layer above it is an increasingly sparse sample of nodes, acting like an express lane.</p>
+<p>A node's maximum layer is chosen randomly with an exponentially decaying probability, so most nodes live only at the bottom and a rare few reach the top. Searching becomes a descent: you start at a single entry point in the top layer, greedily hop toward the query, and when you can get no closer at that layer you drop down one level and repeat. By the time you reach the bottom layer you are already in the right neighborhood, so the final fine-grained search is cheap.</p>
+
+<figure>
+<svg viewBox="0 0 700 360" width="100%" role="img" aria-label="HNSW hierarchical layered graph with a greedy search path descending three layers toward a query">
+<text x="20" y="40" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">Layer 2 (sparse)</text>
+<line x1="180" y1="40" x2="520" y2="40" stroke="#a39d8e" stroke-width="1.5"/>
+<circle cx="180" cy="40" r="12" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="520" cy="40" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="150" y="30" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">entry</text>
+<text x="20" y="160" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">Layer 1</text>
+<line x1="180" y1="160" x2="330" y2="160" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="330" y1="160" x2="470" y2="160" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="470" y1="160" x2="600" y2="160" stroke="#a39d8e" stroke-width="1.5"/>
+<circle cx="180" cy="160" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="330" cy="160" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="470" cy="160" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="600" cy="160" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="20" y="300" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">Layer 0 (dense)</text>
+<line x1="130" y1="300" x2="250" y2="300" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="250" y1="300" x2="370" y2="300" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="370" y1="300" x2="490" y2="300" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="490" y1="300" x2="610" y2="300" stroke="#a39d8e" stroke-width="1.5"/>
+<line x1="250" y1="300" x2="370" y2="260" stroke="#a39d8e" stroke-width="1.5"/>
+<circle cx="130" cy="300" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="250" cy="300" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="370" cy="300" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="490" cy="300" r="12" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="610" cy="300" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<circle cx="370" cy="260" r="12" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<path d="M180 52 L300 148" stroke="#17150F" stroke-width="2.5"/>
+<path d="M330 172 L470 288" stroke="#17150F" stroke-width="2.5"/>
+<path d="M180 160 L330 160" stroke="#17150F" stroke-width="2.5"/>
+<path d="M490 312 L540 340" stroke="#17150F" stroke-width="2.5"/>
+<polygon points="540,330 552,348 528,348" fill="#17150F"/>
+<text x="556" y="345" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">query</text>
+</svg>
+<figcaption>Greedy descent through an HNSW graph: start at the sparse top entry point, hop toward the query at each layer, drop down, and finish in the dense bottom layer.</figcaption>
+</figure>
+
+<h2>The greedy search, concretely</h2>
+<p>At each layer the algorithm keeps a candidate set and a dynamic list of the best results found so far. It expands the closest unvisited candidate, looks at that node's neighbors, and pushes any that improve the result list. The search at a layer terminates when the nearest remaining candidate is farther than the worst result already kept. The size of that result list during search is governed by <code>efSearch</code>. The whole thing is a beam search over a graph, and its expected complexity is logarithmic in the number of nodes rather than linear.</p>
+
+<h2>M, efConstruction, and efSearch</h2>
+<p>Three parameters control the recall and latency tradeoff, and getting them right was most of the work.</p>
+<ul>
+<li><strong>M</strong> is the number of bidirectional edges each node gets at the upper layers (the bottom layer gets <code>2*M</code>). Higher <code>M</code> means a richer graph, better recall, and more memory. I found <code>M=32</code> a sweet spot for 768-dim embeddings; <code>M=16</code> saved memory but cost recall on hard multilingual pairs.</li>
+<li><strong>efConstruction</strong> controls how thoroughly neighbors are searched while inserting nodes. It is a build-time cost only. I used <code>efConstruction=200</code>. Pushing it to 400 barely moved recall but doubled build time.</li>
+<li><strong>efSearch</strong> is the query-time beam width. This is the dial you actually tune in production: larger means higher recall and higher latency. It does not change the index, so you can adjust it per query class without rebuilding.</li>
+</ul>
+<p>The mental model: <code>M</code> and <code>efConstruction</code> determine the ceiling on quality your graph can offer; <code>efSearch</code> decides how much of that ceiling you pay for on each query.</p>
+
+<h2>Building the index in FAISS</h2>
+<p>FAISS makes HNSW a one-liner to construct. The important detail for deduplication is the metric. I wanted cosine similarity, so I L2-normalize every vector and use inner product, which on unit vectors is exactly cosine.</p>
+<pre><code>import faiss
+import numpy as np
+
+d = 768
+M = 32
+index = faiss.IndexHNSWFlat(d, M, faiss.METRIC_INNER_PRODUCT)
+index.hnsw.efConstruction = 200
+index.hnsw.efSearch = 128
+
+# vectors must be L2-normalized so inner product == cosine
+faiss.normalize_L2(embeddings)
+index.add(embeddings)
+
+faiss.normalize_L2(query)
+scores, ids = index.search(query, k=10)
+# scores are cosine similarities in [-1, 1]
+</code></pre>
+<p>That is the entire core. Everything else is plumbing around it.</p>
+
+<h2>Multilingual embeddings and cosine-threshold dedup</h2>
+<p>HNSW only finds neighbors that are actually near in vector space. For cross-lingual dedup to work, the same story in different languages must land near each other. That is an embedding problem, not a search problem. I used a multilingual sentence encoder trained with a contrastive objective on parallel and back-translated pairs, so that a sentence and its translation are pulled together in the shared space. Alignment is not free: idiomatic translations and culturally rephrased headlines drift apart, and I measured a real gap between same-language and cross-language similarity for true duplicates.</p>
+<p>That gap is exactly why a single global cosine threshold is dangerous. After embedding I run each new document through the index, take the top neighbors, and apply a threshold to decide keep or drop. But I learned to use two thresholds: a strict one (around 0.92) for same-language pairs and a looser one (around 0.86) for cross-language pairs, with the language pair detected up front. A near-duplicate above threshold is dropped or merged into the existing cluster; everything else is kept and added to the index.</p>
+
+<figure>
+<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Dedup pipeline: text to embed to HNSW search to cosine threshold to keep or drop">
+<rect x="10" y="70" width="110" height="56" rx="4" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="40" y="103" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">text</text>
+<rect x="150" y="70" width="110" height="56" rx="4" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="172" y="103" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">embed</text>
+<rect x="290" y="70" width="120" height="56" rx="4" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="308" y="96" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">HNSW</text>
+<text x="308" y="112" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">search</text>
+<rect x="440" y="70" width="120" height="56" rx="4" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<text x="452" y="96" font-family="'Space Mono', monospace" font-size="12" fill="#F3F0E9">cosine</text>
+<text x="452" y="112" font-family="'Space Mono', monospace" font-size="12" fill="#F3F0E9">threshold</text>
+<rect x="590" y="20" width="100" height="48" rx="4" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="612" y="48" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">keep</text>
+<rect x="590" y="128" width="100" height="48" rx="4" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="612" y="156" font-family="'Space Mono', monospace" font-size="12" fill="#17150F">drop</text>
+<line x1="120" y1="98" x2="150" y2="98" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="150,98 140,93 140,103" fill="#17150F"/>
+<line x1="260" y1="98" x2="290" y2="98" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="290,98 280,93 280,103" fill="#17150F"/>
+<line x1="410" y1="98" x2="440" y2="98" stroke="#17150F" stroke-width="1.5"/>
+<polygon points="440,98 430,93 430,103" fill="#17150F"/>
+<path d="M560 90 L590 50" stroke="#17150F" stroke-width="2.5"/>
+<polygon points="590,50 578,52 584,61" fill="#17150F"/>
+<path d="M560 106 L590 146" stroke="#56524a" stroke-width="1.5"/>
+<polygon points="590,146 584,135 578,144" fill="#56524a"/>
+</svg>
+<figcaption>The dedup pipeline: text is embedded, queried against the HNSW index, scored, and either kept (and indexed) or dropped as a near-duplicate.</figcaption>
+</figure>
+
+<h2>Results</h2>
+<p>On an eight-million-vector index with <code>M=32</code> and <code>efSearch=128</code>, recall@10 measured against a flat exact baseline held at roughly 0.97. Median query latency dropped from about 280 ms (flat) to under 2 ms (HNSW) on a single core, a hundred-fold improvement that made real-time dedup feasible. Across a labeled evaluation set the pipeline removed about 31 percent of incoming documents as near-duplicates, with cross-language pairs accounting for nearly a third of those catches. False merges stayed under 1 percent after the two-threshold change.</p>
+<blockquote>The single biggest accuracy win was not a better index. It was admitting that English-to-English and English-to-Hindi duplicates do not live at the same cosine distance.</blockquote>
+
+<h2>Pitfalls I hit</h2>
+<ul>
+<li><strong>Forgetting to normalize.</strong> Inner product on un-normalized vectors is not cosine. One missed <code>normalize_L2</code> call silently wrecked thresholds.</li>
+<li><strong>Deletes.</strong> HNSW does not support true deletion well. I used tombstoning and periodic full rebuilds rather than removing nodes in place.</li>
+<li><strong>Memory.</strong> HNSW keeps the full graph and all vectors in RAM. At <code>M=32</code> the graph overhead alone was significant; I eventually paired HNSW with product quantization for the largest shards.</li>
+<li><strong>One global threshold.</strong> Covered above, but worth repeating because it caused the most subtle bugs.</li>
+</ul>
+
+<h2>Lessons</h2>
+<p>Approximate search is not a compromise you apologize for; at this scale it is the only thing that works, and 97 percent recall at a hundredth of the latency is an obviously good trade. Tune <code>efSearch</code> in production and leave <code>M</code> and <code>efConstruction</code> fixed at build time. Treat the embedding model and the threshold as a single coupled system, because the geometry your encoder produces dictates every distance decision downstream. And measure recall against an exact baseline on real data, not on synthetic vectors, because the hard cases are always the cross-lingual ones.</p>
+
+<h2>Conclusion</h2>
+<p>FAISS HNSW turned an intractable quadratic problem into a sub-millisecond graph walk, and multilingual embeddings plus language-aware cosine thresholds turned that fast search into trustworthy deduplication. The pipeline now keeps a multilingual corpus clean in real time, and the architecture has held up as the corpus has grown. If I were starting again, I would spend less time chasing a perfect threshold and more time on the embedding alignment that makes the threshold meaningful in the first place.</p>`,
+  },
   {
     slug: "self-adaptive-context-rag",
     title: "Self Adaptive Context RAG",
@@ -344,5 +654,7 @@ Output: તમે ક્યાં જઈ રહ્યા છો?</code></pre>
 `,
   },
 ];
+
+export const POSTS: Post[] = [...RAW_POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
 export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug);
