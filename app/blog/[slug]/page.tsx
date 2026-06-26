@@ -40,6 +40,17 @@ export default async function BlogPost({ params }: Params) {
   const post = getPost(slug);
   if (!post) notFound();
 
+  const url = `${BASE}/blog/${post.slug}`;
+  const ogImage = `${url}/opengraph-image`;
+  const wordCount = post.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+
+  // Related posts: most shared tags first, then fall back to most recent.
+  const related = POSTS.filter((p) => p.slug !== post.slug)
+    .map((p) => ({ p, score: p.tags.filter((t) => post.tags.includes(t)).length }))
+    .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
+    .slice(0, 3)
+    .map((x) => x.p);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -50,13 +61,28 @@ export default async function BlogPost({ params }: Params) {
     author: { "@type": "Person", name: "Vatsa Joshi", url: BASE },
     publisher: { "@type": "Person", name: "Vatsa Joshi", url: BASE },
     keywords: post.tags.join(", "),
-    url: `${BASE}/blog/${post.slug}`,
-    mainEntityOfPage: `${BASE}/blog/${post.slug}`,
+    articleSection: post.category,
+    wordCount,
+    inLanguage: "en",
+    image: [ogImage],
+    url,
+    mainEntityOfPage: url,
+  };
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: BASE },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${BASE}/blog` },
+      { "@type": "ListItem", position: 3, name: post.title, item: url },
+    ],
   };
 
   return (
     <div style={{ paddingTop: 66 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <article>
         <section style={{ padding: "80px 40px 40px", maxWidth: 820, margin: "0 auto" }}>
           <Link href="/blog" style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: FAINT, textDecoration: "none" }}>
@@ -82,9 +108,21 @@ export default async function BlogPost({ params }: Params) {
           </div>
         </section>
 
-        <section style={{ padding: "0 40px 120px", maxWidth: 820, margin: "0 auto", borderTop: `1px solid ${LINE}` }}>
-          <Link href="/contact" style={{ display: "block", paddingTop: 40, fontSize: "clamp(26px,4vw,48px)", fontWeight: 700, letterSpacing: "-0.03em", color: INK, textDecoration: "none" }}>
-            Got a post you want me to wire in? Get in touch ↗
+        {related.length > 0 && (
+          <section style={{ padding: "0 40px 60px", maxWidth: 820, margin: "0 auto", borderTop: `1px solid ${LINE}` }}>
+            <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: FAINT, padding: "40px 0 8px" }}>RELATED READING</div>
+            {related.map((r) => (
+              <Link key={r.slug} href={`/blog/${r.slug}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, padding: "20px 0", borderBottom: `1px solid ${LINE}`, color: INK, textDecoration: "none" }}>
+                <span style={{ fontSize: "clamp(18px,2.2vw,26px)", fontWeight: 600, letterSpacing: "-0.01em" }}>{r.title}</span>
+                <span style={{ fontFamily: MONO, fontSize: 11, color: FAINT, whiteSpace: "nowrap" }}>{r.category} ↗</span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        <section style={{ padding: "0 40px 120px", maxWidth: 820, margin: "0 auto" }}>
+          <Link href="/contact" style={{ display: "block", paddingTop: 24, fontSize: "clamp(26px,4vw,48px)", fontWeight: 700, letterSpacing: "-0.03em", color: INK, textDecoration: "none" }}>
+            Building something similar? Let&apos;s talk ↗
           </Link>
         </section>
       </article>

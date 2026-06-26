@@ -74,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+        <link rel="alternate" type="application/rss+xml" title="Vatsa Joshi — Writing" href="/feed.xml" />
         {/* Safety net: if JS never runs, don't leave reveal content invisible. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
