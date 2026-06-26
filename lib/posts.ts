@@ -14,6 +14,285 @@ export type Post = {
 // rendered with dangerouslySetInnerHTML and styled by `.prose` in globals.css.
 const RAW_POSTS: Post[] = [
   {
+    slug: "local-graphrag-ollama-neo4j-qdrant",
+    title: "Building a 100% Local GraphRAG with Ollama, Neo4j, Qdrant & LangExtract",
+    description:
+      "A fully local GraphRAG pipeline: extract a knowledge graph from raw text with LangExtract + Ollama, store it in Neo4j, index entities in Qdrant, and answer questions with graph-grounded retrieval — no cloud, no API keys.",
+    date: "2026-06-20",
+    dateLabel: "20 Jun 2026",
+    readMins: 14,
+    category: "GRAPHRAG",
+    tags: ["GraphRAG", "Neo4j", "Qdrant", "Ollama", "Knowledge Graph", "RAG"],
+    html: `
+<p>Most RAG systems retrieve <em>chunks</em>. You split a document, embed the pieces, and pull back the passages nearest your query. It works until the answer lives in the <em>relationships</em> between facts rather than in any single passage. So I built a GraphRAG pipeline that runs <strong>100% locally</strong> — no cloud, no API keys — using Ollama for the models, LangExtract for extraction, Neo4j for the graph, and Qdrant for vector search.</p>
+<p>Instead of storing text, it turns raw text into a knowledge graph, retrieves the most relevant <em>entities</em> by vector similarity, then expands outward through the graph to gather connected context. The model answers from structured facts, not fragmented prose. Here is the full architecture and the code that makes it run.</p>
+
+<h2>Architecture at a glance</h2>
+<p>The system has two flows. <strong>Ingestion</strong> converts text into a graph and a vector index. <strong>Query</strong> finds entry-point entities by similarity, traverses the graph around them, and hands the resulting subgraph to the LLM.</p>
+<figure>
+<svg viewBox="0 0 700 320" width="100%" font-family="'Space Mono', monospace">
+<text x="20" y="28" font-size="12" fill="#56524a">INGEST</text>
+<rect x="20" y="40" width="100" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="70" y="67" font-size="12" fill="#17150F" text-anchor="middle">raw text</text>
+<rect x="150" y="40" width="110" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="205" y="61" font-size="12" fill="#17150F" text-anchor="middle">LangExtract</text>
+<text x="205" y="77" font-size="12" fill="#56524a" text-anchor="middle">+ Ollama</text>
+<rect x="290" y="40" width="130" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="355" y="61" font-size="12" fill="#17150F" text-anchor="middle">entities +</text>
+<text x="355" y="77" font-size="12" fill="#17150F" text-anchor="middle">relationships</text>
+<rect x="450" y="20" width="110" height="42" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<text x="505" y="46" font-size="12" fill="#F3F0E9" text-anchor="middle">Neo4j graph</text>
+<rect x="450" y="78" width="110" height="42" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="505" y="99" font-size="12" fill="#17150F" text-anchor="middle">embeddings</text>
+<text x="505" y="113" font-size="11" fill="#56524a" text-anchor="middle">per entity</text>
+<rect x="590" y="78" width="90" height="42" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<text x="635" y="103" font-size="12" fill="#F3F0E9" text-anchor="middle">Qdrant</text>
+<line x1="120" y1="63" x2="148" y2="63" stroke="#17150F" stroke-width="1.5"/><polygon points="148,63 140,59 140,67" fill="#17150F"/>
+<line x1="260" y1="63" x2="288" y2="63" stroke="#17150F" stroke-width="1.5"/><polygon points="288,63 280,59 280,67" fill="#17150F"/>
+<line x1="420" y1="55" x2="448" y2="42" stroke="#17150F" stroke-width="1.5"/><polygon points="448,42 439,43 443,50" fill="#17150F"/>
+<line x1="420" y1="70" x2="448" y2="92" stroke="#17150F" stroke-width="1.5"/><polygon points="448,92 439,86 437,94" fill="#17150F"/>
+<line x1="560" y1="99" x2="588" y2="99" stroke="#17150F" stroke-width="1.5"/><polygon points="588,99 580,95 580,103" fill="#17150F"/>
+<text x="20" y="180" font-size="12" fill="#56524a">QUERY</text>
+<rect x="20" y="194" width="100" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="70" y="221" font-size="12" fill="#17150F" text-anchor="middle">question</text>
+<rect x="150" y="194" width="110" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="205" y="221" font-size="12" fill="#17150F" text-anchor="middle">embed</text>
+<rect x="290" y="194" width="120" height="46" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<text x="350" y="215" font-size="12" fill="#F3F0E9" text-anchor="middle">Qdrant</text>
+<text x="350" y="231" font-size="11" fill="#a39d8e" text-anchor="middle">node ids</text>
+<rect x="440" y="194" width="120" height="46" fill="#17150F" stroke="#17150F" stroke-width="1.5"/>
+<text x="500" y="215" font-size="12" fill="#F3F0E9" text-anchor="middle">Neo4j</text>
+<text x="500" y="231" font-size="11" fill="#a39d8e" text-anchor="middle">traverse</text>
+<rect x="590" y="194" width="90" height="46" fill="#F3F0E9" stroke="#17150F" stroke-width="1.5"/>
+<text x="635" y="221" font-size="12" fill="#17150F" text-anchor="middle">LLM</text>
+<line x1="120" y1="217" x2="148" y2="217" stroke="#17150F" stroke-width="1.5"/><polygon points="148,217 140,213 140,221" fill="#17150F"/>
+<line x1="260" y1="217" x2="288" y2="217" stroke="#17150F" stroke-width="1.5"/><polygon points="288,217 280,213 280,221" fill="#17150F"/>
+<line x1="410" y1="217" x2="438" y2="217" stroke="#17150F" stroke-width="1.5"/><polygon points="438,217 430,213 430,221" fill="#17150F"/>
+<line x1="560" y1="217" x2="588" y2="217" stroke="#17150F" stroke-width="1.5"/><polygon points="588,217 580,213 580,221" fill="#17150F"/>
+<text x="350" y="285" font-size="12" fill="#56524a" text-anchor="middle">graph-grounded context, not chunks</text>
+</svg>
+<figcaption>Two flows over one shared store: ingestion builds the graph + vector index; a query retrieves entities, expands the subgraph, and answers from it.</figcaption>
+</figure>
+
+<h2>Why a graph instead of chunks</h2>
+<p>Chunk retrieval throws away structure. "Lisinopril 10mg daily for hypertension" becomes a passage; the fact that <em>Lisinopril → dosage → 10mg</em> and <em>Lisinopril → condition → hypertension</em> is implicit. GraphRAG makes those edges explicit. At query time the system can do multi-hop traversal — start at one entity, walk to its dosage, frequency, and condition — and assemble context that no single chunk contained. For domains where relationships matter more than passages — healthcare, finance, legal, enterprise knowledge — this is the difference between a plausible answer and a correct one.</p>
+
+<h2>Setup and configuration</h2>
+<p>The constructor wires up every dependency: Neo4j and Qdrant clients, the Ollama client for embeddings, and the model/dimension knobs. Everything sensitive comes from environment variables, and nothing leaves the machine.</p>
+<pre><code>def __init__(self, env_path: str = ".env", ollama_model_extract: str = "gemma3:latest",
+        ollama_model_answer: str = "gemma3:latest", ollama_embedding_model: str = "embeddinggemma:latest",
+        ollama_host: str | None = None, vector_dimension: int = 768):
+    load_dotenv(env_path)
+    self.qdrant_key = os.getenv("QDRANT_KEY")
+    self.qdrant_url = os.getenv("QDRANT_URL")
+    self.neo4j_uri = os.getenv("NEO4J_URI")
+    self.neo4j_username = os.getenv("NEO4J_USERNAME")
+    self.neo4j_password = os.getenv("NEO4J_PASSWORD")
+
+    self.neo4j_driver = GraphDatabase.driver(
+        self.neo4j_uri, auth=(self.neo4j_username, self.neo4j_password))
+    self.qdrant_client = QdrantClient(url=self.qdrant_url, api_key=self.qdrant_key)
+    self.ollama_client = ollama.Client(host=ollama_host) if ollama_host else ollama.Client()
+    self.ollama_url = ollama_host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+    self.ollama_model_extract = ollama_model_extract
+    self.ollama_model_answer = ollama_model_answer
+    self.ollama_embedding_model = ollama_embedding_model
+    self.vector_dimension = vector_dimension</code></pre>
+
+<h2>Extraction: text to entities with LangExtract</h2>
+<p>LangExtract is the piece that makes this practical. Rather than asking a model to emit free-form JSON and praying it parses, you give it a prompt description plus few-shot examples, and it returns typed extractions. The trick I lean on is the <code>medication_group</code> attribute: every detail (dosage, frequency, condition) carries the group of the medication it belongs to, which is what lets me reconstruct relationships later.</p>
+<pre><code>def extract_graph_components(self, raw_data: str):
+    prompt_description = textwrap.dedent("""
+        Extract medications with their details, using attributes to group related information:
+        1. Extract entities in the order they appear in the text
+        2. Each entity must have a 'medication_group' attribute linking it to its medication
+        3. All details about a medication should share the same medication_group value
+        """).strip()
+
+    examples = [
+        lx.data.ExampleData(
+            text="Patient takes Aspirin 100mg daily for heart health and Simvastatin 20mg at bedtime.",
+            extractions=[
+                lx.data.Extraction(extraction_class="medication", extraction_text="Aspirin",
+                    attributes={"medication_group": "Aspirin"}),
+                lx.data.Extraction(extraction_class="dosage", extraction_text="100mg",
+                    attributes={"medication_group": "Aspirin"}),
+                lx.data.Extraction(extraction_class="frequency", extraction_text="daily",
+                    attributes={"medication_group": "Aspirin"}),
+                lx.data.Extraction(extraction_class="condition", extraction_text="heart health",
+                    attributes={"medication_group": "Aspirin"}),
+                lx.data.Extraction(extraction_class="medication", extraction_text="Simvastatin",
+                    attributes={"medication_group": "Simvastatin"}),
+            ],
+        )
+    ]
+
+    result = lx.extract(
+        text_or_documents=raw_data, prompt_description=prompt_description, examples=examples,
+        model_id=self.ollama_model_extract, model_url=self.ollama_url,
+        resolver_params={"format_handler": lx_ollama.OLLAMA_FORMAT_HANDLER},
+        max_char_buffer=4000, show_progress=True,
+    )
+    return self._convert_extractions_to_graph(result.extractions)</code></pre>
+
+<h2>From flat extractions to nodes and edges</h2>
+<p>LangExtract returns a flat list. This step groups by <code>medication_group</code>, picks the medication as the anchor node, mints a UUID per unique entity, and emits an edge from the anchor to each detail typed by its extraction class. Those UUIDs are the shared key that ties Neo4j and Qdrant together.</p>
+<pre><code>def _convert_extractions_to_graph(self, extractions: list):
+    groups: dict[str, list] = {}
+    for ext in extractions:
+        if not ext.attributes or "medication_group" not in ext.attributes:
+            continue
+        groups.setdefault(ext.attributes["medication_group"], []).append(ext)
+
+    nodes: dict[str, str] = {}
+    relationships: list[dict] = []
+    for group_name, group_extractions in groups.items():
+        anchor_ext = next((e for e in group_extractions if e.extraction_class == "medication"), None)
+        anchor_text = anchor_ext.extraction_text if anchor_ext else group_name
+        if anchor_text not in nodes:
+            nodes[anchor_text] = str(uuid.uuid4())
+        for ext in group_extractions:
+            if ext is anchor_ext:
+                continue
+            target_text = ext.extraction_text
+            if target_text not in nodes:
+                nodes[target_text] = str(uuid.uuid4())
+            relationships.append({"source": nodes[anchor_text],
+                                  "target": nodes[target_text], "type": ext.extraction_class})
+    return nodes, relationships</code></pre>
+
+<h2>Persisting the graph in Neo4j</h2>
+<p>Each entity becomes an <code>:Entity</code> node keyed by its UUID; each relationship becomes a native edge whose label is the semantic type (DOSAGE, FREQUENCY, CONDITION) rather than a generic "RELATED". That makes later Cypher both readable and selective.</p>
+<pre><code>def ingest_to_neo4j(self, nodes: dict, relationships: list):
+    with self.neo4j_driver.session() as session:
+        for name, node_id in nodes.items():
+            session.run("CREATE (n:Entity {id: $id, name: $name})", id=node_id, name=name)
+        for relationship in relationships:
+            rel_type = self._sanitize_relationship_type(relationship["type"])
+            session.run(
+                "MATCH (a:Entity {id: $source_id}), (b:Entity {id: $target_id}) "
+                f"CREATE (a)-[:{rel_type} {{type: $type}}]->(b)",
+                source_id=relationship["source"], target_id=relationship["target"],
+                type=relationship["type"])
+    return nodes</code></pre>
+<p>One sharp edge here: Cypher relationship types cannot be parameterized, so they have to be interpolated into the query string. Since the type came from an LLM, that is an injection risk. The sanitizer forces it to a safe UPPER_SNAKE_CASE identifier before it ever touches the query.</p>
+<pre><code>@staticmethod
+def _sanitize_relationship_type(raw_type: str) -> str:
+    safe = "".join(ch if ch.isalnum() else "_" for ch in raw_type.strip())
+    safe = safe.upper().strip("_") or "RELATIONSHIP"
+    if safe[0].isdigit():
+        safe = f"REL_{safe}"
+    return safe</code></pre>
+<blockquote>Any time LLM output reaches a query string, treat it as hostile. Sanitize to a strict character class before interpolation.</blockquote>
+
+<h2>Embedding entities, not documents</h2>
+<p>This is the design choice that defines the system: I embed entity <em>names</em>, not text chunks. Each vector represents a concept. The payload stored in Qdrant carries the Neo4j node id, so a vector hit maps straight back to a graph node.</p>
+<pre><code>def ollama_embeddings(self, text: str) -> list[float]:
+    response = self.ollama_client.embeddings(model=self.ollama_embedding_model, prompt=text)
+    return response["embedding"]
+
+def ingest_to_qdrant(self, collection_name: str, raw_data: str, node_id_mapping: dict):
+    names = list(node_id_mapping.keys())
+    embeddings = [self.ollama_embeddings(name) for name in names]
+    self.qdrant_client.upsert(
+        collection_name=collection_name,
+        points=[{"id": str(uuid.uuid4()), "vector": embedding,
+                 "payload": {"id": node_id_mapping[name], "name": name}}
+                for name, embedding in zip(names, embeddings)])</code></pre>
+
+<h2>Retrieval: similarity then traversal</h2>
+<p>At query time the question is embedded and searched in Qdrant, which returns graph node ids — concept entry points, not passages. Those ids drive a Neo4j traversal that pulls each matched entity plus its one- and two-hop neighborhood, so the context includes facts vector search never directly matched.</p>
+<pre><code>def retriever_search(self, collection_name: str, query: str, top_k: int = 5):
+    retriever = QdrantNeo4jRetriever(
+        driver=self.neo4j_driver, client=self.qdrant_client,
+        collection_name=collection_name,
+        id_property_external="id", id_property_neo4j="id")
+    return retriever.search(query_vector=self.ollama_embeddings(query), top_k=top_k)
+
+def fetch_related_graph(self, entity_ids: list):
+    query = """
+    MATCH (e:Entity)-[r1]-(n1)-[r2]-(n2)
+    WHERE e.id IN $entity_ids
+    RETURN e, r1 as r, n1 as related, r2, n2
+    UNION
+    MATCH (e:Entity)-[r]-(related)
+    WHERE e.id IN $entity_ids
+    RETURN e, r, related, null as r2, null as n2
+    """
+    with self.neo4j_driver.session() as session:
+        result = session.run(query, entity_ids=entity_ids)
+        subgraph = []
+        for record in result:
+            subgraph.append({"entity": record["e"], "relationship": record["r"],
+                             "related_node": record["related"]})
+            if record["r2"] and record["n2"]:
+                subgraph.append({"entity": record["related"], "relationship": record["r2"],
+                                 "related_node": record["n2"]})
+    return subgraph</code></pre>
+
+<h2>Formatting the subgraph for the LLM</h2>
+<p>A graph is not a prompt. This step flattens the subgraph into a node list and readable triples like <em>Lisinopril dosage 10mg</em> — explicit statements the model can reason over directly.</p>
+<pre><code>def format_graph_context(self, subgraph: list):
+    nodes = set()
+    edges = []
+    for entry in subgraph:
+        entity = entry["entity"]
+        related = entry["related_node"]
+        relationship = entry["relationship"]
+        nodes.add(entity["name"])
+        nodes.add(related["name"])
+        edges.append(f"{entity['name']} {relationship['type']} {related['name']}")
+    return {"nodes": list(nodes), "edges": edges}
+
+def graphRAG_run(self, graph_context: dict, user_query: str):
+    nodes_str = ", ".join(graph_context["nodes"])
+    edges_str = "; ".join(graph_context["edges"])
+    prompt = f"""
+    You are an intelligent assistant with access to the following knowledge graph:
+    Nodes: {nodes_str}
+    Edges: {edges_str}
+    Using this graph, answer the following question:
+    User Query: "{user_query}"
+    """
+    response = chat(model=self.ollama_model_answer, messages=[
+        {"role": "system", "content": "Provide the answer for the following question:"},
+        {"role": "user", "content": prompt}])
+    return response.message.content</code></pre>
+
+<h2>The full pipeline</h2>
+<p>Ingestion runs once; queries run against the prebuilt graph + index. <code>run_pipeline</code> ties retrieval, traversal, formatting, and generation together.</p>
+<pre><code>def run_pipeline(self, raw_data: str, query: str, collection_name: str = "medicationGraphRAGstore"):
+    # self.create_and_ingest(raw_data, query, collection_name)  # first run only
+    retriever_result = self.retriever_search(collection_name, query)
+    entity_ids = [item.content.split("'id': '")[1].split("'")[0]
+                  for item in retriever_result.items]
+    subgraph = self.fetch_related_graph(entity_ids)
+    graph_context = self.format_graph_context(subgraph)
+    return self.graphRAG_run(graph_context, query)</code></pre>
+
+<h2>Does it actually work?</h2>
+<p>I fed it a paragraph about a 62-year-old on six medications — Lisinopril, Metformin, Atorvastatin, Aspirin, Levothyroxine, Sertraline — with dosages, frequencies, and conditions tangled through the prose. Three representative queries:</p>
+<p><strong>"List all medications related to cardiovascular conditions and their dosages."</strong></p>
+<ul>
+  <li>Aspirin — 81mg, daily (heart disease prevention)</li>
+  <li>Atorvastatin — 40mg, at bedtime (high cholesterol)</li>
+  <li>Lisinopril — 10mg, daily (hypertension)</li>
+</ul>
+<p><strong>"What medication is prescribed for hypothyroidism, and at what dose?"</strong> → Levothyroxine 75mcg, every morning.</p>
+<p><strong>"Which medications does the patient take once daily versus twice daily?"</strong> → Once daily: Aspirin, Sertraline, Levothyroxine. Twice daily: Metformin. The model got the split right because the graph encoded each frequency edge explicitly — there was nothing to infer.</p>
+
+<h2>What I would tune next</h2>
+<ul>
+  <li><strong>Entity resolution.</strong> Names are nodes, so "heart health" and "heart disease prevention" become distinct entities. A normalization pass would merge synonyms.</li>
+  <li><strong>Traversal depth.</strong> Two hops is a sensible default; deeper walks add context but also noise. Cap it per query class.</li>
+  <li><strong>Hybrid scoring.</strong> Combine vector similarity with graph centrality so well-connected entities rank higher.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>GraphRAG trades chunk retrieval for relationship retrieval, and running it entirely on Ollama, Neo4j, and Qdrant means the data, the models, and the infrastructure never leave your machine. LangExtract does the heavy lifting of turning prose into a typed graph; the rest is plumbing two databases together around shared ids. The payoff is answers grounded in explicit, traceable facts rather than fragments of text.</p>
+<p>If you want the self-correcting, web-scraping take on retrieval, see <a href="/blog/self-adaptive-context-rag">Self Adaptive Context RAG</a>; for the vector-search internals underneath all of this, see <a href="/blog/faiss-hnsw-multilingual-dedup">FAISS HNSW for multilingual dedup</a>.</p>`,
+  },
+  {
     slug: "build-a-transformer-in-rust",
     title: "Building a Transformer from Scratch in Rust",
     description:

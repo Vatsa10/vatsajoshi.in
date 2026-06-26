@@ -19,6 +19,8 @@ const GALLERY: Card[] = [
   { num: "06 / FINE-TUNING", title: "Hindi2Guj-Qwen3.5", desc: "Fine-tuned Qwen3.5 for Hindi→Gujarati on IN22-Conv using Accelerate + DeepSpeed ZeRO.", stack: "QWEN · DEEPSPEED · ACCELERATE", small: true },
   { num: "07 / EXTENSION", title: "navis", desc: "Chrome minimap sidebar for AI chats (ChatGPT, Gemini, Claude) — a GPS for long conversations.", stack: "JAVASCRIPT · CHROME" },
   { num: "08 / SYSTEMS", title: "RustCrew", desc: "Rust-native multi-agent orchestration framework, CrewAI-style — built from scratch.", stack: "RUST · MULTI-AGENT", dark: true },
+  { num: "09 / VISION", title: "video-ai", desc: "AI that understands video — parses, captions and reasons over visual content frame by frame.", stack: "PYTHON · VISION · LLM" },
+  { num: "10 / VOICE", title: "rem0", desc: "Renewal-reminder AI voice agent — automated calls that remember deadlines so you don't.", stack: "PYTHON · VOICE · AGENT", dark: true },
 ];
 
 const MORE: [string, string][] = [
@@ -26,7 +28,6 @@ const MORE: [string, string][] = [
   ["Deep-Research", "MULTI-AGENT · ASYNC DAG · AGENTSCOPE"],
   ["memori", "INTENT-AWARE CONTEXT · PYTHON"],
   ["Booky", "MULTI-AGENT · BOOKING · RENDER"],
-  ["video-ai", "VIDEO UNDERSTANDING · PYTHON"],
   ["NyayCheck", "LEGAL AI · NEXT.JS · HINDI / EN"],
   ["Taskify", "RUST · OFFLINE STT · TRANSLATION"],
   ["email-ai-agent", "VOICE · LANGGRAPH · GMAIL"],
@@ -52,10 +53,11 @@ function card(c: Card) {
 }
 
 export default function Projects() {
+  const half = Math.ceil(GALLERY.length / 2);
   return (
     <div style={{ paddingTop: 66 }}>
       <section style={{ padding: "96px 40px 40px", maxWidth: 1280, margin: "0 auto" }}>
-        <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: FAINT, marginBottom: 30 }}>SELECTED WORK — 8 FEATURED</div>
+        <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: FAINT, marginBottom: 30 }}>SELECTED WORK — 10 FEATURED</div>
         <h1 style={{ fontSize: "clamp(40px,9vw,140px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.88 }}>Projects.</h1>
         <p style={{ fontFamily: MONO, fontSize: 13, color: FAINT, marginTop: 20 }}>SCROLL — THE GALLERY MOVES SIDEWAYS →</p>
       </section>
@@ -63,10 +65,10 @@ export default function Projects() {
       <div id="projWrap" style={{ position: "relative", height: "320vh" }}>
         <div id="projSticky" style={{ position: "sticky", top: 0, height: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: 22, overflow: "hidden", borderTop: `1.5px solid ${INK}` }}>
           <div id="projTrack" style={{ display: "flex", gap: 22, padding: "0 40px", willChange: "transform" }}>
-            {GALLERY.slice(0, 4).map(card)}
+            {GALLERY.slice(0, half).map(card)}
           </div>
           <div id="projTrack2" style={{ display: "flex", gap: 22, padding: "0 40px", willChange: "transform" }}>
-            {GALLERY.slice(4).map(card)}
+            {GALLERY.slice(half).map(card)}
           </div>
         </div>
       </div>
