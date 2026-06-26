@@ -1,6 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import Chrome from "@/components/chrome";
+
+// Self-hosted at build time — no render-blocking Google request, swap + size-adjust.
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
+const mono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 const DESCRIPTION =
   "AI/ML engineer in Bengaluru building agentic systems and fine-tuning LLMs that hold up under real production load — legal AI, multi-agent workflows, vision & low-resource NLP. Open to AI/ML roles.";
@@ -65,14 +80,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${grotesk.variable} ${mono.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <link rel="alternate" type="application/rss+xml" title="Vatsa Joshi — Writing" href="/feed.xml" />
         {/* Safety net: if JS never runs, don't leave reveal content invisible. */}
