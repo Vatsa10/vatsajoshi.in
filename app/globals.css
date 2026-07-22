@@ -30,6 +30,8 @@ body {
 }
 [data-reveal][data-in] { opacity: 1; transform: none; }
 
+[data-tilt3d] { will-change: transform, opacity; }
+
 [data-exp-panel] {
   opacity: 0;
   transform: translateY(24px);

@@ -38,6 +38,7 @@ export default function Chrome() {
     let tickId = 0;
     const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
     const mq = window.matchMedia("(max-width: 768px)");
+    let heroScroll = 0; // 0..1 progress through the hero — drives the terrain dive
 
     // ---- reveals + count-up ------------------------------------------------
     const reveals = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -55,6 +56,7 @@ export default function Chrome() {
       };
       raf.push(requestAnimationFrame(step));
     };
+    const tilts = Array.from(document.querySelectorAll<HTMLElement>("[data-tilt3d]"));
     const revealPass = (vh: number) => {
       const trigger = vh * 0.9;
       for (const el of reveals) {
@@ -104,6 +106,7 @@ export default function Chrome() {
 
     // ---- hero flow-field canvas (home only) -------------------------------
     let onResize: (() => void) | null = null;
+    let onMouse: ((e: MouseEvent) => void) | null = null;
     const cv = document.getElementById("flow") as HTMLCanvasElement | null;
     if (cv) {
       const ctx = cv.getContext("2d")!;
@@ -121,32 +124,59 @@ export default function Chrome() {
       window.addEventListener("resize", fit);
       const W = () => cv.width / dpr;
       const H = () => cv.height / dpr;
-      const N = 280;
-      const ps = Array.from({ length: N }, () => ({ x: Math.random() * W(), y: Math.random() * H() }));
-      const field = (x: number, y: number, t: number) =>
-        Math.sin(x * 0.006 + t * 0.18) + Math.cos(y * 0.007 - t * 0.14) + Math.sin((x + y) * 0.0038 + t * 0.1);
+      // ---- 3D wireframe terrain: perspective projection + depth fog + mouse parallax ----
+      const COLS = 96;
+      const ROWS = 40;
+      const SPACING = 52;
+      const FOCAL = 360;
+      let mxT = 0; // raw mouse -1..1
+      let smx = 0; // smoothed
+      let off = 0; // integrated forward distance (rows) — speed can change without jumps
+      let lastNow = 0;
+      onMouse = (e: MouseEvent) => {
+        mxT = (e.clientX / window.innerWidth) * 2 - 1;
+      };
+      window.addEventListener("mousemove", onMouse);
+      // layered sines: stable per world-row k, slow morph over t, big ridges from the c-term
+      const height = (c: number, k: number, t: number) =>
+        Math.sin(c * 0.32 + t * 0.5) * 10 +
+        Math.cos(k * 0.45 - t * 0.35) * 16 +
+        Math.sin((c + k) * 0.18 + t * 0.2) * 20 +
+        Math.sin(c * 0.07) * 26;
       const loop = (now: number) => {
         const t = now / 1000,
           w = W(),
           h = H();
-        ctx.fillStyle = "rgba(23,21,15,0.05)";
+        ctx.fillStyle = "#17150F";
         ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = "rgba(243,240,233,0.30)";
-        ctx.lineWidth = 1;
-        for (const p of ps) {
-          const a = field(p.x, p.y, t) * Math.PI;
-          const nx = p.x + Math.cos(a) * 1.25,
-            ny = p.y + Math.sin(a) * 1.25;
+        smx += (mxT - smx) * 0.06;
+        const camX = smx * 140;
+        if (!lastNow) lastNow = now;
+        off += ((now - lastNow) / 1000) * (1.1 + heroScroll * 5); // scrolling accelerates the flight
+        lastNow = now;
+        const horizon = h * (0.4 - heroScroll * 0.22); // pitch down into the terrain as you scroll
+        const base = Math.floor(off);
+        for (let i = ROWS; i >= 1; i--) {
+          const k = base + i; // fixed world row index -> terrain features ride toward the camera
+          const z = (k - off) * SPACING;
+          const s = FOCAL / (FOCAL + z);
+          // fade in at the horizon, fade out before the camera plane -> rows never pop in/out
+          const fadeFar = Math.max(0, 1 - z / (ROWS * SPACING));
+          const fadeNear = Math.min(1, z / (SPACING * 1.5));
+          const alpha = 0.55 * fadeFar * fadeNear;
+          if (alpha <= 0.004) continue;
+          ctx.strokeStyle = `rgba(243,240,233,${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.8 + 0.7 * s;
           ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(nx, ny);
-          ctx.stroke();
-          p.x = nx;
-          p.y = ny;
-          if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
-            p.x = Math.random() * w;
-            p.y = Math.random() * h;
+          for (let c = 0; c <= COLS; c++) {
+            const x = (c - COLS / 2) * SPACING - camX;
+            const y = 120 + height(c, k, t);
+            const px = w / 2 + x * s;
+            const py = horizon + y * s;
+            if (c === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
           }
+          ctx.stroke();
         }
         raf.push(requestAnimationFrame(loop));
       };
@@ -164,9 +194,20 @@ export default function Chrome() {
 
       revealPass(vh);
 
+      // 3D scrub: tagged sections tip up out of the depth as they enter — reversible
+      for (const el of tilts) {
+        const r = el.getBoundingClientRect();
+        const p = clamp(1 - (r.top - vh * 0.12) / (vh * 0.7), 0, 1);
+        el.style.transformOrigin = "50% 100%";
+        el.style.transform =
+          "perspective(1000px) rotateX(" + (1 - p) * 22 + "deg) translateY(" + (1 - p) * 50 + "px)";
+        el.style.opacity = String(0.12 + 0.88 * p);
+      }
+
       if (page === "home") {
         const hero = document.getElementById("hero");
         const hb = hero ? hero.offsetHeight - 80 : 600;
+        heroScroll = clamp(st / Math.max(1, hero ? hero.offsetHeight : vh), 0, 1);
         navTheme(st < hb);
       } else if (page === "contact") {
         navTheme(true);
@@ -175,7 +216,12 @@ export default function Chrome() {
       }
 
       const hn = document.getElementById("heroName");
-      if (hn) hn.style.transform = "translateY(calc(-54% + " + st * 0.18 + "px))";
+      if (hn) {
+        hn.style.transformOrigin = "50% 100%";
+        hn.style.transform =
+          "perspective(900px) translateY(calc(-54% + " + st * 0.18 + "px)) rotateX(" +
+          Math.min(55, st * 0.05) + "deg) scale(" + Math.max(0.82, 1 - st * 0.00022) + ")";
+      }
 
       // Experience — pinned panel stepper
       const ew = document.getElementById("expWrap");
@@ -246,6 +292,7 @@ export default function Chrome() {
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (onResize) window.removeEventListener("resize", onResize);
+      if (onMouse) window.removeEventListener("mousemove", onMouse);
       cancelAnimationFrame(tickId);
       raf.forEach(cancelAnimationFrame);
     };
