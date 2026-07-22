@@ -226,8 +226,8 @@ export default function Chrome() {
         const p = clamp(1 - (r.top - vh * 0.12) / (vh * 0.7), 0, 1);
         el.style.transformOrigin = "50% 100%";
         el.style.transform =
-          "perspective(1000px) rotateX(" + (1 - p) * 22 + "deg) translateY(" + (1 - p) * 50 + "px)";
-        el.style.opacity = String(0.12 + 0.88 * p);
+          "perspective(1000px) rotateX(" + (1 - p) * 12 + "deg) translateY(" + (1 - p) * 28 + "px)";
+        el.style.opacity = String(0.5 + 0.5 * p);
       }
 
       if (page === "home") {
@@ -244,9 +244,9 @@ export default function Chrome() {
 
       const hn = document.getElementById("heroName");
       if (hn) {
-        hn.style.transformOrigin = "50% 100%";
+        hn.style.transformOrigin = "0% 100%";
         hn.style.transform =
-          "perspective(900px) translateY(calc(-54% + " + st * 0.18 + "px)) rotateX(" +
+          "perspective(900px) translateY(" + st * 0.18 + "px) rotateX(" +
           Math.min(55, st * 0.05) + "deg) scale(" + Math.max(0.82, 1 - st * 0.00022) + ")";
       }
       // per-letter 3D scatter of the hero name as it leaves
