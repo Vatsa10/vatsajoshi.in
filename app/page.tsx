@@ -1,6 +1,15 @@
 import Link from "next/link";
 import Scene3D from "@/components/scene3d";
-import { CREAM, TAUPE, LIGHT, BORDER, MONO } from "@/lib/tokens";
+import { CREAM, TAUPE, LIGHT, MONO, EMBER } from "@/lib/tokens";
+
+// marquee strings render with ember separators
+const seps = (s: string) =>
+  s.split("✦").map((part, i, arr) => (
+    <span key={i}>
+      {part}
+      {i < arr.length - 1 && <span style={{ color: EMBER }}>✦</span>}
+    </span>
+  ));
 
 const TECH =
   "LANGGRAPH ✦ PYTORCH ✦ LORA / QLORA ✦ DEEPSPEED ✦ RAG ✦ GRAPHRAG ✦ QDRANT ✦ FAISS ✦ RED-TEAMING ✦ FASTAPI ✦ RUST ✦ AWS ✦ ";
@@ -69,10 +78,6 @@ export default function Home() {
       <div style={{ position: "relative", zIndex: 1, color: CREAM }}>
         {/* HERO — name bottom-left, object owns the right */}
         <section id="hero" style={{ position: "relative", height: "100vh", minHeight: 680, overflow: "hidden" }}>
-          <div data-hero-row style={{ position: "absolute", top: 96, left: 40, right: 40, display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, letterSpacing: "0.08em", color: TAUPE, zIndex: 3 }}>
-            <span>PORTFOLIO — 2026</span>
-            <span>BENGALURU · IN</span>
-          </div>
           <div id="heroName" style={{ position: "absolute", left: 40, bottom: 150, textAlign: "left", zIndex: 3, willChange: "transform" }}>
             <div data-reveal style={{ fontFamily: MONO, fontSize: 13, letterSpacing: "0.32em", color: LIGHT, marginBottom: 22 }}>AI / ML ENGINEER — LLM EVALUATION · AGENTIC SYSTEMS</div>
             <div data-reveal style={{ fontSize: "clamp(60px,11vw,180px)", lineHeight: 0.84, fontWeight: 700, letterSpacing: "-0.045em" }}>
@@ -97,15 +102,15 @@ export default function Home() {
         {/* TECH STRIP */}
         <section style={{ borderTop: "1px solid #34302750", borderBottom: "1px solid #34302750", overflow: "hidden", padding: "14px 0", background: "rgba(23,21,15,0.35)" }}>
           <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 22s linear infinite", willChange: "transform" }}>
-            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{TECH}</span>
-            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{TECH}</span>
+            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
+            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
           </div>
         </section>
 
-        {/* INTRO — left rail against the knot forming right */}
-        <section style={{ padding: "150px 40px 90px", maxWidth: 1280, margin: "0 auto" }}>
+        {/* INTRO — left rail against the split shell on the right */}
+        <section id="sec-intro" style={{ padding: "150px 40px 90px", maxWidth: 1280, margin: "0 auto" }}>
           <div style={rail}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 34 }}>( 01 ) — WHAT I DO</div>
+            <div data-reveal style={{ ...label(TAUPE), marginBottom: 34 }}><span style={{ color: EMBER }}>( 01 )</span> — WHAT I DO</div>
             <h2 data-tilt3d style={{ fontSize: "clamp(28px,4vw,56px)", fontWeight: 500, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
               <span data-reveal>I build </span>
               <span data-reveal style={{ fontWeight: 700 }}>agentic AI systems</span>
@@ -124,7 +129,7 @@ export default function Home() {
                 <div key={s.label} data-reveal data-delay={s.delay || undefined} style={{ background: VEIL, padding: "34px 28px" }}>
                   <div style={{ fontSize: "clamp(40px,4.4vw,68px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>
                     <span data-count={s.n}>0</span>
-                    {s.suffix && <span style={{ fontSize: "0.5em" }}>{s.suffix}</span>}
+                    {s.suffix && <span style={{ fontSize: "0.5em", color: EMBER }}>{s.suffix}</span>}
                   </div>
                   <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, marginTop: 10 }}>{s.label}</div>
                 </div>
@@ -133,10 +138,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FOCUS — stacked editorial rows in the rail */}
-        <section style={{ padding: "0 40px 130px", maxWidth: 1280, margin: "0 auto" }}>
+        {/* FOCUS — stacked editorial rows in the rail; hovering a row lights its band */}
+        <section id="sec-focus" style={{ padding: "0 40px 130px", maxWidth: 1280, margin: "0 auto" }}>
           <div style={rail}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}>( 02 ) — FOCUS AREAS</div>
+            <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}><span style={{ color: EMBER }}>( 02 )</span> — FOCUS AREAS</div>
             <h2 data-reveal style={{ fontSize: "clamp(30px,4.2vw,58px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginBottom: 40 }}>Three things I go deep on.</h2>
             <div data-tilt3d>
               {FOCUS.map((f, i) => (
@@ -159,7 +164,7 @@ export default function Home() {
           <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mRight 30s linear infinite", willChange: "transform" }}>
             {[0, 1].map((i) => (
               <span key={i} style={{ fontSize: "clamp(20px,2.4vw,34px)", fontWeight: 700, letterSpacing: "-0.01em", paddingRight: 30 }}>
-                {BAND}
+                {seps(BAND)}
               </span>
             ))}
           </div>
@@ -167,14 +172,14 @@ export default function Home() {
 
         {/* PIPELINE — wide moment, the object flattens into the grid behind it */}
         <section style={{ padding: "96px 40px 30px", maxWidth: 1280, margin: "0 auto" }}>
-          <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}>( 03 ) — HOW THE WORK GETS BUILT</div>
+          <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}><span style={{ color: EMBER }}>( 03 )</span> — HOW THE WORK GETS BUILT</div>
           <h2 data-reveal style={{ fontSize: "clamp(28px,4vw,56px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.02 }}>From raw data to deployed system.</h2>
           <p data-reveal style={{ fontFamily: MONO, fontSize: 13, color: TAUPE, marginTop: 18 }}>SCROLL TO RUN THE PIPELINE ↓</p>
         </section>
         <div id="pipeWrap" style={{ position: "relative", height: "360vh" }}>
           <div id="pipeSticky" style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "center", borderTop: `1.5px solid ${HAIR}`, borderBottom: `1.5px solid ${HAIR}` }}>
             <div style={{ position: "absolute", top: 90, left: 40, fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.08em" }}>
-              PIPELINE / <span id="pipePct">00</span>%
+              PIPELINE / <span id="pipePct" style={{ color: EMBER }}>00</span>%
             </div>
             <div data-pad style={{ maxWidth: 1280, width: "100%", margin: "0 auto", padding: "0 40px" }}>
               <div style={{ overflow: "hidden", marginBottom: 60, paddingBottom: 14 }}>
@@ -182,7 +187,7 @@ export default function Home() {
               </div>
               <div style={{ position: "relative", marginTop: 20 }}>
                 <div style={{ position: "absolute", top: 9, left: 0, right: 0, height: 2, background: HAIR }} />
-                <div id="pipeFill" style={{ position: "absolute", top: 9, left: 0, width: "0%", height: 2, background: CREAM }} />
+                <div id="pipeFill" style={{ position: "absolute", top: 9, left: 0, width: "0%", height: 2, background: EMBER }} />
                 <div data-stack2 style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
                   {PIPELINE.map((p) => (
                     <div key={p.n} data-pipe-node style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -201,9 +206,9 @@ export default function Home() {
         </div>
 
         {/* FEATURED — most recent work */}
-        <section style={{ padding: "120px 40px" }}>
+        <section id="sec-featured" style={{ padding: "120px 40px" }}>
           <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 30 }}>( 04 ) — MOST RECENT WORK</div>
+            <div data-reveal style={{ ...label(TAUPE), marginBottom: 30 }}><span style={{ color: EMBER }}>( 04 )</span> — MOST RECENT WORK</div>
             <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, borderBottom: `1px solid ${HAIR}`, paddingBottom: 34 }}>
               <h3 style={{ fontSize: "clamp(36px,6vw,100px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.94 }}>Public Health<br />Assistant</h3>
               <div style={{ fontFamily: MONO, fontSize: 13, color: LIGHT, textAlign: "right", lineHeight: 1.8 }}>@ ARIZONA STATE UNIVERSITY · JUN 2024 — PRESENT<br />RESEARCH COLLABORATION · LIVE ON AWS</div>
@@ -226,7 +231,7 @@ export default function Home() {
         <section style={{ padding: "120px 40px", maxWidth: 1280, margin: "0 auto" }}>
           <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, flexWrap: "wrap", marginBottom: 48 }}>
             <div>
-              <div style={{ ...label(TAUPE), marginBottom: 14 }}>( 05 ) — SELECTED WORK</div>
+              <div style={{ ...label(TAUPE), marginBottom: 14 }}><span style={{ color: EMBER }}>( 05 )</span> — SELECTED WORK</div>
               <h2 style={{ fontSize: "clamp(30px,4.6vw,64px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>A few favourites.</h2>
             </div>
             <Link href="/projects" style={{ fontFamily: MONO, fontSize: 13, letterSpacing: "0.06em", borderBottom: `1.5px solid ${CREAM}`, paddingBottom: 4, color: CREAM, textDecoration: "none" }}>ALL PROJECTS →</Link>
@@ -248,10 +253,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FOOTER CTA — the object converges behind this */}
-        <section style={{ padding: "150px 40px 170px", maxWidth: 1280, margin: "0 auto", textAlign: "center" }}>
-          <div data-reveal style={{ ...label(TAUPE), marginBottom: 24 }}>( 06 ) — LET&apos;S BUILD</div>
-          <Link href="/contact" data-reveal style={{ display: "block", fontSize: "clamp(40px,9vw,150px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.92, color: CREAM, textDecoration: "none" }}>Get in touch ↗</Link>
+        {/* FOOTER CTA — the instrument reseals dead-center behind this */}
+        <section id="sec-cta" style={{ padding: "150px 40px 170px", maxWidth: 1280, margin: "0 auto", textAlign: "center" }}>
+          <div data-reveal style={{ ...label(TAUPE), marginBottom: 24 }}><span style={{ color: EMBER }}>( 06 )</span> — LET&apos;S BUILD</div>
+          <Link id="ctaLink" href="/contact" data-reveal style={{ display: "inline-block", fontSize: "clamp(40px,9vw,150px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.92, color: CREAM, textDecoration: "none" }}>Get in touch ↗</Link>
         </section>
       </div>
     </>

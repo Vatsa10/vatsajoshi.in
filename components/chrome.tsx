@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { INK, CREAM, MONO } from "@/lib/tokens";
+import { INK, CREAM, MONO, EMBER } from "@/lib/tokens";
 
 // [href, label, page-key]
 const LINKS: [string, string, string][] = [
@@ -114,13 +114,13 @@ export default function Chrome() {
       const logo = document.getElementById("logo");
       if (logo) logo.style.color = fg;
       const prog = document.getElementById("prog");
-      if (prog) prog.style.background = fg;
+      if (prog) prog.style.background = EMBER;
       for (const [, , key] of LINKS) {
         const el = document.getElementById("nav-" + key);
         if (!el) continue;
         const active = key === page;
         el.style.color = fg;
-        el.style.borderBottomColor = active ? fg : "transparent";
+        el.style.borderBottomColor = active ? EMBER : "transparent";
         el.style.opacity = active ? "1" : "0.7";
         el.style.fontWeight = active ? "700" : "400";
       }
@@ -339,7 +339,7 @@ export default function Chrome() {
 
   return (
     <>
-      <div id="prog" style={{ position: "fixed", top: 0, left: 0, height: 3, width: "0%", background: INK, zIndex: 90 }} />
+      <div id="prog" style={{ position: "fixed", top: 0, left: 0, height: 3, width: "0%", background: EMBER, zIndex: 90 }} />
       <nav
         id="nav"
         style={{

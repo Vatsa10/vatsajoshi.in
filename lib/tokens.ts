@@ -9,3 +9,5 @@ export const FAINT = "#7c776a";
 export const BORDER = "#34302f";
 export const LINE = "rgba(23,21,15,.14)";
 export const MONO = "var(--font-mono), monospace";
+// Single committed accent — heated-metal ember. Scene highlights + DOM accents share it.
+export const EMBER = "#FF5A1F";
