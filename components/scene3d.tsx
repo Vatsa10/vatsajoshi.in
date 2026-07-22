@@ -246,7 +246,7 @@ export default function Scene3D() {
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setClearColor(0x17150f, 1);
+    renderer.setClearColor(0x000000, 1);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
     camera.position.set(2.6, 0.4, 7.5);
@@ -608,7 +608,7 @@ export default function Scene3D() {
     <canvas
       ref={ref}
       aria-hidden
-      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none", background: "#17150F" }}
+      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none", background: "#000" }}
     />
   );
 }

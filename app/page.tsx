@@ -18,7 +18,7 @@ const BAND =
   "LLM EVALUATION ✦ FINE-TUNING ✦ AGENTIC SYSTEMS ✦ AI SECURITY ✦ RETRIEVAL & MEMORY ✦ ";
 
 const HAIR = "rgba(243,240,233,0.16)";
-const VEIL = "rgba(23,21,15,0.55)";
+const VEIL = "rgba(0,0,0,0.55)";
 
 const STATS = [
   { n: "3", suffix: "+", label: "YEARS ENGINEERING", delay: 0 },
@@ -100,7 +100,7 @@ export default function Home() {
         </section>
 
         {/* TECH STRIP */}
-        <section style={{ borderTop: "1px solid #34302750", borderBottom: "1px solid #34302750", overflow: "hidden", padding: "14px 0", background: "rgba(23,21,15,0.35)" }}>
+        <section style={{ borderTop: "1px solid #34302750", borderBottom: "1px solid #34302750", overflow: "hidden", padding: "14px 0", background: "rgba(0,0,0,0.35)" }}>
           <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 22s linear infinite", willChange: "transform" }}>
             <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
             <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
@@ -160,7 +160,7 @@ export default function Home() {
         </section>
 
         {/* BAND — full-bleed moment */}
-        <section style={{ borderTop: `1px solid ${HAIR}`, borderBottom: `1px solid ${HAIR}`, overflow: "hidden", padding: "20px 0", display: "flex", alignItems: "center", background: "rgba(23,21,15,0.35)" }}>
+        <section style={{ borderTop: `1px solid ${HAIR}`, borderBottom: `1px solid ${HAIR}`, overflow: "hidden", padding: "20px 0", display: "flex", alignItems: "center", background: "rgba(0,0,0,0.35)" }}>
           <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mRight 30s linear infinite", willChange: "transform" }}>
             {[0, 1].map((i) => (
               <span key={i} style={{ fontSize: "clamp(20px,2.4vw,34px)", fontWeight: 700, letterSpacing: "-0.01em", paddingRight: 30 }}>
