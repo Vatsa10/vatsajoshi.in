@@ -18,7 +18,7 @@ const mono = Space_Mono({
 });
 
 const DESCRIPTION =
-  "AI/ML engineer in Bengaluru building agentic systems and fine-tuning LLMs that hold up under real production load — legal AI, multi-agent workflows, vision & low-resource NLP. Open to AI/ML roles.";
+  "AI/ML engineer in Bengaluru focused on LLM evaluation, fine-tuning and agentic systems — 2+ years shipping production LLM systems, from eval harnesses and red-teaming to retrieval and memory infrastructure.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vatsajoshi.in"),

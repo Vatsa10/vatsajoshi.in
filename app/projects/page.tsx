@@ -35,6 +35,17 @@ const MORE: [string, string][] = [
   ["LegalOCR", "PADDLEOCR · 22+ LANGS · ELASTIC"],
   ["Hiring-Assistant", "AGENTIC · GEMINI · CHATBOT"],
   ["TradeXpert", "NEXT.JS · AGENTIC · TRADING"],
+  ["Deepfake Video Detection", "IEEE-PUBLISHED · EFFICIENTNET-B7 + BI-LSTM"],
+  ["Qwen3-VL-2B Encoder Isolation", "VISION ENCODER · ZERO-SHOT SEGMENTATION"],
+  ["FloWork", "LANGGRAPH · GROQ · NODE BUILDER"],
+  ["PersonAI", "WORKSPACE APIS · FASTMCP · OAUTH 2.1"],
+  ["Rustformer", "RUST · TRANSFORMER FROM SCRATCH"],
+  ["Support-Agent", "AGENTIC SUPPORT · PYTHON"],
+  ["RevInsight", "REVIEW INTELLIGENCE · SENTIMENT · API"],
+  ["Neo4j-MiniHack", "AGENT MEMORY · KNOWLEDGE GRAPH"],
+  ["AI-Order-System", "ORDER MANAGEMENT · LLM"],
+  ["flash-banana", "NEXT.JS · FIREBASE · GENKIT"],
+  ["mcp_servers", "MCP · TOOLING · PYTHON"],
 ];
 
 function card(c: Card) {

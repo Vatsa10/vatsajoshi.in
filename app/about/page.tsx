@@ -4,17 +4,17 @@ import { INK, CREAM, TAUPE, LIGHT, MUTED, FAINT, LINE, MONO } from "@/lib/tokens
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Vatsa Joshi — AI/ML engineer in Bengaluru. Capabilities across LLMs & agents, model fine-tuning, vision and backend, plus education and recognition.",
+    "Vatsa Joshi — AI/ML engineer in Bengaluru focused on LLM evaluation, fine-tuning and agentic systems. IEEE-published; capabilities across evals, training, retrieval and AI security.",
   alternates: { canonical: "/about" },
 };
 
 const CAPABILITIES = [
-  { k: "LLMs & Agents", v: "LangChain · LangGraph · CrewAI · RAG · CAG · LoRA / QLoRA · FAISS · Groq" },
-  { k: "AI / ML", v: "PyTorch · TensorFlow · Keras · Scikit-learn · HF Transformers · Unsloth" },
-  { k: "Vision", v: "OpenCV · YOLO · SSD · PaddleOCR · Diffusers" },
-  { k: "Backend / Cloud", v: "FastAPI · NestJS · Node.js · Docker · AWS · PostgreSQL · MongoDB · Elasticsearch" },
-  { k: "Languages", v: "Python · JavaScript / TypeScript · Rust" },
-  { k: "Frontend", v: "Next.js · Astro · React" },
+  { k: "LLM Evaluation & Reliability", v: "Eval pipeline design · Golden/regression sets · Synthetic test generation · LLM-as-judge · Failure taxonomies · Grounded extraction · Observability & tracing" },
+  { k: "Fine-Tuning & Training", v: "LoRA · QLoRA · Unsloth · HF Transformers/PEFT/TRL · DeepSpeed ZeRO · Accelerate · Multi-GPU training · Quantization · Dataset curation" },
+  { k: "Agents & Retrieval", v: "LangChain · LangGraph · CrewAI · FastMCP · RAG/CAG · FAISS · Qdrant · Elasticsearch · GraphRAG (Neo4j) · Tool-calling & routing" },
+  { k: "AI Security & Adversarial ML", v: "Prompt-injection & jailbreak testing · Red-team case generation · Adversarial detection (EfficientNet-B7 + Bi-LSTM) · OWASP LLM Top 10 · MITRE ATLAS · NIST AI RMF" },
+  { k: "ML & Vision", v: "PyTorch · TensorFlow · Keras · Scikit-learn · XGBoost · LightGBM · OpenCV · YOLO · SSD · PaddleOCR · Diffusers" },
+  { k: "Systems & Infra", v: "Python · Rust · TypeScript · FastAPI · NestJS · Docker · AWS · GPU inference · PostgreSQL · MongoDB · Redis" },
 ];
 
 export default function About() {
@@ -30,10 +30,10 @@ export default function About() {
 
       <section data-stack style={{ padding: "40px 40px 100px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64 }}>
         <p data-reveal style={{ fontSize: "clamp(20px,2vw,30px)", lineHeight: 1.45, fontWeight: 300 }}>
-          I&apos;m <strong style={{ fontWeight: 600 }}>Vatsa Joshi</strong> — a Computer Science graduate and AI/ML engineer based in Bengaluru. I work across the full stack of applied intelligence: training and fine-tuning models, architecting multi-agent systems, and shipping them as products people actually use.
+          I&apos;m <strong style={{ fontWeight: 600 }}>Vatsa Joshi</strong> — an AI/ML engineer in Bengaluru focused on <strong style={{ fontWeight: 600 }}>LLM evaluation, fine-tuning and agentic systems</strong>. 2+ years shipping production LLM systems, including a founding AI engineer role owning retrieval and memory infrastructure end-to-end.
         </p>
         <div data-reveal style={{ fontSize: 16, lineHeight: 1.7, color: MUTED, alignSelf: "end" }}>
-          <p>Over the last year I&apos;ve built legal AI in production at Promact, fine-tuned LLMs for low-resource translation, trained vision pipelines for real-time detection, and written a transformer from scratch in Rust. I care about systems that are <em>cheap to run, hard to break, and honest about their limits</em>.</p>
+          <p>I&apos;ve built and owned evaluation harnesses for production LLM pipelines — including a legal NER system validated to 96% document-level zero-failure across a 4M-row eval set while cutting extraction cost 25x over an 8M-judgment corpus. Hands-on with LoRA/QLoRA, DeepSpeed ZeRO, red-teaming, and adversarial/deepfake detection (IEEE-published). High-ownership; ships to production.</p>
         </div>
       </section>
 
@@ -43,9 +43,9 @@ export default function About() {
 
       <section data-stack style={{ padding: "0 40px 90px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 0 }}>
         {CAPABILITIES.map((c, i) => (
-          <div data-stack key={c.k} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ borderBottom:`1px solid ${LINE}`, padding: "30px 0", display: "grid", gridTemplateColumns: "200px 1fr", gap: 20 }}>
-            <div style={{ fontWeight: 600, fontSize: 19 }}>{c.k}</div>
-            <div style={{ fontFamily: MONO, fontSize: 13.5, color: MUTED, lineHeight: 1.9 }}>{c.v}</div>
+          <div data-stack key={c.k} data-reveal data-delay={i % 2 ? 60 : undefined} style={{ borderBottom: `1px solid ${LINE}`, padding: "30px 0", display: "grid", gridTemplateColumns: "220px 1fr", gap: 20 }}>
+            <div style={{ fontWeight: 600, fontSize: 18 }}>{c.k}</div>
+            <div style={{ fontFamily: MONO, fontSize: 13, color: MUTED, lineHeight: 1.9 }}>{c.v}</div>
           </div>
         ))}
       </section>
@@ -56,12 +56,16 @@ export default function About() {
             <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>EDUCATION</div>
             <div style={{ fontSize: "clamp(24px,2.6vw,38px)", fontWeight: 600, lineHeight: 1.15 }}>B.Tech, Computer Science</div>
             <div style={{ fontSize: 18, color: LIGHT, marginTop: 8 }}>Navrachana University, Vadodara</div>
-            <div style={{ fontFamily: MONO, fontSize: 13, color: "#8c8676", marginTop: 14 }}>AUG 2022 — SEP 2026</div>
+            <div style={{ fontFamily: MONO, fontSize: 13, color: "#8c8676", marginTop: 14 }}>AUG 2022 — MAY 2026</div>
           </div>
           <div data-reveal>
-            <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>RECOGNITION</div>
-            <div style={{ fontSize: "clamp(22px,2.4vw,32px)", fontWeight: 600, lineHeight: 1.25 }}>2nd place — Tinkerthon 3.0</div>
-            <div style={{ fontSize: 16, color: LIGHT, marginTop: 8 }}>+ 1-year SSIP Gujarat grant · Deepfake Video Detection</div>
+            <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>PUBLICATIONS &amp; AWARDS</div>
+            <div style={{ fontSize: "clamp(20px,2.2vw,30px)", fontWeight: 600, lineHeight: 1.25 }}>IEEE-published — Deepfake Detection</div>
+            <div style={{ fontSize: 15, color: LIGHT, marginTop: 8, lineHeight: 1.7 }}>
+              EfficientNet-B7 + Bi-LSTM · IEEE Xplore, DOI 10.1109/CCIC68129.2026.11486188<br />
+              2nd place — Tinkerthon 3.0 + 1-year SSIP Gujarat research grant<br />
+              Top 10 — Odoo x NMIT Hackathon · 2 papers on ResearchGate
+            </div>
           </div>
         </div>
       </section>

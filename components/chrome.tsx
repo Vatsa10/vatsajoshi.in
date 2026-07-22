@@ -56,7 +56,27 @@ export default function Chrome() {
       };
       raf.push(requestAnimationFrame(step));
     };
+    // decode-scramble for text swaps (pipeline stage word)
+    const SCRAMBLE_CHARS = "#/|=+*<>%";
+    const scramble = (el: HTMLElement & { _sid?: number }, target: string) => {
+      const t0 = performance.now();
+      el._sid = t0;
+      const dur = 420;
+      const step = (now: number) => {
+        if (el._sid !== t0) return; // superseded by a newer scramble
+        const p = Math.min(1, (now - t0) / dur);
+        const solved = Math.floor(p * target.length);
+        let out = target.slice(0, solved);
+        for (let i = solved; i < target.length; i++)
+          out += target[i] === " " ? " " : SCRAMBLE_CHARS[(Math.random() * SCRAMBLE_CHARS.length) | 0];
+        el.textContent = out;
+        if (p < 1) raf.push(requestAnimationFrame(step));
+      };
+      raf.push(requestAnimationFrame(step));
+    };
+
     const tilts = Array.from(document.querySelectorAll<HTMLElement>("[data-tilt3d]"));
+    const glyphs = Array.from(document.querySelectorAll<HTMLElement>("[data-glyph]"));
     const revealPass = (vh: number) => {
       const trigger = vh * 0.9;
       for (const el of reveals) {
@@ -93,6 +113,8 @@ export default function Chrome() {
       if (!mobile) nav.style.borderBottomColor = dark ? "transparent" : "rgba(23,21,15,0.1)";
       const logo = document.getElementById("logo");
       if (logo) logo.style.color = fg;
+      const prog = document.getElementById("prog");
+      if (prog) prog.style.background = fg;
       for (const [, , key] of LINKS) {
         const el = document.getElementById("nav-" + key);
         if (!el) continue;
@@ -129,6 +151,9 @@ export default function Chrome() {
       const ROWS = 40;
       const SPACING = 52;
       const FOCAL = 360;
+      const RAMP = "·:=+*#%@"; // glyph by ridge height — ASCII-rendered terrain
+      const monoFam =
+        getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace";
       let mxT = 0; // raw mouse -1..1
       let smx = 0; // smoothed
       let off = 0; // integrated forward distance (rows) — speed can change without jumps
@@ -156,6 +181,8 @@ export default function Chrome() {
         lastNow = now;
         const horizon = h * (0.4 - heroScroll * 0.22); // pitch down into the terrain as you scroll
         const base = Math.floor(off);
+        ctx.textAlign = "center";
+        const cStep = w < 700 ? 2 : 1; // thin the glyph field on phones
         for (let i = ROWS; i >= 1; i--) {
           const k = base + i; // fixed world row index -> terrain features ride toward the camera
           const z = (k - off) * SPACING;
@@ -163,20 +190,19 @@ export default function Chrome() {
           // fade in at the horizon, fade out before the camera plane -> rows never pop in/out
           const fadeFar = Math.max(0, 1 - z / (ROWS * SPACING));
           const fadeNear = Math.min(1, z / (SPACING * 1.5));
-          const alpha = 0.55 * fadeFar * fadeNear;
-          if (alpha <= 0.004) continue;
-          ctx.strokeStyle = `rgba(243,240,233,${alpha.toFixed(3)})`;
-          ctx.lineWidth = 0.8 + 0.7 * s;
-          ctx.beginPath();
-          for (let c = 0; c <= COLS; c++) {
+          const alpha = 0.8 * fadeFar * fadeNear;
+          if (alpha <= 0.005) continue;
+          ctx.fillStyle = `rgba(243,240,233,${alpha.toFixed(3)})`;
+          ctx.font = Math.max(6, 16 * s).toFixed(1) + "px " + monoFam;
+          for (let c = 0; c <= COLS; c += cStep) {
+            const hv = height(c, k, t);
             const x = (c - COLS / 2) * SPACING - camX;
-            const y = 120 + height(c, k, t);
             const px = w / 2 + x * s;
-            const py = horizon + y * s;
-            if (c === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+            if (px < -20 || px > w + 20) continue;
+            const py = horizon + (120 + hv) * s;
+            const gi = Math.max(0, Math.min(RAMP.length - 1, (((hv + 72) / 144) * RAMP.length) | 0));
+            ctx.fillText(RAMP[gi], px, py);
           }
-          ctx.stroke();
         }
         raf.push(requestAnimationFrame(loop));
       };
@@ -208,7 +234,8 @@ export default function Chrome() {
         const hero = document.getElementById("hero");
         const hb = hero ? hero.offsetHeight - 80 : 600;
         heroScroll = clamp(st / Math.max(1, hero ? hero.offsetHeight : vh), 0, 1);
-        navTheme(st < hb);
+        void hb;
+        navTheme(true); // home is a dark full-page 3D scene
       } else if (page === "contact") {
         navTheme(true);
       } else {
@@ -221,6 +248,13 @@ export default function Chrome() {
         hn.style.transform =
           "perspective(900px) translateY(calc(-54% + " + st * 0.18 + "px)) rotateX(" +
           Math.min(55, st * 0.05) + "deg) scale(" + Math.max(0.82, 1 - st * 0.00022) + ")";
+      }
+      // per-letter 3D scatter of the hero name as it leaves
+      for (let i = 0; i < glyphs.length; i++) {
+        const dir = i % 2 ? 1 : -1;
+        const rot = Math.min(75, st * 0.09) * dir;
+        const ty = Math.sin(i * 1.7) * st * 0.1;
+        glyphs[i].style.transform = "perspective(600px) rotateY(" + rot + "deg) translateY(" + ty + "px)";
       }
 
       // Experience — pinned panel stepper
@@ -253,10 +287,7 @@ export default function Chrome() {
         const stage = document.getElementById("pipeStage");
         if (stage && pipeIdx !== idx) {
           pipeIdx = idx;
-          stage.textContent = stages[idx];
-          stage.style.animation = "none";
-          void stage.offsetHeight;
-          stage.style.animation = "popWord .5s cubic-bezier(.16,1,.3,1)";
+          scramble(stage, stages[idx]);
         }
       }
 
@@ -353,10 +384,6 @@ export default function Chrome() {
             <a href="https://github.com/Vatsa10" target="_blank" rel="noopener noreferrer" aria-label="GitHub" style={{ display: "inline-flex", color: "inherit" }}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.2 3.44 9.6 8.21 11.16.6.11.82-.25.82-.57v-2.02c-3.34.71-4.04-1.6-4.04-1.6-.55-1.36-1.34-1.72-1.34-1.72-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.79 2.81 1.27 3.5.97.11-.76.42-1.27.76-1.56-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.13-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.21a11.5 11.5 0 0 1 3-.4c1.02 0 2.05.13 3 .4 2.28-1.53 3.29-1.21 3.29-1.21.66 1.64.25 2.86.12 3.16.77.83 1.24 1.88 1.24 3.17 0 4.53-2.81 5.53-5.49 5.82.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12.02 12.02 0 0 0 24 12.29C24 5.78 18.63.5 12 .5z" /></svg>
             </a>
-          </span>
-          <span id="nav-badge" style={{ fontFamily: MONO, fontSize: 11.5, letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#3da57a", display: "inline-block", animation: "blink 1.5s steps(1) infinite" }} />
-            OPEN TO WORK
           </span>
           <button
             id="nav-burger"

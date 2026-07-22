@@ -4,7 +4,7 @@ import { INK, CREAM, TAUPE, BORDER, MONO } from "@/lib/tokens";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Vatsa Joshi — AI/ML engineer, Bengaluru. Email, phone, LinkedIn and GitHub. Open to AI/ML roles.",
+    "Get in touch with Vatsa Joshi — AI/ML engineer, Bengaluru. Email, phone, LinkedIn and GitHub.",
   alternates: { canonical: "/contact" },
 };
 
@@ -18,7 +18,7 @@ export default function Contact() {
   return (
     <div style={{ background: INK, color: CREAM, minHeight: "100vh", paddingTop: 66 }}>
       <section style={{ padding: "90px 40px 30px", maxWidth: 1280, margin: "0 auto" }}>
-        <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: TAUPE, marginBottom: 30 }}>CONTACT — OPEN TO WORK</div>
+        <div data-reveal style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.14em", color: TAUPE, marginBottom: 30 }}>CONTACT — LET&apos;S TALK</div>
       </section>
 
       <div style={{ overflow: "hidden", padding: "6px 0", borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}` }}>

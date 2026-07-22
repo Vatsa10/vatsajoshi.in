@@ -1,23 +1,24 @@
 # Vatsa Joshi — AI / ML Engineer
 
-> AI/ML engineer based in Bengaluru, India. Designs, trains, and ships intelligent systems — agentic AI, fine-tuned LLMs, and vision/NLP pipelines that hold up under real production load. Currently open to AI/ML engineering roles.
+> AI/ML engineer based in Bengaluru, India, focused on LLM evaluation, fine-tuning, and agentic systems. 2+ years shipping production LLM systems — eval pipeline ownership, LoRA/QLoRA fine-tuning, red-teaming — including a founding AI engineer role owning retrieval and memory infrastructure end-to-end. IEEE-published.
 
 ## Pages
 - [Home](https://www.vatsajoshi.in/): Overview, focus areas, build pipeline, featured work.
-- [About](https://www.vatsajoshi.in/about): Bio, capabilities, education, recognition.
-- [Experience](https://www.vatsajoshi.in/experience): Roles at Promact (BharatLaw.ai legal AI), Hiraeth Tech, Prodigal AI, SparksToIdeas.
-- [Projects](https://www.vatsajoshi.in/projects): Selected work — AutoSteer, ChemRAG, fn-gemma, claude-multimodel, autoslm, Hindi2Guj-Qwen3.5, navis, RustCrew.
-- [Blog](https://www.vatsajoshi.in/blog): Notes on shipping AI systems (coming soon).
+- [About](https://www.vatsajoshi.in/about): Bio, capabilities, education, publications & awards.
+- [Experience](https://www.vatsajoshi.in/experience): Eight roles — ASU research collaboration (Public Health Assistant), founding AI engineer at Maaya AI, Promact (BharatLaw.ai), Hiraeth Tech, Prodigal AI, Sparks To Ideas, PAM Infotech, Jeenweb.
+- [Projects](https://www.vatsajoshi.in/projects): AutoSteer, ChemRAG, fn-gemma, claude-multimodel, autoslm, Hindi2Guj-Qwen3.5, navis, RustCrew, video-ai, rem0 and more.
+- [Blog](https://www.vatsajoshi.in/blog): Deep dives on GraphRAG, RAG self-correction, LLM pipeline cost, fine-tuning, FAISS HNSW, Rust transformers.
 - [Contact](https://www.vatsajoshi.in/contact): Email, phone, social links.
 
 ## Focus areas
-- Agentic systems: multi-agent orchestration, tool use, conditional routing (LangGraph, CrewAI, MCP).
-- Model fine-tuning: LoRA / QLoRA, distributed training for low-resource translation (Unsloth, DeepSpeed, HF).
-- Vision & NLP: real-time detection, multilingual OCR, semantic retrieval (YOLO, PaddleOCR, FAISS).
+- Agents & retrieval: multi-agent orchestration, tool-calling, RAG/GraphRAG, FAISS, Qdrant, memory infrastructure.
+- Fine-tuning & training: LoRA/QLoRA, Unsloth, DeepSpeed ZeRO, distributed multi-GPU, quantization, dataset curation.
+- LLM evaluation & AI security: eval harnesses, golden/regression sets, LLM-as-judge, red-teaming, OWASP LLM Top 10, MITRE ATLAS.
 
 ## Highlights
-- BharatLaw.ai @ Promact: cut legal NER extraction cost 25% on an 80-lakh judgment corpus; 98% document-level zero-failure across 40-lakh test rows.
-- 2nd place — Tinkerthon 3.0 + 1-year SSIP Gujarat grant (Deepfake Video Detection).
+- BharatLaw.ai @ Promact: owned the eval pipeline (4M-row ground-truth set); cut extraction cost 25x across an 8M-judgment corpus at 96% document-level zero-failure.
+- ASU Public Health Assistant: evidence-grounded health assistant — LoRA/QLoRA fine-tunes, groundedness evals, red-teaming; live on AWS.
+- IEEE-published: EfficientNet-B7 + Bi-LSTM deepfake detection (DOI 10.1109/CCIC68129.2026.11486188); 2nd @ Tinkerthon 3.0 + SSIP Gujarat grant.
 
 ## Links
 - GitHub: https://github.com/Vatsa10
