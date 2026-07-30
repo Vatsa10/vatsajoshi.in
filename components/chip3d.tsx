@@ -566,6 +566,8 @@ export default function Chip3D() {
     renderPalette();
     const promptBtn = document.getElementById("vj-prompt");
     if (promptBtn) on(promptBtn, "click", openPalette as EventListener);
+    const menuBtn = document.getElementById("vj-menu");
+    if (menuBtn) on(menuBtn, "click", openPalette as EventListener);
     if (pal) on(pal, "click", closePalette as EventListener);
     if (palCard) on(palCard, "click", ((e: Event) => e.stopPropagation()) as EventListener);
     if (palInput) {
