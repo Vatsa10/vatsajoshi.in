@@ -373,6 +373,8 @@ export default function Chip3D() {
         renderer!.render(scene, camera);
         raf = requestAnimationFrame(tick);
       };
+      // paint the chip synchronously on mount — no blank frame while RAF spins up
+      renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
     }
 
