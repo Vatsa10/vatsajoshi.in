@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; color: #101317; overflow-x: hidden; }
+  body { font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+  ::selection { background: #1d4ed8; color: #ffffff; }
+  a { color: #101317; text-decoration: none; }
+  a:hover { color: #1d4ed8; }
+  ::-webkit-scrollbar { width: 9px; }
+  ::-webkit-scrollbar-track { background: #ffffff; }
+  ::-webkit-scrollbar-thumb { background: #23252d; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #1d4ed8; }
+  @keyframes vjmarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes vjblink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes vjscroll { 0% { transform: translateY(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</helmet>
+
+<canvas id="vj-bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
+<div style="position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(56,189,248,0.05),transparent 62%);"></div>
+
+<div style="position:relative;z-index:1;">
+
+  <div id="vj-hud" style="position:fixed;top:50%;right:clamp(16px,4vw,56px);transform:translateY(-50%);z-index:20;width:min(260px,42vw);font-family:'IBM Plex Mono',monospace;pointer-events:none;opacity:0.92;">
+    <div style="display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:0.16em;color:#7b818b;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#1d4ed8;box-shadow:0 0 8px #1d4ed8;animation:vjblink 1.4s infinite;"></span>NPU · LIVE
+    </div>
+    <div id="vj-hud-op" style="font-size:clamp(15px,1.5vw,19px);font-weight:600;color:#1d4ed8;margin-top:8px;letter-spacing:0.02em;">INIT</div>
+    <div id="vj-hud-sub" style="font-size:11px;color:#6a707a;margin-top:3px;letter-spacing:0.04em;">booting inference core</div>
+    <div id="vj-hud-bits" style="font-size:11.5px;color:#2f6fd6;margin-top:12px;word-break:break-all;line-height:1.6;height:4.8em;overflow:hidden;"></div>
+    <div style="display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:0.1em;color:#7b818b;margin-top:10px;"><span>LAYER ACT.</span><span id="vj-hud-tps">0 tok/s</span></div>
+    <div id="vj-hud-bars" style="display:flex;gap:3px;margin-top:5px;align-items:flex-end;height:38px;border-bottom:1px solid rgba(0,0,0,0.1);"></div>
+  </div>
+
+
+  <header style="position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px clamp(16px,4vw,48px);">
+    <a href="https://www.vatsajoshi.in/" style="font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;letter-spacing:0.04em;flex-shrink:0;">VJ<span style="color:#1d4ed8;">/</span></a>
+
+    <button id="vj-prompt" onClick="{{ openPalette }}" style="flex:1;max-width:520px;display:flex;align-items:center;gap:12px;height:46px;padding:0 8px 0 18px;background:rgba(255,255,255,0.72);border:1px solid rgba(13,17,22,0.12);border-radius:14px;cursor:text;backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(13,17,22,0.06);transition:border-color .25s,box-shadow .25s,transform .25s;font-family:'IBM Plex Mono',monospace;" style-hover="border-color:#1d4ed8;box-shadow:0 8px 30px rgba(29,78,216,0.14);transform:translateY(-1px);">
+      <span style="color:#1d4ed8;font-weight:600;font-size:15px;">&gt;_</span>
+      <span id="vj-prompt-ph" style="flex:1;text-align:left;font-size:13px;color:#6a707a;white-space:nowrap;overflow:hidden;">Search or jump to a section<span style="border-left:2px solid #1d4ed8;margin-left:2px;animation:vjblink 1.1s steps(1) infinite;">&nbsp;</span></span>
+      <span style="display:flex;gap:4px;flex-shrink:0;"><kbd id="vj-kbd" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6a707a;background:rgba(13,17,22,0.06);border:1px solid rgba(13,17,22,0.1);border-radius:6px;padding:3px 7px;">⌘K</kbd></span>
+    </button>
+
+    <div id="vj-socials" style="display:flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.08em;flex-shrink:0;">
+      <a href="https://linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener">LI</a>
+      <a href="https://github.com/Vatsa10" target="_blank" rel="noopener">GH</a>
+    </div>
+  </header>
+
+  <div id="vj-palette" style="position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;padding-top:14vh;background:rgba(240,244,250,0.55);backdrop-filter:blur(8px);">
+    <div onClick="{{ stop }}" style="width:min(600px,92vw);background:#ffffff;border:1px solid rgba(13,17,22,0.1);border-radius:18px;box-shadow:0 30px 90px rgba(13,17,22,0.22);overflow:hidden;transform:translateY(-8px) scale(0.98);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .28s;" id="vj-palette-card">
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(13,17,22,0.08);">
+        <span style="color:#1d4ed8;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:17px;">&gt;_</span>
+        <input id="vj-palette-input" onInput="{{ filterPalette }}" onKeyDown="{{ paletteKeys }}" placeholder="Type a section or page — e.g. projects, experience, contact" autocomplete="off" style="flex:1;border:none;outline:none;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:16px;color:#0d1116;" />
+        <kbd style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6a707a;background:rgba(13,17,22,0.06);border:1px solid rgba(13,17,22,0.1);border-radius:6px;padding:3px 7px;">ESC</kbd>
+      </div>
+      <div id="vj-palette-list" style="max-height:52vh;overflow-y:auto;padding:8px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-top:1px solid rgba(13,17,22,0.08);font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7b818b;letter-spacing:0.06em;">
+        <span>↑↓ navigate&nbsp;&nbsp;·&nbsp;&nbsp;↵ open</span>
+        <span style="color:#1d4ed8;">vatsa · nav-agent</span>
+      </div>
+    </div>
+  </div>
+
+  <section style="position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:118px clamp(20px,5vw,72px) 52px;max-width:1440px;margin:0 auto;">
+    <span data-hero style="display:inline-flex;align-items:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:clamp(11px,1.1vw,14px);letter-spacing:0.16em;color:#6a707a;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#1d4ed8;box-shadow:0 0 12px #1d4ed8;animation:vjblink 2.2s infinite;"></span>
+      AI / ML ENGINEER — LLM EVALUATION · AGENTIC SYSTEMS
+    </span>
+
+    <h1 style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;pointer-events:none;font-weight:700;line-height:0.82;letter-spacing:-0.03em;font-size:clamp(4rem,17vw,16rem);text-transform:uppercase;color:#0d1116;text-shadow:0 0 40px rgba(255,255,255,0.92),0 0 14px rgba(255,255,255,0.85);">
+      <span data-hero-line style="display:block;overflow:hidden;padding-bottom:0.06em;"><span data-hero-inner style="display:block;">Vatsa</span></span>
+      <span data-hero-line style="display:block;overflow:hidden;padding-bottom:0.06em;"><span data-hero-inner style="display:block;">Joshi</span></span>
+    </h1>
+
+    <div data-hero style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;">
+      <p style="margin:0;max-width:34ch;font-size:clamp(15px,1.4vw,19px);line-height:1.5;color:#3d434b;">
+        2+ years shipping production LLM systems — from eval harnesses and red-teaming to retrieval &amp; memory infrastructure.
+      </p>
+      <span style="display:inline-flex;flex-direction:column;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.18em;color:#6a707a;">
+        SCROLL
+        <span style="width:1px;height:34px;position:relative;overflow:hidden;background:rgba(0,0,0,0.12);">
+          <span style="position:absolute;inset:0;background:#1d4ed8;animation:vjscroll 1.8s infinite;"></span>
+        </span>
+      </span>
+    </div>
+  </section>
+
+  <div style="overflow:hidden;border-top:1px solid rgba(0,0,0,0.08);border-bottom:1px solid rgba(0,0,0,0.08);padding:18px 0;background:rgba(0,0,0,0.015);">
+    <div style="display:flex;width:max-content;white-space:nowrap;animation:vjmarquee 32s linear infinite;font-family:'IBM Plex Mono',monospace;font-size:clamp(13px,1.5vw,18px);letter-spacing:0.06em;color:#2b2f36;">
+      <span style="padding-right:2px;">LANGGRAPH&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;PYTORCH&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;LORA / QLORA&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;DEEPSPEED&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RAG&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;GRAPHRAG&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;QDRANT&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;FAISS&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RED-TEAMING&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;FASTAPI&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RUST&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;AWS&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;</span>
+      <span aria-hidden="true">LANGGRAPH&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;PYTORCH&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;LORA / QLORA&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;DEEPSPEED&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RAG&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;GRAPHRAG&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;QDRANT&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;FAISS&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RED-TEAMING&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;FASTAPI&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;RUST&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;AWS&nbsp;&nbsp;<span style="color:#1d4ed8;">✦</span>&nbsp;&nbsp;</span>
+    </div>
+  </div>
+
+  <section id="vj-about" style="max-width:1440px;margin:0 auto;padding:clamp(90px,14vh,170px) clamp(20px,5vw,72px);">
+    <span data-reveal style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 01 )</span> — WHAT I DO</span>
+    <h2 data-reveal style="margin:28px 0 0;max-width:20ch;font-weight:500;font-size:clamp(1.9rem,4.6vw,4rem);line-height:1.05;letter-spacing:-0.02em;text-wrap:pretty;">
+      I build agentic AI systems, own LLM evaluation pipelines, and fine-tune models that hold up in <span style="color:#1d4ed8;">production</span>.
+    </h2>
+    <p data-reveal style="margin:26px 0 0;max-width:52ch;font-size:clamp(15px,1.4vw,18px);line-height:1.6;color:#565c64;">
+      Legal AI, health assistants, retrieval &amp; memory infrastructure — end to end.
+    </p>
+    <div data-reveal-group style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1px;margin-top:clamp(48px,7vh,90px);background:rgba(0,0,0,0.07);border:1px solid rgba(0,0,0,0.07);">
+      <div style="padding:clamp(24px,3vw,40px);background:#ffffff;">
+        <div style="font-weight:600;font-size:clamp(2.6rem,5vw,4rem);letter-spacing:-0.03em;color:#1d4ed8;"><span data-count="2" data-suffix="+">0+</span></div>
+        <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#6a707a;">YEARS ENGINEERING</div>
+      </div>
+      <div style="padding:clamp(24px,3vw,40px);background:#ffffff;">
+        <div style="font-weight:600;font-size:clamp(2.6rem,5vw,4rem);letter-spacing:-0.03em;color:#1d4ed8;"><span data-count="25" data-suffix="x">0x</span></div>
+        <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#6a707a;">LEGAL-NER EXTRACTION COST CUT</div>
+      </div>
+      <div style="padding:clamp(24px,3vw,40px);background:#ffffff;">
+        <div style="font-weight:600;font-size:clamp(2.6rem,5vw,4rem);letter-spacing:-0.03em;color:#1d4ed8;"><span data-count="96" data-suffix="%">0%</span></div>
+        <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#6a707a;">DOC-LEVEL ZERO-FAILURE</div>
+      </div>
+      <div style="padding:clamp(24px,3vw,40px);background:#ffffff;">
+        <div style="font-weight:600;font-size:clamp(2.6rem,5vw,4rem);letter-spacing:-0.03em;color:#1d4ed8;"><span data-count="4" data-suffix="M">0M</span></div>
+        <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;color:#6a707a;">ROW GROUND-TRUTH EVAL SET</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vj-focus" style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(90px,14vh,170px);">
+    <span data-reveal style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 02 )</span> — FOCUS AREAS</span>
+    <h2 data-reveal style="margin:28px 0 clamp(44px,6vh,72px);font-weight:500;font-size:clamp(1.9rem,4.6vw,4rem);line-height:1.05;letter-spacing:-0.02em;">Three things I go deep on.</h2>
+    <div data-reveal-group style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:clamp(16px,2vw,28px);">
+      <article style="border:1px solid rgba(0,0,0,0.09);background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0));padding:clamp(26px,3vw,40px);border-radius:2px;transition:border-color .3s,transform .3s;" style-hover="border-color:#1d4ed8;transform:translateY(-6px);">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#1d4ed8;">01</span>
+        <h3 style="margin:18px 0 14px;font-weight:600;font-size:clamp(1.4rem,2.2vw,1.9rem);letter-spacing:-0.01em;">Agents &amp; Retrieval</h3>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#565c64;">Multi-agent orchestration, tool-calling &amp; routing — plus RAG, GraphRAG and memory infrastructure owned end-to-end.</p>
+        <div style="margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.06em;color:#7b818b;">LANGGRAPH · CREWAI · GRAPHRAG · QDRANT</div>
+      </article>
+      <article style="border:1px solid rgba(0,0,0,0.09);background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0));padding:clamp(26px,3vw,40px);border-radius:2px;transition:border-color .3s,transform .3s;" style-hover="border-color:#1d4ed8;transform:translateY(-6px);">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#1d4ed8;">02</span>
+        <h3 style="margin:18px 0 14px;font-weight:600;font-size:clamp(1.4rem,2.2vw,1.9rem);letter-spacing:-0.01em;">Fine-Tuning &amp; Training</h3>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#565c64;">LoRA / QLoRA &amp; DeepSpeed ZeRO distributed training — embeddings, rerankers and low-resource translation.</p>
+        <div style="margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.06em;color:#7b818b;">LORA / QLORA · UNSLOTH · DEEPSPEED</div>
+      </article>
+      <article style="border:1px solid rgba(0,0,0,0.09);background:linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0));padding:clamp(26px,3vw,40px);border-radius:2px;transition:border-color .3s,transform .3s;" style-hover="border-color:#1d4ed8;transform:translateY(-6px);">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#1d4ed8;">03</span>
+        <h3 style="margin:18px 0 14px;font-weight:600;font-size:clamp(1.4rem,2.2vw,1.9rem);letter-spacing:-0.01em;">Evaluation &amp; AI Security</h3>
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#565c64;">Eval harnesses, golden sets &amp; LLM-as-judge scoring — red-teaming, prompt-injection testing, OWASP LLM Top 10.</p>
+        <div style="margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.06em;color:#7b818b;">LLM-AS-JUDGE · RED-TEAM · OWASP</div>
+      </article>
+    </div>
+  </section>
+
+  <div style="overflow:hidden;border-top:1px solid rgba(0,0,0,0.08);border-bottom:1px solid rgba(0,0,0,0.08);padding:18px 0;background:rgba(56,189,248,0.03);">
+    <div style="display:flex;width:max-content;white-space:nowrap;animation:vjmarquee 28s linear infinite reverse;font-family:'IBM Plex Mono',monospace;font-size:clamp(13px,1.5vw,18px);letter-spacing:0.06em;color:#1d4ed8;">
+      <span>LLM EVALUATION&nbsp;&nbsp;✦&nbsp;&nbsp;FINE-TUNING&nbsp;&nbsp;✦&nbsp;&nbsp;AGENTIC SYSTEMS&nbsp;&nbsp;✦&nbsp;&nbsp;AI SECURITY&nbsp;&nbsp;✦&nbsp;&nbsp;RETRIEVAL &amp; MEMORY&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+      <span aria-hidden="true">LLM EVALUATION&nbsp;&nbsp;✦&nbsp;&nbsp;FINE-TUNING&nbsp;&nbsp;✦&nbsp;&nbsp;AGENTIC SYSTEMS&nbsp;&nbsp;✦&nbsp;&nbsp;AI SECURITY&nbsp;&nbsp;✦&nbsp;&nbsp;RETRIEVAL &amp; MEMORY&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+    </div>
+  </div>
+
+  <section id="vj-pipeline" style="max-width:1440px;margin:0 auto;padding:clamp(90px,14vh,170px) clamp(20px,5vw,72px);">
+    <span data-reveal style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 03 )</span> — HOW THE WORK GETS BUILT</span>
+    <h2 data-reveal style="margin:28px 0 clamp(44px,6vh,72px);font-weight:500;font-size:clamp(1.9rem,4.6vw,4rem);line-height:1.05;letter-spacing:-0.02em;">From raw data to deployed system.</h2>
+    <div style="display:grid;grid-template-columns:clamp(18px,5vw,44px) 1fr;gap:clamp(20px,3vw,44px);">
+      <div style="position:relative;width:2px;justify-self:center;background:rgba(0,0,0,0.09);">
+        <div id="vj-pipe-fill" style="position:absolute;top:0;left:0;width:100%;height:0%;background:#1d4ed8;box-shadow:0 0 16px rgba(56,189,248,0.6);"></div>
+      </div>
+      <div data-reveal-group style="display:flex;flex-direction:column;gap:clamp(28px,5vh,60px);">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1d4ed8;letter-spacing:0.1em;">01 — INGEST</span>
+          <h3 style="margin:0;font-weight:600;font-size:clamp(1.3rem,2.4vw,2rem);">Ingest &amp; Ground</h3>
+          <p style="margin:0;max-width:56ch;font-size:15px;line-height:1.6;color:#565c64;">Parse corpora, OCR &amp; structure into DB/CSV-grounded sources.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1d4ed8;letter-spacing:0.1em;">02 — TRAIN</span>
+          <h3 style="margin:0;font-weight:600;font-size:clamp(1.3rem,2.4vw,2rem);">Train &amp; Fine-Tune</h3>
+          <p style="margin:0;max-width:56ch;font-size:15px;line-height:1.6;color:#565c64;">LoRA / QLoRA adaptation, DeepSpeed ZeRO runs &amp; dataset curation.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1d4ed8;letter-spacing:0.1em;">03 — ORCHESTRATE</span>
+          <h3 style="margin:0;font-weight:600;font-size:clamp(1.3rem,2.4vw,2rem);">Orchestrate</h3>
+          <p style="margin:0;max-width:56ch;font-size:15px;line-height:1.6;color:#565c64;">Wire agents, tools &amp; routing into a reliable workflow.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#1d4ed8;letter-spacing:0.1em;">04 — SHIP</span>
+          <h3 style="margin:0;font-weight:600;font-size:clamp(1.3rem,2.4vw,2rem);">Ship &amp; Harden</h3>
+          <p style="margin:0;max-width:56ch;font-size:15px;line-height:1.6;color:#565c64;">Eval harnesses, red-teaming &amp; regression gates before every deploy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vj-work" style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(90px,14vh,170px);">
+    <span data-reveal style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 04 )</span> — MOST RECENT WORK</span>
+    <div data-reveal style="margin-top:32px;border:1px solid rgba(0,0,0,0.09);background:linear-gradient(135deg,rgba(56,189,248,0.05),rgba(0,0,0,0.01));padding:clamp(28px,4vw,60px);border-radius:2px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:baseline;">
+        <h3 style="margin:0;font-weight:600;font-size:clamp(1.9rem,4vw,3.4rem);letter-spacing:-0.02em;">Public Health Assistant</h3>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;color:#1d4ed8;">LIVE ON AWS</span>
+      </div>
+      <div style="margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:0.06em;color:#6a707a;">@ ARIZONA STATE UNIVERSITY · JUN 2024 — PRESENT · RESEARCH COLLABORATION</div>
+      <p style="margin:26px 0 0;max-width:70ch;font-size:clamp(15px,1.4vw,17px);line-height:1.65;color:#3d434b;">
+        An evidence-grounded health assistant built with Dr. Mohan Tanirru (ASU). I fine-tuned open-source LLMs with <span style="color:#101317;">LoRA/QLoRA</span> and used frontier models to judge on clinical-dialogue data, own the <span style="color:#101317;">evaluation pipeline</span> — groundedness scoring, hallucination detection, regression gates — and red-team it against OWASP LLM Top 10, with automatic clinician-referral escalation on high-risk queries.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:#3a3f47;border:1px solid rgba(0,0,0,0.14);border-radius:999px;padding:7px 14px;">LORA / QLORA FINE-TUNES</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:#3a3f47;border:1px solid rgba(0,0,0,0.14);border-radius:999px;padding:7px 14px;">GROUNDEDNESS EVALS &amp; REGRESSION GATES</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:#3a3f47;border:1px solid rgba(0,0,0,0.14);border-radius:999px;padding:7px 14px;">RED-TEAMING · OWASP LLM TOP 10</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:#3a3f47;border:1px solid rgba(0,0,0,0.14);border-radius:999px;padding:7px 14px;">RETRIEVAL &amp; MEMORY ARCHITECTURE</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.04em;color:#3a3f47;border:1px solid rgba(0,0,0,0.14);border-radius:999px;padding:7px 14px;">QUANTIZED GPU INFERENCE · AWS</span>
+      </div>
+      <a href="https://www.vatsajoshi.in/experience" style="display:inline-flex;align-items:center;gap:8px;margin-top:34px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.06em;color:#1d4ed8;">FULL EXPERIENCE →</a>
+    </div>
+  </section>
+
+  <section id="vj-projects" style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,5vw,72px) clamp(90px,14vh,170px);">
+    <div data-reveal style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;">
+      <div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 05 )</span> — SELECTED WORK</span>
+        <h2 style="margin:22px 0 0;font-weight:500;font-size:clamp(1.9rem,4.6vw,4rem);line-height:1.05;letter-spacing:-0.02em;">A few favourites.</h2>
+      </div>
+      <a href="https://www.vatsajoshi.in/projects" style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.06em;color:#1d4ed8;">ALL PROJECTS →</a>
+    </div>
+    <div data-reveal-group style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1px;margin-top:clamp(40px,6vh,72px);background:rgba(0,0,0,0.08);border:1px solid rgba(0,0,0,0.08);">
+      <a href="https://www.vatsajoshi.in/projects" style="display:flex;flex-direction:column;gap:16px;padding:clamp(26px,3vw,40px);background:#ffffff;min-height:280px;transition:background .3s;color:#101317;" style-hover="background:#111319;">
+        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a707a;letter-spacing:0.08em;"><span>01 / AGENTS</span><span>↗</span></div>
+        <h3 style="margin:auto 0 0;font-weight:600;font-size:clamp(1.5rem,2.4vw,2.1rem);letter-spacing:-0.01em;">AutoSteer</h3>
+        <p style="margin:0;font-size:14.5px;line-height:1.55;color:#565c64;">Multi-agent orchestration routing each request to the right specialist — 42 agents, config-driven.</p>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:#7b818b;">PYTHON · MULTI-AGENT · YAML</div>
+      </a>
+      <a href="https://www.vatsajoshi.in/projects" style="display:flex;flex-direction:column;gap:16px;padding:clamp(26px,3vw,40px);background:#ffffff;min-height:280px;transition:background .3s;color:#101317;" style-hover="background:#111319;">
+        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a707a;letter-spacing:0.08em;"><span>02 / RAG</span><span>↗</span></div>
+        <h3 style="margin:auto 0 0;font-weight:600;font-size:clamp(1.5rem,2.4vw,2.1rem);letter-spacing:-0.01em;">ChemRAG</h3>
+        <p style="margin:0;font-size:14.5px;line-height:1.55;color:#565c64;">Compliance agent with hybrid RAG, grounding guardrails and LLM-as-judge evaluation.</p>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:#7b818b;">RAG · LITELLM · LANGFUSE</div>
+      </a>
+      <a href="https://www.vatsajoshi.in/projects" style="display:flex;flex-direction:column;gap:16px;padding:clamp(26px,3vw,40px);background:#ffffff;min-height:280px;transition:background .3s;color:#101317;" style-hover="background:#111319;">
+        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a707a;letter-spacing:0.08em;"><span>03 / TOOLING</span><span>↗</span></div>
+        <h3 style="margin:auto 0 0;font-weight:600;font-size:clamp(1.5rem,2.4vw,2.1rem);letter-spacing:-0.01em;">claude-multimodel</h3>
+        <p style="margin:0;font-size:14.5px;line-height:1.55;color:#565c64;">Swap LLM providers inside Claude Code — a published npm package, global install.</p>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;color:#7b818b;">TYPESCRIPT · NPM · CLI</div>
+      </a>
+    </div>
+  </section>
+
+  <section id="vj-cta" style="max-width:1440px;margin:0 auto;padding:clamp(70px,10vh,130px) clamp(20px,5vw,72px) clamp(60px,8vh,100px);">
+    <span data-reveal style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.14em;color:#6a707a;"><span style="color:#1d4ed8;">( 06 )</span> — LET'S BUILD</span>
+    <h2 data-reveal style="margin:28px 0 0;font-weight:700;font-size:clamp(3rem,12vw,10rem);line-height:0.9;letter-spacing:-0.03em;text-transform:uppercase;">
+      Let's<br><span style="color:transparent;-webkit-text-stroke:clamp(1px,0.3vw,3px) #1d4ed8;">build</span>
+    </h2>
+    <a data-reveal href="https://www.vatsajoshi.in/contact" style="display:inline-flex;align-items:center;gap:12px;margin-top:clamp(40px,6vh,64px);background:#1d4ed8;color:#ffffff;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(14px,1.4vw,16px);letter-spacing:0.04em;padding:18px 30px;border-radius:2px;transition:transform .25s,box-shadow .25s;" style-hover="transform:translateY(-3px);box-shadow:0 14px 40px rgba(56,189,248,0.3);">GET IN TOUCH ↗</a>
+  </section>
+
+  <footer style="border-top:1px solid rgba(0,0,0,0.08);max-width:1440px;margin:0 auto;padding:36px clamp(20px,5vw,72px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;color:#6a707a;">
+    <span>VATSA JOSHI — AI / ML ENGINEER · BENGALURU</span>
+    <div style="display:flex;gap:22px;">
+      <a href="https://linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener">LINKEDIN</a>
+      <a href="https://github.com/Vatsa10" target="_blank" rel="noopener">GITHUB</a>
+    </div>
+    <span>© 2026</span>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motionIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.2,&quot;max&quot;:2.5,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;amplitude&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;showParticles&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;bloom&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    this._alive = false;
+    this._mouse = { x: 0, y: 0 };
+    this._mLerp = { x: 0, y: 0 };
+    this._hover = 0;
+    this.waitFor(
+      () => window.THREE && window.gsap && window.ScrollTrigger,
+      () => this.init()
+    );
+  }
+  componentWillUnmount() {
+    // Singleton persists for page lifetime — a React unmount/remount must NOT kill
+    // the render loop, triggers, or listeners. Intentional no-op.
+  }
+  waitFor(cond, cb) {
+    if (cond()) return cb();
+    let n = 0;
+    const id = setInterval(() => {
+      if (cond()) { clearInterval(id); cb(); }
+      else if (++n > 80) { clearInterval(id); cb(); }
+    }, 50);
+  }
+  init() {
+    if (this._inited) return;
+    this._inited = true;
+    gsap.registerPlugin(ScrollTrigger);
+    // Page-level singleton: boot once, ignore later React mounts.
+    if (window.__vjApp && window.__vjApp.alive) { this.cacheHud(); return; }
+    window.__vjApp = { alive: true, owner: this };
+    this._alive = true;
+    this._triggers = [];
+    this._tweens = [];
+    this._motion = this.props.motionIntensity ?? 1;
+    this._amp = this.props.amplitude ?? 1;
+    this.cacheHud();
+    this.setupPalette();
+    this.setupResponsive();
+    try { this.setupThree(); } catch (e) { console.warn('3D init failed, continuing:', e); }
+    this.setupScroll();
+    this.setupHero();
+    // safety: content must be visible even when the tab loads hidden (RAF/gsap ticker paused).
+    // Hard-set final styles directly (setTimeout fires while hidden; gsap tweens do not).
+    const hardShow = () => {
+      const show = el => { el.style.opacity = '1'; el.style.transform = 'none'; };
+      document.querySelectorAll('[data-hero-inner], [data-hero]').forEach(el => {
+        if (parseFloat(getComputedStyle(el).opacity) < 0.9) show(el);
+      });
+      document.querySelectorAll('[data-reveal]').forEach(el => {
+        if (parseFloat(getComputedStyle(el).opacity) < 0.9 && el.getBoundingClientRect().top < window.innerHeight) show(el);
+      });
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    };
+    setTimeout(hardShow, 1600);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && window.ScrollTrigger) ScrollTrigger.refresh(); });
+  }
+  dotTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.35, 'rgba(0,0,0,0.85)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  noiseGLSL() {
+    return `
+    vec3 mod289(vec3 x){return x - floor(x*(1.0/289.0))*289.0;}
+    vec4 mod289(vec4 x){return x - floor(x*(1.0/289.0))*289.0;}
+    vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+    vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314*r;}
+    float snoise(vec3 v){
+      const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+      const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+      vec3 i = floor(v + dot(v, C.yyy));
+      vec3 x0 = v - i + dot(i, C.xxx);
+      vec3 g = step(x0.yzx, x0.xyz);
+      vec3 l = 1.0 - g;
+      vec3 i1 = min(g.xyz, l.zxy);
+      vec3 i2 = max(g.xyz, l.zxy);
+      vec3 x1 = x0 - i1 + C.xxx;
+      vec3 x2 = x0 - i2 + C.yyy;
+      vec3 x3 = x0 - D.yyy;
+      i = mod289(i);
+      vec4 p = permute(permute(permute(
+                 i.z + vec4(0.0, i1.z, i2.z, 1.0))
+               + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+               + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+      float n_ = 0.142857142857;
+      vec3 ns = n_ * D.wyz - D.xzx;
+      vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+      vec4 x_ = floor(j * ns.z);
+      vec4 y_ = floor(j - 7.0 * x_);
+      vec4 x = x_ *ns.x + ns.yyyy;
+      vec4 y = y_ *ns.x + ns.yyyy;
+      vec4 h = 1.0 - abs(x) - abs(y);
+      vec4 b0 = vec4(x.xy, y.xy);
+      vec4 b1 = vec4(x.zw, y.zw);
+      vec4 s0 = floor(b0)*2.0 + 1.0;
+      vec4 s1 = floor(b1)*2.0 + 1.0;
+      vec4 sh = -step(h, vec4(0.0));
+      vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+      vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+      vec3 p0 = vec3(a0.xy, h.x);
+      vec3 p1 = vec3(a0.zw, h.y);
+      vec3 p2 = vec3(a1.xy, h.z);
+      vec3 p3 = vec3(a1.zw, h.w);
+      vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+      p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+      vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+      m = m * m;
+      return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+    }`;
+  }
+  setupThree() {
+    const canvas = document.getElementById('vj-bg');
+    if (!canvas) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+    camera.position.z = 8.5;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer = renderer; this.camera = camera; this.scene = scene;
+
+    const rig = new THREE.Group();
+    scene.add(rig);
+    this.rig = rig;
+
+    camera.position.z = 12.5;
+    camera.position.y = 3.6;
+    const ACCENT = new THREE.Color(0x38bdf8);
+    renderer.physicallyCorrectLights = true;
+
+    // ---- Studio environment (procedural PMREM) for real reflections ----
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    const envBg = new THREE.Mesh(
+      new THREE.SphereGeometry(60, 24, 24),
+      new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0x14181f })
+    );
+    envScene.add(envBg);
+    const softPanel = (x, y, z, sx, sy, c, i) => {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), new THREE.MeshBasicMaterial({ color: c }));
+      p.position.set(x, y, z); p.lookAt(0, 0, 0); p.material.color.multiplyScalar(i);
+      envScene.add(p);
+    };
+    softPanel(-24, 18, 14, 40, 30, new THREE.Color(0xffffff), 1.4);
+    softPanel(20, 10, -18, 34, 26, new THREE.Color(0xdfe6ef), 1.0);
+    softPanel(6, -16, 20, 30, 22, new THREE.Color(0x38bdf8), 0.5);
+    const envRT = pmrem.fromScene(envScene, 0.03);
+    scene.environment = envRT.texture;
+    this._envRT = envRT; this._pmrem = pmrem;
+
+    // ---- Studio lighting ----
+    const key = new THREE.SpotLight(0xffffff, 900, 40, Math.PI / 6, 0.5, 1.6);
+    key.position.set(7, 12, 9); key.target.position.set(0, 0, 0);
+    scene.add(key, key.target);
+    const fill = new THREE.DirectionalLight(0x9fb4d8, 2.2); fill.position.set(-8, 3, 6); scene.add(fill);
+    const rim = new THREE.PointLight(0x38bdf8, 400, 40, 2); rim.position.set(-6, -1, -7); scene.add(rim);
+    const amb = new THREE.AmbientLight(0x223044, 1.2); scene.add(amb);
+
+    // ---- The AI accelerator chip ----
+    const chip = new THREE.Group();
+    rig.add(chip);
+    this.chip = chip;
+
+    // package substrate (dark FR-4)
+    const substrate = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.42, 6.4),
+      new THREE.MeshPhysicalMaterial({ color: 0x0c1013, metalness: 0.25, roughness: 0.62, clearcoat: 0.35, clearcoatRoughness: 0.5, envMapIntensity: 1.1 })
+    );
+    chip.add(substrate);
+
+    // metallic bezel frame around the die
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(4.7, 0.32, 4.7),
+      new THREE.MeshStandardMaterial({ color: 0x30363f, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.4 })
+    );
+    bezel.position.y = 0.33;
+    chip.add(bezel);
+
+    // the silicon die — glowing circuit texture
+    const circuit = this.circuitTexture(ACCENT);
+    const dieMat = new THREE.MeshStandardMaterial({
+      map: circuit, emissiveMap: circuit, emissive: 0xffffff, emissiveIntensity: 1.3,
+      metalness: 0.55, roughness: 0.38, envMapIntensity: 1.0
+    });
+    this._dieMat = dieMat;
+    const die = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.34, 4.0), dieMat);
+    die.position.y = 0.5;
+    chip.add(die);
+    this._die = die;
+
+    // gold contact pins along two edges (instanced)
+    const pinGeo = new THREE.BoxGeometry(0.16, 0.1, 0.34);
+    const pinMat = new THREE.MeshStandardMaterial({ color: 0xd9b45a, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.5 });
+    const rows = 26;
+    const pins = new THREE.InstancedMesh(pinGeo, pinMat, rows * 2);
+    const mtx = new THREE.Matrix4();
+    let pi = 0;
+    for (let i = 0; i < rows; i++) {
+      const x = -2.9 + (5.8) * (i / (rows - 1));
+      mtx.setPosition(x, 0.02, 3.15); pins.setMatrixAt(pi++, mtx);
+      mtx.setPosition(x, 0.02, -3.15); pins.setMatrixAt(pi++, mtx);
+    }
+    pins.instanceMatrix.needsUpdate = true;
+    chip.add(pins);
+
+    // small SMD components scattered on substrate
+    const smdMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0f, metalness: 0.4, roughness: 0.7 });
+    for (let i = 0; i < 10; i++) {
+      const s = 0.2 + Math.random() * 0.25;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(s, 0.14, s * 0.5), smdMat);
+      const edge = 2.55 + Math.random() * 0.5;
+      if (Math.random() < 0.5) c.position.set((Math.random() - 0.5) * 5.4, 0.24, (Math.random() < 0.5 ? edge : -edge));
+      else c.position.set((Math.random() < 0.5 ? edge : -edge), 0.24, (Math.random() - 0.5) * 5.4);
+      chip.add(c);
+    }
+
+    chip.rotation.x = 0.0;
+    rig.rotation.x = -0.5;   // tilt so we see the top
+    rig.rotation.z = 0.0;
+
+    // contact shadow (fake AO) beneath the chip
+    const shadowTex = this.shadowTexture();
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(11, 11),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false })
+    );
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.5;
+    rig.add(shadow);
+
+    // faint dust for depth
+    if (this.props.showParticles ?? true) {
+      const PN = 500, pp = new Float32Array(PN * 3);
+      for (let i = 0; i < PN; i++) {
+        const r = 8 + Math.random() * 14;
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        pp[i*3] = r * Math.sin(ph) * Math.cos(th);
+        pp[i*3+1] = r * Math.sin(ph) * Math.sin(th);
+        pp[i*3+2] = r * Math.cos(ph);
+      }
+      const pg = new THREE.BufferGeometry();
+      pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+      const pts = new THREE.Points(pg, new THREE.PointsMaterial({
+        size: 0.028, color: 0x38bdf8, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.NormalBlending
+      }));
+      scene.add(pts);
+      this.pts = pts;
+    }
+
+    // ---- bit-stream emitter: 0/1 tokens rising out of the die (two clouds: zeros + ones) ----
+    const HALF = 90;
+    const makeCloud = (ch) => {
+      const pos = new Float32Array(HALF * 3), vel = new Float32Array(HALF);
+      const seed = (i, fresh) => {
+        pos[i*3] = (Math.random() - 0.5) * 3.6;
+        pos[i*3+1] = 0.7 + (fresh ? 0 : Math.random() * 7.3);
+        pos[i*3+2] = (Math.random() - 0.5) * 3.6;
+        vel[i] = 0.4 + Math.random() * 0.9;
+      };
+      for (let i = 0; i < HALF; i++) seed(i, false);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.4, map: this.bitTexture(ch), transparent: true, opacity: 0.92, depthWrite: false,
+        blending: THREE.NormalBlending, color: ch === '1' ? 0x1d4ed8 : 0x3b82f6, sizeAttenuation: true
+      });
+      chip.add(new THREE.Points(geo, mat));
+      return { geo, pos, vel, n: HALF, seed };
+    };
+    this._bitClouds = [makeCloud('0'), makeCloud('1')];
+
+    let composer = null;
+    if (THREE.EffectComposer && THREE.UnrealBloomPass && (this.props.bloom ?? false)) {  // off on light theme: opaque composer would hide the white page
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w, h), 0.55, 0.7, 0.5));
+    }
+    this.composer = composer;
+
+    this._onMove = (e) => {
+      this._mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this._mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener('mousemove', this._onMove);
+    this._onResize = () => {
+      const w2 = window.innerWidth, h2 = window.innerHeight;
+      camera.aspect = w2 / h2; camera.updateProjectionMatrix();
+      renderer.setSize(w2, h2);
+      if (composer) composer.setSize(w2, h2);
+    };
+    window.addEventListener('resize', this._onResize);
+
+    const clock = new THREE.Clock();
+    const tick = () => {
+      if (!window.__vjApp || !window.__vjApp.alive) return;
+      const t = clock.getElapsedTime(), m = this._motion;
+      const rate = this._rate || 1;
+      chip.rotation.y = 0.5 + Math.sin(t * 0.28 * m) * 0.32 + this._mLerp.x * 0.5 + (this._spin || 0);  // hold a 3/4 corner
+      if (this._burst) this._burst *= 0.94;                                          // decay click flash
+      dieMat.emissiveIntensity = 1.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 1.6)) + this._hover * 0.9 + (this._burst || 0) * 2.4;
+      // flowing circuit traces (data movement across the die)
+      if (dieMat.map) { dieMat.map.offset.y = (t * 0.06 * rate) % 1; dieMat.emissiveMap.offset.y = dieMat.map.offset.y; }
+      // rising 0/1 bit tokens
+      if (this._bitClouds) {
+        const sp = (0.012 + this._hover * 0.02) * (0.5 + rate) * m;
+        this._bitClouds.forEach(B => {
+          const arr = B.geo.attributes.position.array;
+          for (let i = 0; i < B.n; i++) {
+            arr[i*3+1] += B.vel[i] * sp;
+            arr[i*3] += Math.sin(t * 1.5 + arr[i*3+2]) * 0.002;
+            if (arr[i*3+1] > 8) { B.seed(i, true); arr[i*3] = B.pos[i*3]; arr[i*3+1] = B.pos[i*3+1]; arr[i*3+2] = B.pos[i*3+2]; }
+          }
+          B.geo.attributes.position.needsUpdate = true;
+        });
+      }
+      this.updateHud(t, rate);
+      this._mLerp.x += (this._mouse.x - this._mLerp.x) * 0.05;
+      this._mLerp.y += (this._mouse.y - this._mLerp.y) * 0.05;
+      camera.position.x += (this._mLerp.x * 1.6 - camera.position.x) * 0.04;
+      camera.position.y += (3.6 - this._mLerp.y * 1.1 - camera.position.y) * 0.04;
+      camera.lookAt(0, 0, 0);
+      if (this.pts) this.pts.rotation.y += 0.0004 * m;
+      if (composer) composer.render(); else renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    };
+    tick();
+
+    // ---- raycast interactivity: hover highlights, click bursts the die ----
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    this._overChip = false;
+    const hitChip = (e) => {
+      ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      ray.setFromCamera(ndc, camera);
+      return this.chip && ray.intersectObject(this.chip, true).length > 0;
+    };
+    window.addEventListener('mousemove', (e) => {
+      const over = hitChip(e);
+      if (over !== this._overChip) {
+        this._overChip = over;
+        document.body.style.cursor = over ? 'pointer' : '';
+      }
+      this._hover = over ? 0.6 : 0;
+    });
+    window.addEventListener('click', (e) => {
+      if (hitChip(e)) this.chipBurst();
+    });
+  }
+  chipBurst() {
+    if (!this._die) return;
+    this._burst = 1;                       // consumed by tick for emissive flash + bit surge
+    if (this._bitClouds) this._bitClouds.forEach(B => {
+      for (let i = 0; i < B.n; i++) { B.seed(i, true); }          // re-emit a fresh volley
+      B.geo.attributes.position.needsUpdate = true;
+    });
+    if (window.gsap) {
+      this._spin = (this._spin || 0);
+      gsap.fromTo(this, { _spin: this._spin }, { _spin: this._spin + Math.PI * 2, duration: 1.1, ease: 'power3.out' });
+    }
+    const op = document.getElementById('vj-hud-op'), sub = document.getElementById('vj-hud-sub');
+    if (op) { op.textContent = 'INFERENCE'; if (window.gsap) { gsap.fromTo(op, { opacity: 0.2 }, { opacity: 1, duration: 0.4 }); } }
+    if (sub) sub.textContent = 'manual trigger \u2192 running batch';
+  }
+  circuitTexture(accent) {
+    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d');
+    x.fillStyle = '#0a1424'; x.fillRect(0, 0, S, S);
+    // die border
+    x.strokeStyle = 'rgba(120,180,255,0.5)'; x.lineWidth = 8;
+    x.strokeRect(28, 28, S - 56, S - 56);
+    // central core block
+    const g = x.createLinearGradient(0, 0, S, S);
+    g.addColorStop(0, '#12234a'); g.addColorStop(1, '#0a1428');
+    x.fillStyle = g; x.fillRect(S*0.3, S*0.3, S*0.4, S*0.4);
+    x.strokeStyle = 'rgba(56,189,248,0.9)'; x.lineWidth = 5;
+    x.strokeRect(S*0.3, S*0.3, S*0.4, S*0.4);
+    // trace grid
+    x.lineWidth = 2.5;
+    for (let i = 0; i < 60; i++) {
+      x.strokeStyle = Math.random() < 0.35 ? 'rgba(56,189,248,0.85)' : 'rgba(70,110,180,0.55)';
+      const horiz = Math.random() < 0.5;
+      const p = 60 + Math.random() * (S - 120);
+      x.beginPath();
+      if (horiz) { x.moveTo(60, p); x.lineTo(S - 60, p); }
+      else { x.moveTo(p, 60); x.lineTo(p, S - 60); }
+      x.stroke();
+    }
+    // contact pads
+    for (let i = 0; i < 200; i++) {
+      x.fillStyle = Math.random() < 0.5 ? 'rgba(56,189,248,0.95)' : 'rgba(90,150,225,0.75)';
+      const px = 50 + Math.random() * (S - 100), py = 50 + Math.random() * (S - 100);
+      x.fillRect(px, py, 6, 6);
+    }
+    // core label glyphs
+    x.fillStyle = 'rgba(225,240,255,0.96)';
+    x.font = 'bold 46px monospace'; x.textAlign = 'center';
+    x.fillText('AI', S/2, S/2 - 6); x.font = 'bold 22px monospace';
+    x.fillText('NPU', S/2, S/2 + 30);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+  cacheHud() {
+    this._hud = {
+      bits: document.getElementById('vj-hud-bits'),
+      bars: document.getElementById('vj-hud-bars'),
+      tps: document.getElementById('vj-hud-tps')
+    };
+    this._bitStr = [];
+    this._barVals = []; this._barTargets = [];
+    this._tpsNow = 0; this._tpsTarget = 120; this._bitBias = 0.55;
+    if (this._hud.bars) {
+      this._hud.bars.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement('div');
+        b.style.cssText = 'flex:1;background:linear-gradient(180deg,#1d4ed8,#0b2f6b);height:10%;transition:none;';
+        this._hud.bars.appendChild(b);
+        this._barVals.push(0.1); this._barTargets.push(Math.random());
+      }
+    }
+    this._f = 0;
+  }
+  updateHud(t, rate) {
+    if (!this._hud || !this._hud.bits || !this._hud.bits.isConnected) this.cacheHud();
+    if (!this._hud || !this._hud.bits) return;
+    this._f++;
+    // stream 0/1 bits
+    if (this._f % Math.max(1, Math.round(5 / rate)) === 0) {
+      this._bitStr.push(Math.random() < (this._bitBias || 0.55) ? '1' : '0');
+      if (this._bitStr.length > 96) this._bitStr.shift();
+      this._hud.bits.textContent = this._bitStr.join(' ');
+    }
+    // layer activation bars
+    if (this._f % 8 === 0) {
+      for (let i = 0; i < this._barTargets.length; i++) this._barTargets[i] = Math.random() * (0.4 + rate * 0.4);
+    }
+    if (this._f % 2 === 0 && this._hud.bars) {
+      const kids = this._hud.bars.children;
+      for (let i = 0; i < this._barVals.length; i++) {
+        this._barVals[i] += (this._barTargets[i] - this._barVals[i]) * 0.2;
+        if (kids[i]) kids[i].style.height = (8 + this._barVals[i] * 92) + '%';
+      }
+    }
+    // tok/s counter
+    this._tpsNow += ((this._tpsTarget || 120) - this._tpsNow) * 0.06;
+    if (this._f % 4 === 0 && this._hud.tps) this._hud.tps.textContent = Math.round(this._tpsNow) + ' tok/s';
+  }
+  bitTexture() {
+    const S = 64, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, S, S);
+    x.fillStyle = '#ffffff'; x.font = 'bold 46px "IBM Plex Mono", monospace';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(Math.random() < 0.5 ? '1' : '0', S/2, S/2 + 2);
+    return new THREE.CanvasTexture(c);
+  }
+  shadowTexture() {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+    g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.5, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    return new THREE.CanvasTexture(c);
+  }
+  setupScroll() {
+    // Persistent object that re-forms + repositions per section (Igloo-style state machine)
+    // [formationIndex, rigX, rigY, scale]
+    // chip orientation/scale/position per section + die "explode"
+    const STATES = [
+      { sel: null,           x: 0,    y: -0.2, s: 0.82, rx: 0.72,  rz: 0.0,  exp: false, op: 'INIT',        sub: 'booting inference core',      rate: 0.6, tps: 120 },
+      { sel: '#vj-about',    x: 3.4,  y: 0.3,  s: 0.66, rx: 0.55,  rz: 0.5,  exp: false, op: 'TOKENIZE',    sub: 'encoding input \u2192 embeddings', rate: 0.9, tps: 480 },
+      { sel: '#vj-focus',    x: -3.2, y: 0.4,  s: 0.64, rx: 0.95,  rz: -0.4, exp: false, op: 'ATTENTION',   sub: 'multi-head self-attention',   rate: 1.2, tps: 910 },
+      { sel: '#vj-pipeline', x: 3.2,  y: 0.0,  s: 0.62, rx: 0.68,  rz: 0.2,  exp: true,  op: 'FORWARD PASS', sub: 'propagating 32 layers',       rate: 1.6, tps: 1480 },
+      { sel: '#vj-work',     x: -3.4, y: 0.0,  s: 0.6,  rx: 0.55,  rz: 0.6,  exp: false, op: 'EVALUATE',     sub: 'groundedness \u00b7 hallucination', rate: 1.0, tps: 640 },
+      { sel: '#vj-projects', x: 0,    y: 0.5,  s: 0.7,  rx: 1.2,   rz: 0.0,  exp: false, op: 'ROUTE',        sub: 'dispatching to 42 agents',    rate: 1.3, tps: 1050 },
+      { sel: '#vj-cta',      x: 3.0,  y: 0.2,  s: 0.82, rx: 0.7,   rz: 0.35, exp: false, op: 'DEPLOY',       sub: 'shipping to production',      rate: 0.8, tps: 300 }
+    ];
+    const track = (t) => { if (t) this._triggers.push(t); return t; };
+    const trackTween = (tw) => { if (tw) { this._tweens.push(tw); if (tw.scrollTrigger) this._triggers.push(tw.scrollTrigger); } return tw; };
+    STATES.forEach((st, i) => {
+      if (!st.sel) return;
+      track(ScrollTrigger.create({
+        trigger: st.sel, start: 'top 62%', end: 'bottom 40%',
+        onEnter: () => this.goToState(st),
+        onEnterBack: () => this.goToState(st)
+      }));
+    });
+    // back to hero net at the very top
+    track(ScrollTrigger.create({
+      trigger: document.body, start: 'top top', end: 'top -1',
+      onLeaveBack: () => this.goToState(STATES[0])
+    }));
+    this.goToState(STATES[0]);
+    if (this.camera) {
+      trackTween(gsap.to(this.camera.position, {
+        z: 12.5, ease: 'none',
+        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1 }
+      }));
+    }
+    gsap.utils.toArray('[data-reveal]').forEach((el) => {
+      gsap.set(el, { y: 44, opacity: 0 });
+      trackTween(gsap.to(el, { y: 0, opacity: 1, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 90%' } }));
+    });
+    gsap.utils.toArray('[data-reveal-group]').forEach((g) => {
+      const kids = Array.from(g.children);
+      gsap.set(kids, { y: 52, opacity: 0 });
+      trackTween(gsap.to(kids, { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out',
+        scrollTrigger: { trigger: g, start: 'top 86%' } }));
+    });
+    const fill = document.getElementById('vj-pipe-fill');
+    if (fill) {
+      trackTween(gsap.to(fill, { height: '100%', ease: 'none',
+        scrollTrigger: { trigger: '#vj-pipeline', start: 'top 55%', end: 'bottom 75%', scrub: 1 } }));
+    }
+    gsap.utils.toArray('[data-count]').forEach((el) => {
+      const end = parseFloat(el.dataset.count), suf = el.dataset.suffix || '';
+      const obj = { v: 0 };
+      track(ScrollTrigger.create({
+        trigger: el, start: 'top 92%', once: true,
+        onEnter: () => gsap.to(obj, { v: end, duration: 1.6, ease: 'power2.out',
+          onUpdate: () => { el.textContent = Math.round(obj.v) + suf; } })
+      }));
+    });
+  }
+  goToState(st) {
+    if (!this.rig) return;
+    this._lastState = st;
+    this._reapplyState = () => this.goToState(st);
+    if (this._mobile) st = Object.assign({}, st, { x: 0, y: st.y - 0.3, s: st.s * 0.62 });  // centered + smaller behind copy
+    this._rate = st.rate || 1;
+    this._tpsTarget = st.tps || 200;
+    this._bitBias = Math.min(0.5 + (st.rate || 1) * 0.14, 0.82);
+    const opEl = document.getElementById('vj-hud-op'), subEl = document.getElementById('vj-hud-sub');
+    if (opEl) { opEl.textContent = st.op; opEl.style.opacity = 0; gsap.to(opEl.style, { opacity: 1, duration: 0.5 }); }
+    if (subEl) subEl.textContent = st.sub;
+    const push = (tw) => { if (this._tweens) this._tweens.push(tw); return tw; };
+    push(gsap.to(this.rig.position, { x: st.x, y: st.y, duration: 1.5, ease: 'power3.inOut', overwrite: 'auto' }));
+    push(gsap.to(this.rig.scale, { x: st.s, y: st.s, z: st.s, duration: 1.5, ease: 'power3.inOut', overwrite: 'auto' }));
+    push(gsap.to(this.rig.rotation, { x: st.rx, z: st.rz, duration: 1.7, ease: 'power3.inOut', overwrite: 'auto' }));
+    if (this._die) push(gsap.to(this._die.position, { y: st.exp ? 1.7 : 0.5, duration: 1.6, ease: 'power3.inOut', overwrite: 'auto' }));
+  }
+  buildFormations(nodes, layout, LX) {
+    const NN = nodes.length, V = THREE.Vector3;
+    // 0 — LAYERED NET (the original base positions)
+    const net = nodes.map(p => p.clone());
+    // 1 — SPHERE (fibonacci)
+    const sphere = [];
+    const gold = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < NN; i++) {
+      const y = 1 - (i / (NN - 1)) * 2, r = Math.sqrt(1 - y*y), th = gold * i;
+      sphere.push(new V(Math.cos(th)*r*4.2, y*4.2, Math.sin(th)*r*4.2));
+    }
+    // 2 — THREE CLUSTERS
+    const clusters = [], cx = [-4.6, 0, 4.6];
+    for (let i = 0; i < NN; i++) {
+      const c = cx[i % 3];
+      clusters.push(new V(c + (Math.random()-0.5)*2.6, (Math.random()-0.5)*4.4, (Math.random()-0.5)*2.6));
+    }
+    // 3 — FLOWING STREAM (sine ribbon along x)
+    const stream = [];
+    for (let i = 0; i < NN; i++) {
+      const t = i / (NN - 1), x = (t - 0.5) * 13;
+      stream.push(new V(x, Math.sin(t*Math.PI*3)*1.9 + (Math.random()-0.5)*0.5, Math.cos(t*Math.PI*3)*1.6));
+    }
+    // 4 — GRID (planar matrix)
+    const grid = [], cols = 9;
+    for (let i = 0; i < NN; i++) {
+      const gx = i % cols, gy = Math.floor(i / cols), rows = Math.ceil(NN / cols);
+      grid.push(new V((gx/(cols-1) - 0.5)*12, (gy/(Math.max(rows-1,1)) - 0.5)*7, (Math.random()-0.5)*0.6));
+    }
+    // 5 — TIGHT CORE (dense small sphere)
+    const core = [];
+    for (let i = 0; i < NN; i++) {
+      const y = 1 - (i / (NN - 1)) * 2, r = Math.sqrt(1 - y*y), th = gold * i;
+      core.push(new V(Math.cos(th)*r*1.5, y*1.5, Math.sin(th)*r*1.5));
+    }
+    return [net, sphere, clusters, stream, grid, core];
+  }
+  setupHero() {
+    const els = gsap.utils.toArray('[data-hero]');
+    gsap.set(els, { y: 40, opacity: 0 });
+    gsap.to(els, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'power4.out', delay: 0.35 });
+    const lines = gsap.utils.toArray('[data-hero-inner]');
+    gsap.set(lines, { yPercent: 118, rotate: 4, opacity: 0 });
+    gsap.to(lines, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.35, stagger: 0.13, ease: 'expo.out', delay: 0.15 });
+  }
+  setupResponsive() {
+    const apply = () => {
+      const w = window.innerWidth;
+      const mobile = w < 900;
+      this._mobile = mobile;
+      const hud = document.getElementById('vj-hud');
+      if (hud) {
+        // Measure instead of guessing: the hero name scales with vw at the same rate the
+        // rail moves in, so a fixed breakpoint leaves a colliding band (~900-1200px).
+        hud.style.display = 'block';
+        let clash = mobile;
+        if (!mobile) {
+          const h = hud.getBoundingClientRect();
+          clash = Array.from(document.querySelectorAll('[data-hero-inner]')).some(el => {
+            const r = document.createRange(); r.selectNodeContents(el);
+            const g = r.getBoundingClientRect();
+            return g.right > h.left - 24 && g.left < h.right && g.bottom > h.top && g.top < h.bottom;
+          });
+        }
+        if (mobile) hud.style.display = 'none';
+        else if (clash) {                       // dock low-right, clear of the centred name
+          hud.style.display = 'block';
+          hud.style.top = 'auto'; hud.style.bottom = '26px'; hud.style.transform = 'none';
+          const h2 = hud.getBoundingClientRect();
+          const still = Array.from(document.querySelectorAll('[data-hero-inner]')).some(el => {
+            const r = document.createRange(); r.selectNodeContents(el);
+            const g = r.getBoundingClientRect();
+            return g.right > h2.left - 24 && g.left < h2.right && g.bottom > h2.top && g.top < h2.bottom;
+          });
+          if (still) hud.style.display = 'none';   // short viewport: no clear spot
+        } else {
+          hud.style.display = 'block';
+          hud.style.top = '50%'; hud.style.bottom = 'auto'; hud.style.transform = 'translateY(-50%)';
+        }
+      }
+      const socials = document.getElementById('vj-socials');
+      if (socials) socials.style.display = w < 560 ? 'none' : 'flex';
+      const ph = document.getElementById('vj-prompt-ph');
+      if (ph) ph.firstChild && (ph.firstChild.textContent = w < 560 ? 'Search' : 'Search or jump to a section');
+      const kbd = document.getElementById('vj-kbd');
+      if (kbd) kbd.style.display = w < 560 ? 'none' : 'inline-block';
+      if (this._reapplyState) this._reapplyState();                  // re-run chip placement for the new width
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    // hero letters start translated/faded, so the first measure is wrong — re-check once settled
+    setTimeout(apply, 2000);
+    window.addEventListener('load', () => setTimeout(apply, 400));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(apply, 100));
+  }
+  ROUTES() {
+    return [
+      { label: 'Home',        hint: 'back to top',            icon: '⌂', kind: 'section', target: 'top' },
+      { label: 'What I do',   hint: 'agentic AI · evals',     icon: '01', kind: 'section', target: '#vj-about', kw: 'about intro summary' },
+      { label: 'Focus areas', hint: 'three things I go deep', icon: '02', kind: 'section', target: '#vj-focus', kw: 'skills expertise' },
+      { label: 'Pipeline',    hint: 'data → deployed',        icon: '03', kind: 'section', target: '#vj-pipeline', kw: 'process how workflow' },
+      { label: 'Recent work', hint: 'health assistant',       icon: '04', kind: 'section', target: '#vj-work', kw: 'experience asu job' },
+      { label: 'Projects',    hint: 'selected builds',        icon: '05', kind: 'section', target: '#vj-projects', kw: 'work portfolio builds' },
+      { label: 'Contact',     hint: "let's build",            icon: '✉', kind: 'link', target: 'https://www.vatsajoshi.in/contact', kw: 'mail email hire reach out message' },
+      { label: 'Experience',  hint: 'full CV',                icon: '↗', kind: 'link', target: 'https://www.vatsajoshi.in/experience', kw: 'resume cv career' },
+      { label: 'Blog',        hint: 'writing',                icon: '↗', kind: 'link', target: 'https://www.vatsajoshi.in/blog', kw: 'posts articles writing' },
+      { label: 'GitHub',      hint: '@Vatsa10',               icon: '↗', kind: 'link', target: 'https://github.com/Vatsa10', kw: 'code repo source' },
+      { label: 'LinkedIn',    hint: 'connect',                icon: '↗', kind: 'link', target: 'https://linkedin.com/in/vatsa-joshi', kw: 'connect social profile' }
+    ];
+  }
+  setupPalette() {
+    this._pal = document.getElementById('vj-palette');
+    this._palCard = document.getElementById('vj-palette-card');
+    this._palInput = document.getElementById('vj-palette-input');
+    this._palList = document.getElementById('vj-palette-list');
+    this._palSel = 0;
+    this._palShown = this.ROUTES();
+    this.renderPalette();
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openPalette(); }
+      else if (e.key === 'Escape') this.closePalette();
+    });
+    if (this._pal) this._pal.addEventListener('click', () => this.closePalette());
+  }
+  openPalette() {
+    if (!this._pal) return;
+    this._pal.style.display = 'flex';
+    setTimeout(() => { this._palCard.style.opacity = '1'; this._palCard.style.transform = 'translateY(0) scale(1)'; }, 20);
+    this._palInput.value = ''; this._palSel = 0; this._palShown = this.ROUTES(); this.renderPalette();
+    setTimeout(() => this._palInput && this._palInput.focus(), 40);
+  }
+  closePalette() {
+    if (!this._pal || this._pal.style.display === 'none') return;
+    this._palCard.style.opacity = '0'; this._palCard.style.transform = 'translateY(-8px) scale(0.98)';
+    setTimeout(() => { if (this._pal) this._pal.style.display = 'none'; }, 220);
+  }
+  stop(e) { e.stopPropagation(); }
+  filterPalette(e) {
+    const q = e.target.value.trim().toLowerCase();
+    const all = this.ROUTES();
+    const hay = r => (r.label + ' ' + r.hint + ' ' + (r.kw || '')).toLowerCase();
+    if (!q) { this._palShown = all; }
+    else {
+      this._palShown = all.filter(r => hay(r).includes(q));
+      if (!this._palShown.length) this._palShown = all.filter(r => this.fuzzy(q, hay(r)));
+    }
+    this._palSel = 0; this.renderPalette();
+  }
+  fuzzy(q, t) { let i = 0; for (const c of t) if (c === q[i]) i++; return i === q.length; }
+  paletteKeys(e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); this._palSel = Math.min(this._palSel + 1, this._palShown.length - 1); this.renderPalette(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); this._palSel = Math.max(this._palSel - 1, 0); this.renderPalette(); }
+    else if (e.key === 'Enter') { e.preventDefault(); this.execRoute(this._palShown[this._palSel]); }
+  }
+  execRoute(r) {
+    if (!r) return;
+    this.closePalette();
+    if (r.kind === 'link') { window.open(r.target, '_blank', 'noopener'); return; }
+    setTimeout(() => {
+      if (r.target === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else { const el = document.querySelector(r.target); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); }
+    }, 180);
+  }
+  renderPalette() {
+    if (!this._palList) return;
+    this._palList.innerHTML = '';
+    if (!this._palShown.length) {
+      this._palList.innerHTML = '<div style="padding:22px;text-align:center;font-family:\'IBM Plex Mono\',monospace;font-size:13px;color:#7b818b;">no route matched — try &ldquo;projects&rdquo;</div>';
+      return;
+    }
+    this._palShown.forEach((r, i) => {
+      const sel = i === this._palSel;
+      const row = document.createElement('div');
+      row.style.cssText = `display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;cursor:pointer;font-family:'IBM Plex Mono',monospace;${sel ? 'background:rgba(29,78,216,0.09);' : ''}`;
+      row.innerHTML = `
+        <span style="width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:600;color:${sel?'#fff':'#1d4ed8'};background:${sel?'#1d4ed8':'rgba(29,78,216,0.1)'};">${r.icon}</span>
+        <span style="flex:1;font-size:14.5px;color:#0d1116;font-family:'Space Grotesk',sans-serif;font-weight:500;">${r.label}</span>
+        <span style="font-size:11.5px;color:#7b818b;">${r.hint}</span>
+        <span style="font-size:10px;color:${sel?'#1d4ed8':'#b6bcc4'};letter-spacing:0.08em;">${r.kind === 'link' ? 'OPEN ↗' : 'JUMP'}</span>`;
+      row.addEventListener('mouseenter', () => { this._palSel = i; this.renderPalette(); });
+      row.addEventListener('click', () => this.execRoute(r));
+      this._palList.appendChild(row);
+    });
+  }
+  renderVals() {
+    const o = () => (window.__vjApp && window.__vjApp.owner) || this;  // handlers must target the singleton that owns the palette DOM refs
+    return {
+      openPalette: () => o().openPalette(),
+      closePalette: () => o().closePalette(),
+      stop: (e) => e.stopPropagation(),
+      filterPalette: (e) => o().filterPalette(e),
+      paletteKeys: (e) => o().paletteKeys(e)
+    };
+  }
+}
+</script>
+</body>
+</html>
