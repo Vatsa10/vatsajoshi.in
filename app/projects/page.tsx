@@ -133,9 +133,9 @@ export default function Projects() {
 
       {/* TIER 1 — featured, ranked */}
       <section style={{ padding: "0 40px 64px", maxWidth: 1280, margin: "0 auto" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(340px,100%),1fr))", gap: 1, background: LINE, border: `1px solid ${LINE}` }}>
+        <div className="vj-feat-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(340px,100%),1fr))", gap: 1, background: LINE, border: `1px solid ${LINE}` }}>
           {FEATURED.map((f) => (
-            <a key={f.title} href={GH + (f.repo ?? f.title)} target="_blank" rel="noopener noreferrer" className="vj-arch" style={{ background: f.dark ? INK : CREAM, color: f.dark ? "#ffffff" : INK, padding: "26px 24px 22px", display: "flex", flexDirection: "column", gap: 12, minHeight: 210, textDecoration: "none" }}>
+            <a key={f.title} href={GH + (f.repo ?? f.title)} target="_blank" rel="noopener noreferrer" className="vj-arch vj-feat" style={{ background: f.dark ? INK : CREAM, color: f.dark ? "#ffffff" : INK, padding: "26px 24px 22px", display: "flex", flexDirection: "column", gap: 12, minHeight: 210, textDecoration: "none" }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, color: f.dark ? "#93b4f5" : BLUE }}>
                 <span>{f.rank}</span>
                 <span>↗</span>

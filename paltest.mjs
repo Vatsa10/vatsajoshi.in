@@ -1,0 +1,14 @@
+import puppeteer from "puppeteer-core";
+const OUT = process.argv[2] || ".";
+const b = await puppeteer.launch({ executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", headless: "new", args: ["--no-sandbox"] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, isMobile: true });
+await p.goto("http://localhost:3000/projects", { waitUntil: "networkidle2", timeout: 60000 });
+await new Promise((s) => setTimeout(s, 3000));
+await p.reload({ waitUntil: "networkidle2" });
+await new Promise((s) => setTimeout(s, 2500));
+const cols = await p.evaluate(() => getComputedStyle(document.querySelector(".vj-feat-grid")).gridTemplateColumns);
+console.log("grid cols:", cols);
+await p.screenshot({ path: OUT + "/proj-mob.png" });
+await b.close();
+console.log("ok");
