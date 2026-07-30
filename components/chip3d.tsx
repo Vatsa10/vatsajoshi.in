@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+
+// layout effect on the client so the chip's first frame paints before the
+// browser's first paint after hydration — no visible "chip pops in later"
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -36,7 +40,7 @@ const ROUTES: Route[] = [
 ];
 
 export default function Chip3D() {
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     let alive = true;
     const triggers: ScrollTrigger[] = [];
@@ -335,10 +339,10 @@ export default function Chip3D() {
         if (hud.sub) hud.sub.textContent = "manual trigger → running batch";
       }) as EventListener);
 
-      const clock = new THREE.Clock();
+      const t0 = performance.now();
       const tick = () => {
         if (!alive) return;
-        const t = clock.getElapsedTime();
+        const t = (performance.now() - t0) / 1000;
         if (chip) chip.rotation.y = 0.5 + Math.sin(t * 0.28) * 0.32 + mLerp.x * 0.5 + spinObj.v;
         burst *= 0.94;
         if (dieMat) {
