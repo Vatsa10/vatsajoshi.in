@@ -104,20 +104,10 @@ export default function Home() {
             </span>
             <kbd id="vj-kbd" style={{ fontFamily: PLEX, fontSize: 10, color: "#6a707a", background: "rgba(13,17,22,0.06)", border: "1px solid rgba(13,17,22,0.1)", borderRadius: 6, padding: "3px 7px" }}>⌘K</kbd>
           </button>
-          <nav id="vj-nav" style={{ display: "flex", gap: 22, fontFamily: PLEX, fontSize: 12.5, letterSpacing: "0.08em", flexShrink: 0, alignItems: "center" }}>
-            <Link className="vj-link" href="/about" style={{ color: "#101317", textDecoration: "none" }}>ABOUT</Link>
-            <Link className="vj-link" href="/experience" style={{ color: "#101317", textDecoration: "none" }}>EXPERIENCE</Link>
-            <Link className="vj-link" href="/projects" style={{ color: "#101317", textDecoration: "none" }}>PROJECTS</Link>
-            <Link className="vj-link" href="/blog" style={{ color: "#101317", textDecoration: "none" }}>BLOG</Link>
-            <Link className="vj-link" href="/contact" style={{ color: "#101317", textDecoration: "none" }}>CONTACT</Link>
-          </nav>
           <div id="vj-socials" style={{ display: "flex", gap: 14, fontFamily: PLEX, fontSize: 12.5, letterSpacing: "0.08em", flexShrink: 0 }}>
             <a className="vj-link" href="https://linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener noreferrer" style={{ color: "#101317", textDecoration: "none" }}>LI</a>
             <a className="vj-link" href="https://github.com/Vatsa10" target="_blank" rel="noopener noreferrer" style={{ color: "#101317", textDecoration: "none" }}>GH</a>
           </div>
-          <button id="vj-menu" type="button" style={{ display: "none", fontFamily: PLEX, fontSize: 12, letterSpacing: "0.1em", color: "#101317", background: "rgba(255,255,255,0.72)", border: "1px solid rgba(13,17,22,0.12)", borderRadius: 10, padding: "10px 14px", cursor: "pointer", flexShrink: 0 }}>
-            MENU
-          </button>
         </header>
 
         {/* ⌘K palette */}

@@ -18,15 +18,19 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 type Route = { label: string; hint: string; icon: string; kind: "section" | "link" | "route"; target: string; kw?: string };
 
 const ROUTES: Route[] = [
+  // pages — same destinations as the header nav
   { label: "Home", hint: "back to top", icon: "⌂", kind: "section", target: "top" },
-  { label: "What I do", hint: "agentic AI · evals", icon: "01", kind: "section", target: "#vj-about", kw: "about intro summary" },
-  { label: "Focus areas", hint: "three things I go deep", icon: "02", kind: "section", target: "#vj-focus", kw: "skills expertise" },
-  { label: "Pipeline", hint: "data → deployed", icon: "03", kind: "section", target: "#vj-pipeline", kw: "process how workflow" },
-  { label: "Recent work", hint: "health assistant", icon: "04", kind: "section", target: "#vj-work", kw: "experience asu job" },
-  { label: "Projects", hint: "selected builds", icon: "05", kind: "section", target: "#vj-projects", kw: "work portfolio builds" },
+  { label: "About", hint: "who I am · capabilities", icon: "→", kind: "route", target: "/about", kw: "about bio skills capabilities education" },
+  { label: "Experience", hint: "full CV · 8 roles", icon: "→", kind: "route", target: "/experience", kw: "resume cv career jobs roles asu promact" },
+  { label: "Projects", hint: "all builds", icon: "→", kind: "route", target: "/projects", kw: "work portfolio builds autosteer chemrag" },
+  { label: "Blog", hint: "deep dives · writing", icon: "→", kind: "route", target: "/blog", kw: "posts articles writing graphrag rag" },
   { label: "Contact", hint: "let's build", icon: "✉", kind: "route", target: "/contact", kw: "mail email hire reach out message" },
-  { label: "Experience", hint: "full CV", icon: "↗", kind: "route", target: "/experience", kw: "resume cv career" },
-  { label: "Blog", hint: "writing", icon: "↗", kind: "route", target: "/blog", kw: "posts articles writing" },
+  // on-page sections
+  { label: "What I do", hint: "this page · intro", icon: "01", kind: "section", target: "#vj-about", kw: "intro summary stats" },
+  { label: "Focus areas", hint: "this page · three things", icon: "02", kind: "section", target: "#vj-focus", kw: "skills expertise focus" },
+  { label: "Pipeline", hint: "this page · data → deployed", icon: "03", kind: "section", target: "#vj-pipeline", kw: "process how workflow" },
+  { label: "Recent work", hint: "this page · health assistant", icon: "04", kind: "section", target: "#vj-work", kw: "asu recent featured" },
+  // elsewhere
   { label: "GitHub", hint: "@Vatsa10", icon: "↗", kind: "link", target: "https://github.com/Vatsa10", kw: "code repo source" },
   { label: "LinkedIn", hint: "connect", icon: "↗", kind: "link", target: "https://linkedin.com/in/vatsa-joshi", kw: "connect social profile" },
 ];
@@ -498,7 +502,10 @@ export default function Chip3D() {
       const socials = document.getElementById("vj-socials");
       if (socials) socials.style.display = w < 560 ? "none" : "flex";
       const kbd = document.getElementById("vj-kbd");
-      if (kbd) kbd.style.display = w < 560 ? "none" : "inline-block";
+      if (kbd) {
+        kbd.style.display = w < 560 ? "none" : "inline-block";
+        kbd.textContent = /mac/i.test(navigator.platform) ? "⌘K" : "CTRL K";
+      }
       if (reapply) reapply();
     };
     applyResponsive();
@@ -527,6 +534,21 @@ export default function Chip3D() {
         }
       }, 180);
     };
+    // rows are built once per filter; hover only restyles in place (rebuilding on
+    // hover destroyed the node mid-click and swallowed the click event)
+    const applySel = () => {
+      if (!palList) return;
+      Array.from(palList.children).forEach((el, i) => {
+        const row = el as HTMLElement;
+        const sel = i === palSel;
+        row.style.background = sel ? "rgba(29,78,216,0.09)" : "transparent";
+        const icon = row.children[0] as HTMLElement | undefined;
+        if (icon) {
+          icon.style.color = sel ? "#fff" : "#1d4ed8";
+          icon.style.background = sel ? "#1d4ed8" : "rgba(29,78,216,0.1)";
+        }
+      });
+    };
     const renderPalette = () => {
       if (!palList) return;
       palList.innerHTML = "";
@@ -535,18 +557,19 @@ export default function Chip3D() {
         return;
       }
       palShown.forEach((r, i) => {
-        const sel = i === palSel;
         const row = document.createElement("div");
-        row.style.cssText = `display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;cursor:pointer;font-family:var(--font-plex),monospace;${sel ? "background:rgba(29,78,216,0.09);" : ""}`;
+        row.style.cssText = "display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;cursor:pointer;font-family:var(--font-plex),monospace;";
         row.innerHTML = `
-          <span style="width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:600;color:${sel ? "#fff" : "#1d4ed8"};background:${sel ? "#1d4ed8" : "rgba(29,78,216,0.1)"};">${r.icon}</span>
+          <span style="width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:12px;font-weight:600;">${r.icon}</span>
           <span style="flex:1;font-size:14.5px;color:#0d1116;font-family:var(--font-grotesk),sans-serif;font-weight:500;">${r.label}</span>
           <span style="font-size:11.5px;color:#7b818b;">${r.hint}</span>
-          <span style="font-size:10px;color:${sel ? "#1d4ed8" : "#b6bcc4"};letter-spacing:0.08em;">${r.kind === "section" ? "JUMP" : "OPEN ↗"}</span>`;
-        row.addEventListener("mouseenter", () => { palSel = i; renderPalette(); });
-        row.addEventListener("click", () => execRoute(r));
+          <span style="font-size:10px;color:#b6bcc4;letter-spacing:0.08em;">${r.kind === "section" ? "JUMP" : "OPEN ↗"}</span>`;
+        row.addEventListener("mouseenter", () => { palSel = i; applySel(); });
+        // mousedown (not click): fires before any focus/blur churn can eat it
+        row.addEventListener("mousedown", (e) => { e.preventDefault(); execRoute(r); });
         palList.appendChild(row);
       });
+      applySel();
     };
     const openPalette = () => {
       if (!pal || !palCard || !palInput) return;
@@ -566,8 +589,6 @@ export default function Chip3D() {
     renderPalette();
     const promptBtn = document.getElementById("vj-prompt");
     if (promptBtn) on(promptBtn, "click", openPalette as EventListener);
-    const menuBtn = document.getElementById("vj-menu");
-    if (menuBtn) on(menuBtn, "click", openPalette as EventListener);
     if (pal) on(pal, "click", closePalette as EventListener);
     if (palCard) on(palCard, "click", ((e: Event) => e.stopPropagation()) as EventListener);
     if (palInput) {
