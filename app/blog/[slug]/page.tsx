@@ -103,7 +103,7 @@ export default async function BlogPost({ params }: Params) {
           <div className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
           <div style={{ marginTop: 44, display: "flex", gap: 10, flexWrap: "wrap", fontFamily: MONO, fontSize: 12, color: MUTED }}>
             {post.tags.map((t) => (
-              <span key={t} style={{ border: "1px solid rgba(23,21,15,.2)", padding: "6px 12px" }}>{t}</span>
+              <span key={t} style={{ border: "1px solid rgba(13,17,22,0.14)", padding: "6px 12px" }}>{t}</span>
             ))}
           </div>
         </section>

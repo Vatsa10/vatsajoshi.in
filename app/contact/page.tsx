@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SOCIALS: [string, string, string][] = [
   ["LinkedIn", "/in/vatsa-joshi ↗", "https://linkedin.com/in/vatsa-joshi"],
   ["GitHub", "/Vatsa10 ↗", "https://github.com/Vatsa10"],
-  ["Website", "vatsa.online ↗", "https://vatsa.online"],
+  ["Website", "vatsajoshi.in ↗", "https://www.vatsajoshi.in"],
 ];
 
 export default function Contact() {
@@ -24,14 +24,14 @@ export default function Contact() {
       <div style={{ overflow: "hidden", padding: "6px 0", borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}` }}>
         <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 24s linear infinite", willChange: "transform" }}>
           <span style={{ fontSize: "clamp(60px,12vw,170px)", fontWeight: 700, letterSpacing: "-0.04em", paddingRight: 40 }}>LET&apos;S BUILD SOMETHING — </span>
-          <span style={{ fontSize: "clamp(60px,12vw,170px)", fontWeight: 700, letterSpacing: "-0.04em", paddingRight: 40, color: "transparent", WebkitTextStroke: "1.5px #8c8676" }}>LET&apos;S BUILD SOMETHING — </span>
+          <span style={{ fontSize: "clamp(60px,12vw,170px)", fontWeight: 700, letterSpacing: "-0.04em", paddingRight: 40, color: "transparent", WebkitTextStroke: "1.5px #7b818b" }}>LET&apos;S BUILD SOMETHING — </span>
         </div>
       </div>
 
       <section data-stack style={{ padding: "80px 40px", maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60 }}>
         <div data-reveal>
           <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.1em", marginBottom: 14 }}>EMAIL</div>
-          <a href="mailto:vatsajoshi2@gmail.com" style={{ fontSize: "clamp(24px,3vw,44px)", fontWeight: 600, color: CREAM, textDecoration: "none", letterSpacing: "-0.02em", borderBottom: "1px solid #4a463c", display: "inline-block" }}>vatsajoshi2@gmail.com</a>
+          <a href="mailto:vatsajoshi2@gmail.com" style={{ fontSize: "clamp(24px,3vw,44px)", fontWeight: 600, color: CREAM, textDecoration: "none", letterSpacing: "-0.02em", borderBottom: "1px solid #3a3f47", display: "inline-block" }}>vatsajoshi2@gmail.com</a>
           <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.1em", margin: "40px 0 14px" }}>PHONE</div>
           <div style={{ fontSize: "clamp(22px,2.6vw,38px)", fontWeight: 600, letterSpacing: "-0.01em" }}>+91 97375 57799</div>
           <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.1em", margin: "40px 0 14px" }}>BASED IN</div>
@@ -53,7 +53,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <section data-rowstack style={{ padding: "30px 40px 60px", maxWidth: 1280, margin: "0 auto", display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, color: "#8c8676", borderTop:`1px solid ${BORDER}`, paddingTop: 30 }}>
+      <section data-rowstack style={{ padding: "30px 40px 60px", maxWidth: 1280, margin: "0 auto", display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 12, color: "#7b818b", borderTop:`1px solid ${BORDER}`, paddingTop: 30 }}>
         <span>© 2026 VATSA JOSHI</span>
         <span>DESIGNED &amp; BUILT WITH MOTION</span>
       </section>

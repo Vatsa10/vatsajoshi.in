@@ -56,7 +56,7 @@ export default function About() {
             <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>EDUCATION</div>
             <div style={{ fontSize: "clamp(24px,2.6vw,38px)", fontWeight: 600, lineHeight: 1.15 }}>B.Tech, Computer Science</div>
             <div style={{ fontSize: 18, color: LIGHT, marginTop: 8 }}>Navrachana University, Vadodara</div>
-            <div style={{ fontFamily: MONO, fontSize: 13, color: "#8c8676", marginTop: 14 }}>AUG 2022 — MAY 2026</div>
+            <div style={{ fontFamily: MONO, fontSize: 13, color: "#7b818b", marginTop: 14 }}>AUG 2022 — MAY 2026</div>
           </div>
           <div data-reveal>
             <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.12em", color: TAUPE, marginBottom: 24 }}>PUBLICATIONS &amp; AWARDS</div>

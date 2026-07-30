@@ -123,8 +123,8 @@ export default function Experience() {
 
       <div id="expWrap" style={{ position: "relative", height: "880vh" }}>
         <div id="expSticky" style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", display: "flex", alignItems: "center", borderTop: `1.5px solid ${INK}`, borderBottom: `1.5px solid ${INK}` }}>
-          <div id="expGhost" style={{ position: "absolute", left: -10, bottom: -30, fontSize: "clamp(220px,40vw,560px)", fontWeight: 700, letterSpacing: "-0.05em", color: "rgba(23,21,15,0.05)", lineHeight: 0.8, pointerEvents: "none", userSelect: "none" }}>01</div>
-          <div style={{ position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)", width: 2, height: 240, background: "rgba(23,21,15,0.14)" }}>
+          <div id="expGhost" style={{ position: "absolute", left: -10, bottom: -30, fontSize: "clamp(220px,40vw,560px)", fontWeight: 700, letterSpacing: "-0.05em", color: "rgba(13,17,22,0.05)", lineHeight: 0.8, pointerEvents: "none", userSelect: "none" }}>01</div>
+          <div style={{ position: "absolute", right: 40, top: "50%", transform: "translateY(-50%)", width: 2, height: 240, background: "rgba(13,17,22,0.12)" }}>
             <div id="expFill" style={{ width: "100%", height: "0%", background: INK }} />
           </div>
           <div data-pad style={{ position: "relative", width: "100%", maxWidth: 1280, margin: "0 auto", padding: "0 40px", height: "64vh" }}>
@@ -137,14 +137,14 @@ export default function Experience() {
                 <h2 style={{ fontSize: "clamp(28px,4vw,58px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.02, margin: "14px 0 22px" }}>
                   {e.title} <span style={{ fontWeight: 300, color: MUTED }}>{e.sub}</span>
                 </h2>
-                <ul style={{ listStyle: "none", fontSize: "clamp(14px,1.3vw,18px)", lineHeight: 1.6, color: "#2a2820", maxWidth: 900, display: "flex", flexDirection: "column", gap: 10 }}>
+                <ul style={{ listStyle: "none", fontSize: "clamp(14px,1.3vw,18px)", lineHeight: 1.6, color: "#3d434b", maxWidth: 900, display: "flex", flexDirection: "column", gap: 10 }}>
                   {e.bullets.map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
                 </ul>
                 <div style={{ marginTop: 26, display: "flex", gap: 10, flexWrap: "wrap", fontFamily: MONO, fontSize: 12, color: MUTED }}>
                   {e.tags.map((t) => (
-                    <span key={t} style={{ border: "1px solid rgba(23,21,15,.2)", padding: "6px 12px" }}>{t}</span>
+                    <span key={t} style={{ border: "1px solid rgba(13,17,22,0.14)", padding: "6px 12px" }}>{t}</span>
                   ))}
                 </div>
               </div>

@@ -106,14 +106,14 @@ export default function Chrome() {
       // translucent fill (never fully transparent over the hero).
       nav.style.background = dark
         ? mobile
-          ? "rgba(23,21,15,0.55)"
+          ? "rgba(13,17,22,0.6)"
           : "transparent"
-        : "rgba(243,240,233,0.82)";
+        : "rgba(255,255,255,0.82)";
       const blur = dark && !mobile ? "none" : "blur(10px)";
       nav.style.backdropFilter = blur;
       (nav.style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter = blur;
       // Desktop draws a bottom hairline; the pill's full border is owned by CSS.
-      if (!mobile) nav.style.borderBottomColor = dark ? "transparent" : "rgba(23,21,15,0.1)";
+      if (!mobile) nav.style.borderBottomColor = dark ? "transparent" : "rgba(13,17,22,0.1)";
       const logo = document.getElementById("logo");
       if (logo) logo.style.color = fg;
       const prog = document.getElementById("prog");
@@ -432,10 +432,10 @@ export default function Chrome() {
               zIndex: 79,
               background: CREAM,
               color: INK,
-              border: "1px solid rgba(23,21,15,0.12)",
+              border: "1px solid rgba(13,17,22,0.12)",
               borderRadius: 22,
               padding: "8px 14px 14px",
-              boxShadow: "0 20px 54px rgba(23,21,15,0.20)",
+              boxShadow: "0 20px 54px rgba(13,17,22,0.20)",
               display: "flex",
               flexDirection: "column",
             }}
@@ -458,7 +458,7 @@ export default function Chrome() {
                     color: INK,
                     textDecoration: "none",
                     fontWeight: active ? 700 : 400,
-                    borderBottom: i === LINKS.length - 1 ? "none" : "1px solid rgba(23,21,15,0.08)",
+                    borderBottom: i === LINKS.length - 1 ? "none" : "1px solid rgba(13,17,22,0.08)",
                   }}
                 >
                   {label}

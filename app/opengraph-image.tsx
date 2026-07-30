@@ -14,19 +14,19 @@ export default function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#17150F",
-          color: "#F3F0E9",
+          background: "#0d1116",
+          color: "#ffffff",
           padding: 80,
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 26, color: "#a39d8e", letterSpacing: 3 }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#60a5fa", letterSpacing: 3 }}>
           AI / ML ENGINEER · AGENTS · LLMS
         </div>
         <div style={{ display: "flex", fontSize: 150, fontWeight: 700, letterSpacing: -6, lineHeight: 0.9 }}>
           VATSA JOSHI
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#cfc9ba" }}>vatsajoshi.in</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#9aa2ad" }}>vatsajoshi.in</div>
       </div>
     ),
     { ...size }

@@ -25,20 +25,20 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#17150F",
-          color: "#F3F0E9",
+          background: "#0d1116",
+          color: "#ffffff",
           padding: 80,
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#a39d8e", letterSpacing: 2 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#60a5fa", letterSpacing: 2 }}>
           <span>VATSA JOSHI</span>
           <span>{category}</span>
         </div>
         <div style={{ display: "flex", fontSize: 66, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2, maxWidth: 1000 }}>
           {title}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#cfc9ba" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#9aa2ad" }}>
           <span>vatsajoshi.in/blog</span>
           <span>{read}</span>
         </div>

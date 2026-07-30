@@ -4,13 +4,13 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: auto; }
 body {
-  background: #F3F0E9;
-  color: #17150F;
+  background: #ffffff;
+  color: #101317;
   font-family: var(--font-grotesk), 'Space Grotesk', sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-::selection { background: #FF5A1F; color: #17150F; }
+::selection { background: #1d4ed8; color: #ffffff; }
 
 @keyframes mLeft { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 @keyframes mRight { from { transform: translateX(-50%) } to { transform: translateX(0) } }
@@ -47,17 +47,17 @@ body {
 [data-pipe-node][data-on] { opacity: 1; }
 [data-pipe-dot] {
   transform: scale(.55);
-  background: #a39d8e;
+  background: #b6bcc4;
   transition: transform .5s cubic-bezier(.16,1,.3,1), background .5s ease;
 }
-[data-pipe-node][data-on] [data-pipe-dot] { transform: scale(1); background: #FF5A1F; border-color: #FF5A1F !important; }
+[data-pipe-node][data-on] [data-pipe-dot] { transform: scale(1); background: #1d4ed8; border-color: #1d4ed8 !important; }
 
 [data-sel] { transition: transform .5s cubic-bezier(.16,1,.3,1), background .45s ease, color .45s ease; }
-[data-sel]:hover { transform: translateY(-8px); background: #17150F; color: #F3F0E9; }
-[data-sel]:hover [data-sel-meta] { color: #a39d8e; }
-[data-sel]:hover [data-sel-arrow] { transform: translate(6px, -6px); color: #FF5A1F; }
+[data-sel]:hover { transform: translateY(-8px); background: #101317; color: #ffffff; }
+[data-sel]:hover [data-sel-meta] { color: #93b4f5; }
+[data-sel]:hover [data-sel-arrow] { transform: translate(6px, -6px); color: #1d4ed8; }
 #ctaLink { transition: color .4s ease, letter-spacing .6s cubic-bezier(.16,1,.3,1); }
-#ctaLink:hover { color: #FF5A1F; }
+#ctaLink:hover { color: #1d4ed8; }
 [data-sel-arrow] { transition: transform .5s cubic-bezier(.16,1,.3,1); }
 
 /* ---------- Responsive: mobile (≤768px) ---------- */
@@ -97,7 +97,7 @@ body {
     height: 54px !important;
     padding: 0 8px 0 20px !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(120,116,105,0.30) !important;
+    border: 1px solid rgba(13,17,22,0.14) !important;
   }
   #nav-links { display: none !important; }
   #nav-badge { display: none !important; }
@@ -111,23 +111,23 @@ body {
 .prose > :first-child { margin-top: 0; }
 .prose h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 48px 0 16px; }
 .prose h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 32px 0 12px; }
-.prose p { font-size: 17px; line-height: 1.75; color: #2a2820; margin: 0 0 20px; }
+.prose p { font-size: 17px; line-height: 1.75; color: #3d434b; margin: 0 0 20px; }
 .prose ul, .prose ol { margin: 0 0 22px; padding-left: 22px; }
-.prose li { font-size: 17px; line-height: 1.7; color: #2a2820; margin-bottom: 9px; }
-.prose a { color: #17150F; text-decoration: underline; text-underline-offset: 3px; }
+.prose li { font-size: 17px; line-height: 1.7; color: #3d434b; margin-bottom: 9px; }
+.prose a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; }
 .prose strong { font-weight: 700; }
 .prose em { font-style: italic; }
-.prose code { font-family: var(--font-mono), monospace; font-size: 0.86em; background: rgba(23, 21, 15, 0.06); padding: 2px 6px; border-radius: 4px; }
-.prose pre { background: #17150F; color: #F3F0E9; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 0 0 24px; }
+.prose code { font-family: var(--font-plex), monospace; font-size: 0.86em; background: rgba(13, 17, 22, 0.06); padding: 2px 6px; border-radius: 4px; }
+.prose pre { background: #0d1116; color: #eef2f7; padding: 20px; border-radius: 10px; overflow-x: auto; margin: 0 0 24px; }
 .prose pre code { background: none; padding: 0; color: inherit; font-size: 13.5px; line-height: 1.6; }
-.prose blockquote { border-left: 2px solid #17150F; padding-left: 18px; margin: 24px 0; font-size: 18px; font-style: italic; color: #56524a; }
+.prose blockquote { border-left: 2px solid #1d4ed8; padding-left: 18px; margin: 24px 0; font-size: 18px; font-style: italic; color: #565c64; }
 .prose figure { margin: 30px 0; }
-.prose figure svg { width: 100%; height: auto; display: block; border: 1px solid rgba(23, 21, 15, 0.12); background: #F3F0E9; padding: 16px; border-radius: 8px; }
-.prose figure svg text { font-family: var(--font-mono), monospace; }
-.prose figcaption { font-family: var(--font-mono), monospace; font-size: 12px; color: #7c776a; margin-top: 10px; line-height: 1.55; }
+.prose figure svg { width: 100%; height: auto; display: block; border: 1px solid rgba(13, 17, 22, 0.1); background: #fafbfd; padding: 16px; border-radius: 8px; }
+.prose figure svg text { font-family: var(--font-plex), monospace; }
+.prose figcaption { font-family: var(--font-plex), monospace; font-size: 12px; color: #6a707a; margin-top: 10px; line-height: 1.55; }
 .prose table { width: 100%; border-collapse: collapse; margin: 0 0 24px; font-size: 15px; }
-.prose th, .prose td { border: 1px solid rgba(23, 21, 15, 0.14); padding: 10px 12px; text-align: left; }
-.prose th { font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.04em; }
+.prose th, .prose td { border: 1px solid rgba(13, 17, 22, 0.12); padding: 10px 12px; text-align: left; }
+.prose th { font-family: var(--font-plex), monospace; font-size: 12px; letter-spacing: 0.04em; }
 @media (max-width: 768px) {
   .prose p, .prose li { font-size: 16px; }
 }
@@ -141,6 +141,9 @@ body {
 .vj-proj:hover { background: rgba(29,78,216,0.05) !important; }
 .vj-cta-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(56,189,248,0.3); }
 .vj-link:hover { color: #1d4ed8 !important; }
+.vj-more-row:hover span:first-child { color: #1d4ed8; }
+.vj-arch { transition: background .25s, transform .25s; }
+.vj-arch:hover { background: rgba(29,78,216,0.05) !important; transform: translateY(-2px); }
 @media (max-width: 1100px) { #vj-hud { display: none !important; } }
 /* mobile navbar (home): socials centered in the bar, pill collapses to a >_ button */
 @media (max-width: 560px) {
