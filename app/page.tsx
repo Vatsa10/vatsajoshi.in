@@ -1,264 +1,278 @@
 import Link from "next/link";
-import Scene3D from "@/components/scene3d";
-import { CREAM, TAUPE, LIGHT, MONO, EMBER } from "@/lib/tokens";
+import Chip3D from "@/components/chip3d";
 
-// marquee strings render with ember separators
-const seps = (s: string) =>
-  s.split("✦").map((part, i, arr) => (
-    <span key={i}>
-      {part}
-      {i < arr.length - 1 && <span style={{ color: EMBER }}>✦</span>}
-    </span>
-  ));
+const BLUE = "#1d4ed8";
+const PLEX = "var(--font-plex), monospace";
 
-const TECH =
-  "LANGGRAPH ✦ PYTORCH ✦ LORA / QLORA ✦ DEEPSPEED ✦ RAG ✦ GRAPHRAG ✦ QDRANT ✦ FAISS ✦ RED-TEAMING ✦ FASTAPI ✦ RUST ✦ AWS ✦ ";
-
-const BAND =
-  "LLM EVALUATION ✦ FINE-TUNING ✦ AGENTIC SYSTEMS ✦ AI SECURITY ✦ RETRIEVAL & MEMORY ✦ ";
-
-const HAIR = "rgba(243,240,233,0.16)";
-const VEIL = "rgba(0,0,0,0.55)";
+const MARQUEE_TECH = ["LANGGRAPH", "PYTORCH", "LORA / QLORA", "DEEPSPEED", "RAG", "GRAPHRAG", "QDRANT", "FAISS", "RED-TEAMING", "FASTAPI", "RUST", "AWS"];
+const MARQUEE_BAND = ["LLM EVALUATION", "FINE-TUNING", "AGENTIC SYSTEMS", "AI SECURITY", "RETRIEVAL & MEMORY"];
 
 const STATS = [
-  { n: "3", suffix: "+", label: "YEARS ENGINEERING", delay: 0 },
-  { n: "25", suffix: "x", label: "LLM EXTRACTION COST CUT", delay: 80 },
-  { n: "96", suffix: "%", label: "DOC-LEVEL ZERO-FAILURE", delay: 160 },
-  { n: "22", suffix: "+", label: "OCR LANGUAGES", delay: 240 },
-];
-
-const PIPELINE = [
-  { n: "01", title: "Ingest & Ground", desc: "Parse corpora, OCR & structure into DB/CSV-grounded sources." },
-  { n: "02", title: "Train & Fine-Tune", desc: "LoRA / QLoRA adaptation, DeepSpeed ZeRO runs & dataset curation." },
-  { n: "03", title: "Orchestrate", desc: "Wire agents, tools & routing into a reliable workflow." },
-  { n: "04", title: "Ship & Harden", desc: "Eval harnesses, red-teaming & regression gates before every deploy." },
+  { n: "2", suffix: "+", label: "YEARS ENGINEERING" },
+  { n: "25", suffix: "x", label: "LEGAL-NER EXTRACTION COST CUT" },
+  { n: "96", suffix: "%", label: "DOC-LEVEL ZERO-FAILURE" },
+  { n: "4", suffix: "M", label: "ROW GROUND-TRUTH EVAL SET" },
 ];
 
 const FOCUS = [
-  {
-    n: "01",
-    title: "Agents & Retrieval",
-    desc: "Multi-agent orchestration, tool-calling & routing — plus RAG, GraphRAG and memory infrastructure owned end-to-end.",
-    stack: "LANGGRAPH · CREWAI · GRAPHRAG · QDRANT",
-  },
-  {
-    n: "02",
-    title: "Fine-Tuning & Training",
-    desc: "LoRA / QLoRA & DeepSpeed ZeRO distributed training — embeddings, rerankers and low-resource translation.",
-    stack: "LORA / QLORA · UNSLOTH · DEEPSPEED",
-  },
-  {
-    n: "03",
-    title: "Evaluation & AI Security",
-    desc: "Eval harnesses, golden sets & LLM-as-judge scoring — red-teaming, prompt-injection testing, OWASP LLM Top 10.",
-    stack: "LLM-AS-JUDGE · RED-TEAM · OWASP",
-  },
+  { n: "01", title: "Agents & Retrieval", desc: "Multi-agent orchestration, tool-calling & routing — plus RAG, GraphRAG and memory infrastructure owned end-to-end.", stack: "LANGGRAPH · CREWAI · GRAPHRAG · QDRANT" },
+  { n: "02", title: "Fine-Tuning & Training", desc: "LoRA / QLoRA & DeepSpeed ZeRO distributed training — embeddings, rerankers and low-resource translation.", stack: "LORA / QLORA · UNSLOTH · DEEPSPEED" },
+  { n: "03", title: "Evaluation & AI Security", desc: "Eval harnesses, golden sets & LLM-as-judge scoring — red-teaming, prompt-injection testing, OWASP LLM Top 10.", stack: "LLM-AS-JUDGE · RED-TEAM · OWASP" },
 ];
 
-const SELECTED = [
-  { meta: "01 / AGENTS", title: "AutoSteer", desc: "Multi-agent orchestration routing each request to the right specialist — 42 agents, config-driven.", stack: "PYTHON · MULTI-AGENT · YAML", delay: 0 },
-  { meta: "02 / RAG", title: "ChemRAG", desc: "Compliance agent with hybrid RAG, grounding guardrails and LLM-as-judge evaluation.", stack: "RAG · LITELLM · LANGFUSE", delay: 90 },
-  { meta: "03 / TOOLING", title: "claude-multimodel", desc: "Swap LLM providers inside Claude Code — a published npm package, global install.", stack: "TYPESCRIPT · NPM · CLI", delay: 180 },
+const PIPELINE = [
+  { tag: "01 — INGEST", title: "Ingest & Ground", desc: "Parse corpora, OCR & structure into DB/CSV-grounded sources." },
+  { tag: "02 — TRAIN", title: "Train & Fine-Tune", desc: "LoRA / QLoRA adaptation, DeepSpeed ZeRO runs & dataset curation." },
+  { tag: "03 — ORCHESTRATE", title: "Orchestrate", desc: "Wire agents, tools & routing into a reliable workflow." },
+  { tag: "04 — SHIP", title: "Ship & Harden", desc: "Eval harnesses, red-teaming & regression gates before every deploy." },
 ];
 
-const label = (color: string): React.CSSProperties => ({
-  fontFamily: MONO,
-  fontSize: 12,
-  letterSpacing: "0.14em",
-  color,
-});
+const PROJECTS = [
+  { meta: "01 / AGENTS", title: "AutoSteer", desc: "Multi-agent orchestration routing each request to the right specialist — 42 agents, config-driven.", stack: "PYTHON · MULTI-AGENT · YAML" },
+  { meta: "02 / RAG", title: "ChemRAG", desc: "Compliance agent with hybrid RAG, grounding guardrails and LLM-as-judge evaluation.", stack: "RAG · LITELLM · LANGFUSE" },
+  { meta: "03 / TOOLING", title: "claude-multimodel", desc: "Swap LLM providers inside Claude Code — a published npm package, global install.", stack: "TYPESCRIPT · NPM · CLI" },
+];
 
-// Left editorial rail — content composed against the 3D stage on the right.
-const rail: React.CSSProperties = { maxWidth: 780, marginRight: "auto" };
+const WORK_TAGS = [
+  "LORA / QLORA FINE-TUNES",
+  "GROUNDEDNESS EVALS & REGRESSION GATES",
+  "RED-TEAMING · OWASP LLM TOP 10",
+  "RETRIEVAL & MEMORY ARCHITECTURE",
+  "QUANTIZED GPU INFERENCE · AWS",
+];
+
+const kicker = (n: string, text: string) => (
+  <span data-reveal style={{ fontFamily: PLEX, fontSize: 13, letterSpacing: "0.14em", color: "#6a707a" }}>
+    <span style={{ color: BLUE }}>( {n} )</span> — {text}
+  </span>
+);
+
+const Marquee = ({ items, reverse, blue }: { items: string[]; reverse?: boolean; blue?: boolean }) => {
+  const row = (hidden?: boolean) => (
+    <span aria-hidden={hidden || undefined}>
+      {items.map((t) => (
+        <span key={t}>
+          {t}&nbsp;&nbsp;<span style={{ color: BLUE }}>✦</span>&nbsp;&nbsp;
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div style={{ overflow: "hidden", borderTop: "1px solid rgba(0,0,0,0.08)", borderBottom: "1px solid rgba(0,0,0,0.08)", padding: "18px 0", background: blue ? "rgba(56,189,248,0.03)" : "rgba(0,0,0,0.015)" }}>
+      <div style={{ display: "flex", width: "max-content", whiteSpace: "nowrap", animation: `vjmarquee ${reverse ? "28s" : "32s"} linear infinite ${reverse ? "reverse" : ""}`, fontFamily: PLEX, fontSize: "clamp(13px,1.5vw,18px)", letterSpacing: "0.06em", color: blue ? BLUE : "#2b2f36" }}>
+        {row()}
+        {row(true)}
+      </div>
+    </div>
+  );
+};
 
 export default function Home() {
   return (
-    <>
-      <Scene3D />
-      <div style={{ position: "relative", zIndex: 1, color: CREAM }}>
-        {/* HERO — name bottom-left, object owns the right */}
-        <section id="hero" style={{ position: "relative", height: "100vh", minHeight: 680, overflow: "hidden" }}>
-          <div id="heroName" style={{ position: "absolute", left: 40, bottom: 150, textAlign: "left", zIndex: 3, willChange: "transform" }}>
-            <div data-reveal style={{ fontFamily: MONO, fontSize: 13, letterSpacing: "0.32em", color: LIGHT, marginBottom: 22 }}>AI / ML ENGINEER — LLM EVALUATION · AGENTIC SYSTEMS</div>
-            <div data-reveal style={{ fontSize: "clamp(60px,11vw,180px)", lineHeight: 0.84, fontWeight: 700, letterSpacing: "-0.045em" }}>
-              {"VATSA".split("").map((ch, i) => (
-                <span key={i} data-glyph style={{ display: "inline-block", willChange: "transform" }}>{ch}</span>
-              ))}
-            </div>
-            <div data-reveal data-delay="90" style={{ fontSize: "clamp(60px,11vw,180px)", lineHeight: 0.94, fontWeight: 700, letterSpacing: "-0.045em" }}>
-              {"JOSHI".split("").map((ch, i) => (
-                <span key={i} data-glyph style={{ display: "inline-block", willChange: "transform" }}>{ch}</span>
-              ))}
-            </div>
-          </div>
-          <div data-hero-row style={{ position: "absolute", bottom: 44, left: 40, right: 40, display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, zIndex: 3 }}>
-            <span data-hero-desc style={{ color: LIGHT }}>2+ YRS SHIPPING PRODUCTION LLM SYSTEMS</span>
-            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              SCROLL <span style={{ display: "inline-block", animation: "scrollPulse 1.6s ease-in-out infinite" }}>↓</span>
+    <div style={{ background: "#ffffff", color: "#101317", position: "relative" }}>
+      <Chip3D />
+      <canvas id="vj-bg" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }} />
+      <div style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none", background: "radial-gradient(ellipse 70% 55% at 50% 45%,rgba(56,189,248,0.05),transparent 62%)" }} />
+
+      {/* HUD — deliberately subtle: dim, narrow, and UNDER the content layer */}
+      <div id="vj-hud" style={{ position: "fixed", top: "50%", right: "clamp(16px,4vw,56px)", transform: "translateY(-50%)", zIndex: 1, width: "min(220px,36vw)", fontFamily: PLEX, pointerEvents: "none", opacity: 0.45 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 10, letterSpacing: "0.16em", color: "#8b919b" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: BLUE, boxShadow: `0 0 8px ${BLUE}`, animation: "vjblink 1.4s infinite" }} />
+          NPU · LIVE
+        </div>
+        <div id="vj-hud-op" style={{ fontSize: "clamp(14px,1.3vw,17px)", fontWeight: 600, color: BLUE, marginTop: 8, letterSpacing: "0.02em" }}>INIT</div>
+        <div id="vj-hud-sub" style={{ fontSize: 10.5, color: "#7b818b", marginTop: 3, letterSpacing: "0.04em" }}>booting inference core</div>
+        <div id="vj-hud-bits" style={{ fontSize: 10.5, color: "#5b83c9", marginTop: 12, wordBreak: "break-all", lineHeight: 1.6, height: "4.8em", overflow: "hidden" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, letterSpacing: "0.1em", color: "#8b919b", marginTop: 10 }}>
+          <span>LAYER ACT.</span>
+          <span id="vj-hud-tps">0 tok/s</span>
+        </div>
+        <div id="vj-hud-bars" style={{ display: "flex", gap: 3, marginTop: 5, alignItems: "flex-end", height: 30, borderBottom: "1px solid rgba(0,0,0,0.08)" }} />
+      </div>
+
+      {/* content sits ABOVE the HUD */}
+      <div style={{ position: "relative", zIndex: 2 }}>
+        <header style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, padding: "18px clamp(16px,4vw,48px)" }}>
+          <Link href="/" style={{ fontFamily: PLEX, fontWeight: 600, fontSize: 16, letterSpacing: "0.04em", flexShrink: 0, color: "#101317", textDecoration: "none" }}>
+            VJ<span style={{ color: BLUE }}>/</span>
+          </Link>
+          <button id="vj-prompt" className="vj-prompt" type="button" style={{ flex: 1, maxWidth: 520, display: "flex", alignItems: "center", gap: 12, height: 46, padding: "0 8px 0 18px", background: "rgba(255,255,255,0.72)", border: "1px solid rgba(13,17,22,0.12)", borderRadius: 14, cursor: "text", backdropFilter: "blur(10px)", boxShadow: "0 6px 24px rgba(13,17,22,0.06)", transition: "border-color .25s, box-shadow .25s, transform .25s", fontFamily: PLEX }}>
+            <span style={{ color: BLUE, fontWeight: 600, fontSize: 15 }}>&gt;_</span>
+            <span id="vj-prompt-ph" style={{ flex: 1, textAlign: "left", fontSize: 13, color: "#6a707a", whiteSpace: "nowrap", overflow: "hidden" }}>
+              Search or jump to a section
+              <span style={{ borderLeft: `2px solid ${BLUE}`, marginLeft: 2, animation: "vjblink 1.1s steps(1) infinite" }}>&nbsp;</span>
             </span>
+            <kbd id="vj-kbd" style={{ fontFamily: PLEX, fontSize: 10, color: "#6a707a", background: "rgba(13,17,22,0.06)", border: "1px solid rgba(13,17,22,0.1)", borderRadius: 6, padding: "3px 7px" }}>⌘K</kbd>
+          </button>
+          <div id="vj-socials" style={{ display: "flex", gap: 14, fontFamily: PLEX, fontSize: 12.5, letterSpacing: "0.08em", flexShrink: 0 }}>
+            <a className="vj-link" href="https://linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener noreferrer" style={{ color: "#101317", textDecoration: "none" }}>LI</a>
+            <a className="vj-link" href="https://github.com/Vatsa10" target="_blank" rel="noopener noreferrer" style={{ color: "#101317", textDecoration: "none" }}>GH</a>
           </div>
-        </section>
+        </header>
 
-        {/* TECH STRIP */}
-        <section style={{ borderTop: "1px solid #34302750", borderBottom: "1px solid #34302750", overflow: "hidden", padding: "14px 0", background: "rgba(0,0,0,0.35)" }}>
-          <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mLeft 22s linear infinite", willChange: "transform" }}>
-            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
-            <span style={{ fontFamily: MONO, fontSize: 15, letterSpacing: "0.12em", color: LIGHT, paddingRight: 36 }}>{seps(TECH)}</span>
-          </div>
-        </section>
-
-        {/* INTRO — left rail against the split shell on the right */}
-        <section id="sec-intro" style={{ padding: "150px 40px 90px", maxWidth: 1280, margin: "0 auto" }}>
-          <div style={rail}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 34 }}><span style={{ color: EMBER }}>( 01 )</span> — WHAT I DO</div>
-            <h2 data-tilt3d style={{ fontSize: "clamp(28px,4vw,56px)", fontWeight: 500, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
-              <span data-reveal>I build </span>
-              <span data-reveal style={{ fontWeight: 700 }}>agentic AI systems</span>
-              <span data-reveal>, own </span>
-              <span data-reveal style={{ fontWeight: 700 }}>LLM evaluation pipelines</span>
-              <span data-reveal>, and fine-tune models that hold up in production — legal AI, health assistants, retrieval &amp; memory infrastructure.</span>
-            </h2>
-          </div>
-        </section>
-
-        {/* STATS — 2x2 in the rail */}
-        <section style={{ padding: "0 40px 120px", maxWidth: 1280, margin: "0 auto" }}>
-          <div style={rail}>
-            <div data-tilt3d data-stack2 style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 1, background: HAIR, border: `1px solid ${HAIR}` }}>
-              {STATS.map((s) => (
-                <div key={s.label} data-reveal data-delay={s.delay || undefined} style={{ background: VEIL, padding: "34px 28px" }}>
-                  <div style={{ fontSize: "clamp(40px,4.4vw,68px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>
-                    <span data-count={s.n}>0</span>
-                    {s.suffix && <span style={{ fontSize: "0.5em", color: EMBER }}>{s.suffix}</span>}
-                  </div>
-                  <div style={{ fontFamily: MONO, fontSize: 12, letterSpacing: "0.06em", color: TAUPE, marginTop: 10 }}>{s.label}</div>
-                </div>
-              ))}
+        {/* ⌘K palette */}
+        <div id="vj-palette" style={{ position: "fixed", inset: 0, zIndex: 80, display: "none", alignItems: "flex-start", justifyContent: "center", paddingTop: "14vh", background: "rgba(240,244,250,0.55)", backdropFilter: "blur(8px)" }}>
+          <div id="vj-palette-card" style={{ width: "min(600px,92vw)", background: "#ffffff", border: "1px solid rgba(13,17,22,0.1)", borderRadius: 18, boxShadow: "0 30px 90px rgba(13,17,22,0.22)", overflow: "hidden", transform: "translateY(-8px) scale(0.98)", opacity: 0, transition: "transform .28s cubic-bezier(.2,.9,.3,1), opacity .28s" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 20px", borderBottom: "1px solid rgba(13,17,22,0.08)" }}>
+              <span style={{ color: BLUE, fontFamily: PLEX, fontWeight: 600, fontSize: 17 }}>&gt;_</span>
+              <input id="vj-palette-input" placeholder="Type a section or page — e.g. projects, experience, contact" autoComplete="off" style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: PLEX, fontSize: 16, color: "#0d1116" }} />
+              <kbd style={{ fontFamily: PLEX, fontSize: 10, color: "#6a707a", background: "rgba(13,17,22,0.06)", border: "1px solid rgba(13,17,22,0.1)", borderRadius: 6, padding: "3px 7px" }}>ESC</kbd>
             </div>
-          </div>
-        </section>
-
-        {/* FOCUS — stacked editorial rows in the rail; hovering a row lights its band */}
-        <section id="sec-focus" style={{ padding: "0 40px 130px", maxWidth: 1280, margin: "0 auto" }}>
-          <div style={rail}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}><span style={{ color: EMBER }}>( 02 )</span> — FOCUS AREAS</div>
-            <h2 data-reveal style={{ fontSize: "clamp(30px,4.2vw,58px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginBottom: 40 }}>Three things I go deep on.</h2>
-            <div data-tilt3d>
-              {FOCUS.map((f, i) => (
-                <div key={f.n} data-focus data-reveal data-delay={i * 90 || undefined} style={{ borderTop: `1px solid ${HAIR}`, padding: "36px 0", display: "grid", gridTemplateColumns: "56px 1fr", gap: 24 }}>
-                  <div style={{ fontFamily: MONO, fontSize: 13, color: TAUPE, letterSpacing: "0.08em", paddingTop: 6 }}>{f.n}</div>
-                  <div>
-                    <h3 style={{ fontSize: "clamp(22px,2.6vw,34px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.05 }}>{f.title}</h3>
-                    <p style={{ fontSize: 15, color: LIGHT, lineHeight: 1.65, marginTop: 12, maxWidth: 560 }}>{f.desc}</p>
-                    <div style={{ fontFamily: MONO, fontSize: 11, color: "#8c8676", letterSpacing: "0.05em", marginTop: 16 }}>{f.stack}</div>
-                  </div>
-                </div>
-              ))}
-              <div style={{ borderTop: `1px solid ${HAIR}` }} />
-            </div>
-          </div>
-        </section>
-
-        {/* BAND — full-bleed moment */}
-        <section style={{ borderTop: `1px solid ${HAIR}`, borderBottom: `1px solid ${HAIR}`, overflow: "hidden", padding: "20px 0", display: "flex", alignItems: "center", background: "rgba(0,0,0,0.35)" }}>
-          <div style={{ whiteSpace: "nowrap", display: "flex", animation: "mRight 30s linear infinite", willChange: "transform" }}>
-            {[0, 1].map((i) => (
-              <span key={i} style={{ fontSize: "clamp(20px,2.4vw,34px)", fontWeight: 700, letterSpacing: "-0.01em", paddingRight: 30 }}>
-                {seps(BAND)}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* PIPELINE — wide moment, the object flattens into the grid behind it */}
-        <section style={{ padding: "96px 40px 30px", maxWidth: 1280, margin: "0 auto" }}>
-          <div data-reveal style={{ ...label(TAUPE), marginBottom: 18 }}><span style={{ color: EMBER }}>( 03 )</span> — HOW THE WORK GETS BUILT</div>
-          <h2 data-reveal style={{ fontSize: "clamp(28px,4vw,56px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.02 }}>From raw data to deployed system.</h2>
-          <p data-reveal style={{ fontFamily: MONO, fontSize: 13, color: TAUPE, marginTop: 18 }}>SCROLL TO RUN THE PIPELINE ↓</p>
-        </section>
-        <div id="pipeWrap" style={{ position: "relative", height: "360vh" }}>
-          <div id="pipeSticky" style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "center", borderTop: `1.5px solid ${HAIR}`, borderBottom: `1.5px solid ${HAIR}` }}>
-            <div style={{ position: "absolute", top: 90, left: 40, fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.08em" }}>
-              PIPELINE / <span id="pipePct" style={{ color: EMBER }}>00</span>%
-            </div>
-            <div data-pad style={{ maxWidth: 1280, width: "100%", margin: "0 auto", padding: "0 40px" }}>
-              <div style={{ overflow: "hidden", marginBottom: 60, paddingBottom: 14 }}>
-                <div id="pipeStage" style={{ fontSize: "clamp(40px,11vw,168px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.96, whiteSpace: "nowrap" }}>INGEST</div>
-              </div>
-              <div style={{ position: "relative", marginTop: 20 }}>
-                <div style={{ position: "absolute", top: 9, left: 0, right: 0, height: 2, background: HAIR }} />
-                <div id="pipeFill" style={{ position: "absolute", top: 9, left: 0, width: "0%", height: 2, background: EMBER }} />
-                <div data-stack2 style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24 }}>
-                  {PIPELINE.map((p) => (
-                    <div key={p.n} data-pipe-node style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                      <span data-pipe-dot style={{ width: 20, height: 20, borderRadius: "50%", border: `2px solid ${CREAM}`, display: "block" }} />
-                      <div>
-                        <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE }}>{p.n}</div>
-                        <h3 style={{ fontSize: "clamp(18px,1.7vw,24px)", fontWeight: 700, letterSpacing: "-0.01em", marginTop: 6 }}>{p.title}</h3>
-                        <p style={{ fontSize: 14, color: LIGHT, lineHeight: 1.55, marginTop: 8 }}>{p.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div id="vj-palette-list" style={{ maxHeight: "52vh", overflowY: "auto", padding: 8 }} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 18px", borderTop: "1px solid rgba(13,17,22,0.08)", fontFamily: PLEX, fontSize: 10.5, color: "#7b818b", letterSpacing: "0.06em" }}>
+              <span>↑↓ navigate&nbsp;&nbsp;·&nbsp;&nbsp;↵ open</span>
+              <span style={{ color: BLUE }}>vatsa · nav-agent</span>
             </div>
           </div>
         </div>
 
-        {/* FEATURED — most recent work */}
-        <section id="sec-featured" style={{ padding: "120px 40px" }}>
-          <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-            <div data-reveal style={{ ...label(TAUPE), marginBottom: 30 }}><span style={{ color: EMBER }}>( 04 )</span> — MOST RECENT WORK</div>
-            <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24, borderBottom: `1px solid ${HAIR}`, paddingBottom: 34 }}>
-              <h3 style={{ fontSize: "clamp(36px,6vw,100px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.94 }}>Public Health<br />Assistant</h3>
-              <div style={{ fontFamily: MONO, fontSize: 13, color: LIGHT, textAlign: "right", lineHeight: 1.8 }}>@ ARIZONA STATE UNIVERSITY · JUN 2024 — PRESENT<br />RESEARCH COLLABORATION · LIVE ON AWS</div>
-            </div>
-            <div data-tilt3d data-stack style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 60, marginTop: 44 }}>
-              <p data-reveal style={{ fontSize: "clamp(18px,1.7vw,26px)", lineHeight: 1.5, color: "#e8e3d8", fontWeight: 300 }}>
-                An evidence-grounded health assistant built with Dr. Mohan Tanirru (ASU). I fine-tuned open-source LLMs with <strong style={{ fontWeight: 600, color: "#fff" }}>LoRA/QLoRA</strong> and used frontier models to judge on the clinical-dialogue data, own the <strong style={{ fontWeight: 600, color: "#fff" }}>evaluation pipeline</strong> — groundedness scoring, hallucination detection, regression gates — and red-team it against OWASP LLM Top 10, with automatic clinician-referral escalation on high-risk queries.
-              </p>
-              <div data-reveal>
-                <div style={{ fontFamily: MONO, fontSize: 12, color: TAUPE, letterSpacing: "0.06em", lineHeight: 2.4, borderLeft: `1px solid ${HAIR}`, paddingLeft: 22 }}>
-                  LORA / QLORA FINE-TUNES<br />GROUNDEDNESS EVALS &amp; REGRESSION GATES<br />RED-TEAMING · OWASP LLM TOP 10<br />RETRIEVAL &amp; MEMORY ARCHITECTURE<br />QUANTIZED GPU INFERENCE · AWS
-                </div>
-              </div>
-            </div>
-            <Link href="/experience" style={{ marginTop: 54, display: "inline-flex", alignItems: "center", gap: 12, fontFamily: MONO, fontSize: 13, letterSpacing: "0.08em", border: "1px solid #4a463c", padding: "14px 22px", color: CREAM, textDecoration: "none" }}>FULL EXPERIENCE →</Link>
+        {/* HERO */}
+        <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "118px clamp(20px,5vw,72px) 52px", maxWidth: 1440, margin: "0 auto" }}>
+          <span data-hero style={{ display: "inline-flex", alignItems: "center", gap: 12, fontFamily: PLEX, fontSize: "clamp(11px,1.1vw,14px)", letterSpacing: "0.16em", color: "#6a707a" }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: BLUE, boxShadow: `0 0 12px ${BLUE}`, animation: "vjblink 2.2s infinite" }} />
+            AI / ML ENGINEER — LLM EVALUATION · AGENTIC SYSTEMS
+          </span>
+          <h1 style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", margin: 0, textAlign: "center", pointerEvents: "none", fontWeight: 700, lineHeight: 0.82, letterSpacing: "-0.03em", fontSize: "clamp(4rem,17vw,16rem)", textTransform: "uppercase", color: "#0d1116", textShadow: "0 0 40px rgba(255,255,255,0.92), 0 0 14px rgba(255,255,255,0.85)" }}>
+            <span data-hero-line style={{ display: "block", overflow: "hidden", paddingBottom: "0.06em" }}><span data-hero-inner style={{ display: "block" }}>Vatsa</span></span>
+            <span data-hero-line style={{ display: "block", overflow: "hidden", paddingBottom: "0.06em" }}><span data-hero-inner style={{ display: "block" }}>Joshi</span></span>
+          </h1>
+          <div data-hero style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+            <p style={{ margin: 0, maxWidth: "34ch", fontSize: "clamp(15px,1.4vw,19px)", lineHeight: 1.5, color: "#3d434b" }}>
+              2+ years shipping production LLM systems — from eval harnesses and red-teaming to retrieval &amp; memory infrastructure.
+            </p>
+            <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 8, fontFamily: PLEX, fontSize: 11, letterSpacing: "0.18em", color: "#6a707a" }}>
+              SCROLL
+              <span style={{ width: 1, height: 34, position: "relative", overflow: "hidden", background: "rgba(0,0,0,0.12)" }}>
+                <span style={{ position: "absolute", inset: 0, background: BLUE, animation: "vjscroll 1.8s infinite" }} />
+              </span>
+            </span>
           </div>
         </section>
 
-        {/* SELECTED WORK */}
-        <section style={{ padding: "120px 40px", maxWidth: 1280, margin: "0 auto" }}>
-          <div data-reveal style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20, flexWrap: "wrap", marginBottom: 48 }}>
-            <div>
-              <div style={{ ...label(TAUPE), marginBottom: 14 }}><span style={{ color: EMBER }}>( 05 )</span> — SELECTED WORK</div>
-              <h2 style={{ fontSize: "clamp(30px,4.6vw,64px)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>A few favourites.</h2>
-            </div>
-            <Link href="/projects" style={{ fontFamily: MONO, fontSize: 13, letterSpacing: "0.06em", borderBottom: `1.5px solid ${CREAM}`, paddingBottom: 4, color: CREAM, textDecoration: "none" }}>ALL PROJECTS →</Link>
+        <Marquee items={MARQUEE_TECH} />
+
+        {/* ABOUT */}
+        <section id="vj-about" style={{ maxWidth: 1440, margin: "0 auto", padding: "clamp(90px,14vh,170px) clamp(20px,5vw,72px)" }}>
+          {kicker("01", "WHAT I DO")}
+          <h2 data-reveal style={{ margin: "28px 0 0", maxWidth: "20ch", fontWeight: 500, fontSize: "clamp(1.9rem,4.6vw,4rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
+            I build agentic AI systems, own LLM evaluation pipelines, and fine-tune models that hold up in <span style={{ color: BLUE }}>production</span>.
+          </h2>
+          <p data-reveal style={{ margin: "26px 0 0", maxWidth: "52ch", fontSize: "clamp(15px,1.4vw,18px)", lineHeight: 1.6, color: "#565c64" }}>
+            Legal AI, health assistants, retrieval &amp; memory infrastructure — end to end.
+          </p>
+          <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 1, marginTop: "clamp(48px,7vh,90px)", background: "rgba(0,0,0,0.07)", border: "1px solid rgba(0,0,0,0.07)" }}>
+            {STATS.map((s) => (
+              <div key={s.label} style={{ padding: "clamp(24px,3vw,40px)", background: "#ffffff" }}>
+                <div style={{ fontWeight: 600, fontSize: "clamp(2.6rem,5vw,4rem)", letterSpacing: "-0.03em", color: BLUE }}>
+                  <span data-count={s.n} data-suffix={s.suffix}>0{s.suffix}</span>
+                </div>
+                <div style={{ marginTop: 10, fontFamily: PLEX, fontSize: 12, letterSpacing: "0.1em", color: "#6a707a" }}>{s.label}</div>
+              </div>
+            ))}
           </div>
-          <div data-tilt3d data-stack style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 20 }}>
-            {SELECTED.map((s) => (
-              <Link key={s.title} href="/projects" data-sel data-reveal data-delay={s.delay || undefined} style={{ background: VEIL, border: `1px solid ${HAIR}`, padding: 34, minHeight: 280, display: "flex", flexDirection: "column", justifyContent: "space-between", color: CREAM, textDecoration: "none" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <span style={{ fontFamily: MONO, fontSize: 12, color: TAUPE }} data-sel-meta>{s.meta}</span>
-                  <span data-sel-arrow style={{ fontSize: 20 }}>↗</span>
+        </section>
+
+        {/* FOCUS */}
+        <section id="vj-focus" style={{ maxWidth: 1440, margin: "0 auto", padding: "0 clamp(20px,5vw,72px) clamp(90px,14vh,170px)" }}>
+          {kicker("02", "FOCUS AREAS")}
+          <h2 data-reveal style={{ margin: "28px 0 clamp(44px,6vh,72px)", fontWeight: 500, fontSize: "clamp(1.9rem,4.6vw,4rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>Three things I go deep on.</h2>
+          <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(280px,100%),1fr))", gap: "clamp(16px,2vw,28px)" }}>
+            {FOCUS.map((f) => (
+              <article key={f.n} className="vj-card" style={{ border: "1px solid rgba(0,0,0,0.09)", background: "linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0))", padding: "clamp(26px,3vw,40px)", borderRadius: 2, transition: "border-color .3s, transform .3s" }}>
+                <span style={{ fontFamily: PLEX, fontSize: 13, color: BLUE }}>{f.n}</span>
+                <h3 style={{ margin: "18px 0 14px", fontWeight: 600, fontSize: "clamp(1.4rem,2.2vw,1.9rem)", letterSpacing: "-0.01em" }}>{f.title}</h3>
+                <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#565c64" }}>{f.desc}</p>
+                <div style={{ marginTop: 22, fontFamily: PLEX, fontSize: 11.5, letterSpacing: "0.06em", color: "#7b818b" }}>{f.stack}</div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <Marquee items={MARQUEE_BAND} reverse blue />
+
+        {/* PIPELINE */}
+        <section id="vj-pipeline" style={{ maxWidth: 1440, margin: "0 auto", padding: "clamp(90px,14vh,170px) clamp(20px,5vw,72px)" }}>
+          {kicker("03", "HOW THE WORK GETS BUILT")}
+          <h2 data-reveal style={{ margin: "28px 0 clamp(44px,6vh,72px)", fontWeight: 500, fontSize: "clamp(1.9rem,4.6vw,4rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>From raw data to deployed system.</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "clamp(18px,5vw,44px) 1fr", gap: "clamp(20px,3vw,44px)" }}>
+            <div style={{ position: "relative", width: 2, justifySelf: "center", background: "rgba(0,0,0,0.09)" }}>
+              <div id="vj-pipe-fill" style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "0%", background: BLUE, boxShadow: "0 0 16px rgba(56,189,248,0.6)" }} />
+            </div>
+            <div data-reveal-group style={{ display: "flex", flexDirection: "column", gap: "clamp(28px,5vh,60px)" }}>
+              {PIPELINE.map((p) => (
+                <div key={p.tag} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <span style={{ fontFamily: PLEX, fontSize: 12, color: BLUE, letterSpacing: "0.1em" }}>{p.tag}</span>
+                  <h3 style={{ margin: 0, fontWeight: 600, fontSize: "clamp(1.3rem,2.4vw,2rem)" }}>{p.title}</h3>
+                  <p style={{ margin: 0, maxWidth: "56ch", fontSize: 15, lineHeight: 1.6, color: "#565c64" }}>{p.desc}</p>
                 </div>
-                <div>
-                  <h3 style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em" }}>{s.title}</h3>
-                  <p style={{ fontSize: 15, lineHeight: 1.55, marginTop: 12, opacity: 0.8 }}>{s.desc}</p>
-                  <div data-sel-meta style={{ fontFamily: MONO, fontSize: 11, color: "#8c8676", marginTop: 16, letterSpacing: "0.05em" }}>{s.stack}</div>
-                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* RECENT WORK */}
+        <section id="vj-work" style={{ maxWidth: 1440, margin: "0 auto", padding: "0 clamp(20px,5vw,72px) clamp(90px,14vh,170px)" }}>
+          {kicker("04", "MOST RECENT WORK")}
+          <div data-reveal style={{ marginTop: 32, border: "1px solid rgba(0,0,0,0.09)", background: "linear-gradient(135deg,rgba(56,189,248,0.05),rgba(0,0,0,0.01))", padding: "clamp(28px,4vw,60px)", borderRadius: 2 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 16, alignItems: "baseline" }}>
+              <h3 style={{ margin: 0, fontWeight: 600, fontSize: "clamp(1.9rem,4vw,3.4rem)", letterSpacing: "-0.02em" }}>Public Health Assistant</h3>
+              <span style={{ fontFamily: PLEX, fontSize: 12, letterSpacing: "0.08em", color: BLUE }}>LIVE ON AWS</span>
+            </div>
+            <div style={{ marginTop: 14, fontFamily: PLEX, fontSize: 12.5, letterSpacing: "0.06em", color: "#6a707a" }}>@ ARIZONA STATE UNIVERSITY · JUN 2024 — PRESENT · RESEARCH COLLABORATION</div>
+            <p style={{ margin: "26px 0 0", maxWidth: "70ch", fontSize: "clamp(15px,1.4vw,17px)", lineHeight: 1.65, color: "#3d434b" }}>
+              An evidence-grounded health assistant built with Dr. Mohan Tanirru (ASU). I fine-tuned open-source LLMs with <strong style={{ color: "#101317", fontWeight: 600 }}>LoRA/QLoRA</strong> and used frontier models to judge on clinical-dialogue data, own the <strong style={{ color: "#101317", fontWeight: 600 }}>evaluation pipeline</strong> — groundedness scoring, hallucination detection, regression gates — and red-team it against OWASP LLM Top 10, with automatic clinician-referral escalation on high-risk queries.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 30 }}>
+              {WORK_TAGS.map((t) => (
+                <span key={t} style={{ fontFamily: PLEX, fontSize: 11.5, letterSpacing: "0.04em", color: "#3a3f47", border: "1px solid rgba(0,0,0,0.14)", borderRadius: 999, padding: "7px 14px" }}>{t}</span>
+              ))}
+            </div>
+            <Link className="vj-link" href="/experience" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 34, fontFamily: PLEX, fontSize: 13, letterSpacing: "0.06em", color: BLUE, textDecoration: "none" }}>FULL EXPERIENCE →</Link>
+          </div>
+        </section>
+
+        {/* PROJECTS */}
+        <section id="vj-projects" style={{ maxWidth: 1440, margin: "0 auto", padding: "0 clamp(20px,5vw,72px) clamp(90px,14vh,170px)" }}>
+          <div data-reveal style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 20 }}>
+            <div>
+              <span style={{ fontFamily: PLEX, fontSize: 13, letterSpacing: "0.14em", color: "#6a707a" }}><span style={{ color: BLUE }}>( 05 )</span> — SELECTED WORK</span>
+              <h2 style={{ margin: "22px 0 0", fontWeight: 500, fontSize: "clamp(1.9rem,4.6vw,4rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>A few favourites.</h2>
+            </div>
+            <Link className="vj-link" href="/projects" style={{ fontFamily: PLEX, fontSize: 13, letterSpacing: "0.06em", color: BLUE, textDecoration: "none" }}>ALL PROJECTS →</Link>
+          </div>
+          <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(280px,100%),1fr))", gap: 1, marginTop: "clamp(40px,6vh,72px)", background: "rgba(0,0,0,0.08)", border: "1px solid rgba(0,0,0,0.08)" }}>
+            {PROJECTS.map((p) => (
+              <Link key={p.title} className="vj-proj" href="/projects" style={{ display: "flex", flexDirection: "column", gap: 16, padding: "clamp(26px,3vw,40px)", background: "#ffffff", minHeight: 280, transition: "background .3s", color: "#101317", textDecoration: "none" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontFamily: PLEX, fontSize: 12, color: "#6a707a", letterSpacing: "0.08em" }}><span>{p.meta}</span><span>↗</span></div>
+                <h3 style={{ margin: "auto 0 0", fontWeight: 600, fontSize: "clamp(1.5rem,2.4vw,2.1rem)", letterSpacing: "-0.01em" }}>{p.title}</h3>
+                <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: "#565c64" }}>{p.desc}</p>
+                <div style={{ fontFamily: PLEX, fontSize: 11, letterSpacing: "0.06em", color: "#7b818b" }}>{p.stack}</div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* FOOTER CTA — the instrument reseals dead-center behind this */}
-        <section id="sec-cta" style={{ padding: "150px 40px 170px", maxWidth: 1280, margin: "0 auto", textAlign: "center" }}>
-          <div data-reveal style={{ ...label(TAUPE), marginBottom: 24 }}><span style={{ color: EMBER }}>( 06 )</span> — LET&apos;S BUILD</div>
-          <Link id="ctaLink" href="/contact" data-reveal style={{ display: "inline-block", fontSize: "clamp(40px,9vw,150px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.92, color: CREAM, textDecoration: "none" }}>Get in touch ↗</Link>
+        {/* CTA */}
+        <section id="vj-cta" style={{ maxWidth: 1440, margin: "0 auto", padding: "clamp(70px,10vh,130px) clamp(20px,5vw,72px) clamp(60px,8vh,100px)" }}>
+          {kicker("06", "LET'S BUILD")}
+          <h2 data-reveal style={{ margin: "28px 0 0", fontWeight: 700, fontSize: "clamp(3rem,12vw,10rem)", lineHeight: 0.9, letterSpacing: "-0.03em", textTransform: "uppercase" }}>
+            Let&apos;s<br />
+            <span style={{ color: "transparent", WebkitTextStroke: `clamp(1px,0.3vw,3px) ${BLUE}` }}>build</span>
+          </h2>
+          <Link data-reveal className="vj-cta-btn" href="/contact" style={{ display: "inline-flex", alignItems: "center", gap: 12, marginTop: "clamp(40px,6vh,64px)", background: BLUE, color: "#ffffff", fontFamily: PLEX, fontWeight: 600, fontSize: "clamp(14px,1.4vw,16px)", letterSpacing: "0.04em", padding: "18px 30px", borderRadius: 2, transition: "transform .25s, box-shadow .25s", textDecoration: "none" }}>
+            GET IN TOUCH ↗
+          </Link>
         </section>
+
+        <footer style={{ borderTop: "1px solid rgba(0,0,0,0.08)", maxWidth: 1440, margin: "0 auto", padding: "36px clamp(20px,5vw,72px)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, fontFamily: PLEX, fontSize: 12, letterSpacing: "0.06em", color: "#6a707a" }}>
+          <span>VATSA JOSHI — AI / ML ENGINEER · BENGALURU</span>
+          <div style={{ display: "flex", gap: 22 }}>
+            <a className="vj-link" href="https://linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener noreferrer" style={{ color: "#6a707a", textDecoration: "none" }}>LINKEDIN</a>
+            <a className="vj-link" href="https://github.com/Vatsa10" target="_blank" rel="noopener noreferrer" style={{ color: "#6a707a", textDecoration: "none" }}>GITHUB</a>
+          </div>
+          <span>© 2026</span>
+        </footer>
       </div>
-    </>
+    </div>
   );
 }

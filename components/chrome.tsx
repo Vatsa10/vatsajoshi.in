@@ -27,11 +27,14 @@ export default function Chrome() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const page = PAGE[path] ?? (path.startsWith("/blog") ? "blog" : "home");
+  // v2 landing owns its header + scroll engine (GSAP) — chrome stays out entirely
+  const isHome = path === "/";
 
   // close the mobile menu whenever the route changes
   useEffect(() => setOpen(false), [path]);
 
   useEffect(() => {
+    if (isHome) return;
     window.scrollTo(0, 0);
 
     const raf: number[] = [];
@@ -249,11 +252,13 @@ export default function Chrome() {
           "perspective(900px) translateY(" + st * 0.18 + "px) rotateX(" +
           Math.min(55, st * 0.05) + "deg) scale(" + Math.max(0.82, 1 - st * 0.00022) + ")";
       }
-      // per-letter 3D scatter of the hero name as it leaves
+      // per-letter 3D scatter of the hero name as it leaves — capped + faded so
+      // exiting letters never litter the next section
+      if (hn) hn.style.opacity = String(Math.max(0, 1 - st / 520));
       for (let i = 0; i < glyphs.length; i++) {
         const dir = i % 2 ? 1 : -1;
-        const rot = Math.min(75, st * 0.09) * dir;
-        const ty = Math.sin(i * 1.7) * st * 0.1;
+        const rot = Math.min(38, st * 0.06) * dir;
+        const ty = Math.sin(i * 1.7) * Math.min(40, st * 0.07);
         glyphs[i].style.transform = "perspective(600px) rotateY(" + rot + "deg) translateY(" + ty + "px)";
       }
 
@@ -336,6 +341,8 @@ export default function Chrome() {
     borderRadius: 2,
     transition: "transform .3s cubic-bezier(.16,1,.3,1), opacity .2s ease",
   };
+
+  if (isHome) return null;
 
   return (
     <>
