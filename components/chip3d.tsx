@@ -499,8 +499,6 @@ export default function Chip3D() {
           hudEl.style.transform = "translateY(-50%)";
         }
       }
-      const socials = document.getElementById("vj-socials");
-      if (socials) socials.style.display = w < 560 ? "none" : "flex";
       const kbd = document.getElementById("vj-kbd");
       if (kbd) {
         kbd.style.display = w < 560 ? "none" : "inline-block";

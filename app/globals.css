@@ -142,3 +142,10 @@ body {
 .vj-cta-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(56,189,248,0.3); }
 .vj-link:hover { color: #1d4ed8 !important; }
 @media (max-width: 1100px) { #vj-hud { display: none !important; } }
+/* mobile navbar (home): socials centered in the bar, pill collapses to a >_ button */
+@media (max-width: 560px) {
+  #vj-socials { position: absolute; left: 50%; transform: translateX(-50%); display: flex !important; }
+  #vj-prompt { flex: 0 0 auto !important; padding: 0 16px !important; justify-content: center; margin-left: auto; }
+  #vj-prompt-ph, #vj-kbd, #vj-prompt-icon { display: none !important; }
+  #vj-menu-label { display: inline-block !important; }
+}
