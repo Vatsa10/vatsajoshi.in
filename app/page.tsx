@@ -58,7 +58,7 @@ const Marquee = ({ items, reverse, blue }: { items: string[]; reverse?: boolean;
     </span>
   );
   return (
-    <div style={{ overflow: "hidden", borderTop: "1px solid rgba(0,0,0,0.08)", borderBottom: "1px solid rgba(0,0,0,0.08)", padding: "18px 0", background: blue ? "rgba(56,189,248,0.03)" : "rgba(0,0,0,0.015)" }}>
+    <div style={{ overflow: "hidden", borderTop: "1px solid rgba(0,0,0,0.08)", borderBottom: "1px solid rgba(0,0,0,0.08)", padding: "18px 0", background: blue ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.45)", backdropFilter: "blur(10px)" }}>
       <div style={{ display: "flex", width: "max-content", whiteSpace: "nowrap", animation: `vjmarquee ${reverse ? "28s" : "32s"} linear infinite ${reverse ? "reverse" : ""}`, fontFamily: PLEX, fontSize: "clamp(13px,1.5vw,18px)", letterSpacing: "0.06em", color: blue ? BLUE : "#2b2f36" }}>
         {row()}
         {row(true)}
@@ -72,7 +72,6 @@ export default function Home() {
     <div style={{ background: "#ffffff", color: "#101317", position: "relative" }}>
       <Chip3D />
       <canvas id="vj-bg" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }} />
-      <div style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none", background: "radial-gradient(ellipse 70% 55% at 50% 45%,rgba(56,189,248,0.05),transparent 62%)" }} />
 
       {/* HUD — deliberately subtle: dim, narrow, and UNDER the content layer */}
       <div id="vj-hud" style={{ position: "fixed", top: "50%", right: "clamp(16px,4vw,56px)", transform: "translateY(-50%)", zIndex: 1, width: "min(220px,36vw)", fontFamily: PLEX, pointerEvents: "none", opacity: 0.45 }}>
@@ -132,7 +131,7 @@ export default function Home() {
         </div>
 
         {/* HERO */}
-        <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "118px clamp(20px,5vw,72px) 52px", maxWidth: 1440, margin: "0 auto" }}>
+        <section id="vj-hero" style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "118px clamp(20px,5vw,72px) 52px", maxWidth: 1440, margin: "0 auto" }}>
           <span data-hero style={{ display: "inline-flex", alignItems: "center", gap: 12, fontFamily: PLEX, fontSize: "clamp(11px,1.1vw,14px)", letterSpacing: "0.16em", color: "#6a707a" }}>
             <span style={{ width: 8, height: 8, borderRadius: "50%", background: BLUE, boxShadow: `0 0 12px ${BLUE}`, animation: "vjblink 2.2s infinite" }} />
             AI / ML ENGINEER — LLM EVALUATION · AGENTIC SYSTEMS
@@ -167,7 +166,7 @@ export default function Home() {
           </p>
           <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(150px,100%),1fr))", gap: 1, marginTop: "clamp(48px,7vh,90px)", background: "rgba(0,0,0,0.07)", border: "1px solid rgba(0,0,0,0.07)" }}>
             {STATS.map((s) => (
-              <div key={s.label} style={{ padding: "clamp(24px,3vw,40px)", background: "#ffffff" }}>
+              <div key={s.label} style={{ padding: "clamp(24px,3vw,40px)", background: "rgba(255,255,255,0.58)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" }}>
                 <div style={{ fontWeight: 600, fontSize: "clamp(2.6rem,5vw,4rem)", letterSpacing: "-0.03em", color: BLUE }}>
                   <span data-count={s.n} data-suffix={s.suffix}>0{s.suffix}</span>
                 </div>
@@ -183,7 +182,7 @@ export default function Home() {
           <h2 data-reveal style={{ margin: "28px 0 clamp(44px,6vh,72px)", fontWeight: 500, fontSize: "clamp(1.9rem,4.6vw,4rem)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>Three things I go deep on.</h2>
           <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(280px,100%),1fr))", gap: "clamp(16px,2vw,28px)" }}>
             {FOCUS.map((f) => (
-              <article key={f.n} className="vj-card" style={{ border: "1px solid rgba(0,0,0,0.09)", background: "linear-gradient(180deg,rgba(0,0,0,0.03),rgba(0,0,0,0))", padding: "clamp(26px,3vw,40px)", borderRadius: 2, transition: "border-color .3s, transform .3s" }}>
+              <article key={f.n} className="vj-card" style={{ border: "1px solid rgba(0,0,0,0.09)", background: "rgba(255,255,255,0.58)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", padding: "clamp(26px,3vw,40px)", borderRadius: 2, transition: "border-color .3s, transform .3s" }}>
                 <span style={{ fontFamily: PLEX, fontSize: 13, color: BLUE }}>{f.n}</span>
                 <h3 style={{ margin: "18px 0 14px", fontWeight: 600, fontSize: "clamp(1.4rem,2.2vw,1.9rem)", letterSpacing: "-0.01em" }}>{f.title}</h3>
                 <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#565c64" }}>{f.desc}</p>
@@ -218,7 +217,7 @@ export default function Home() {
         {/* RECENT WORK */}
         <section id="vj-work" style={{ maxWidth: 1440, margin: "0 auto", padding: "0 clamp(20px,5vw,72px) clamp(90px,14vh,170px)" }}>
           {kicker("04", "MOST RECENT WORK")}
-          <div data-reveal style={{ marginTop: 32, border: "1px solid rgba(0,0,0,0.09)", background: "linear-gradient(135deg,rgba(56,189,248,0.05),rgba(0,0,0,0.01))", padding: "clamp(28px,4vw,60px)", borderRadius: 2 }}>
+          <div data-reveal style={{ marginTop: 32, border: "1px solid rgba(0,0,0,0.09)", background: "rgba(255,255,255,0.58)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", padding: "clamp(28px,4vw,60px)", borderRadius: 2 }}>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 16, alignItems: "baseline" }}>
               <h3 style={{ margin: 0, fontWeight: 600, fontSize: "clamp(1.9rem,4vw,3.4rem)", letterSpacing: "-0.02em" }}>Public Health Assistant</h3>
               <span style={{ fontFamily: PLEX, fontSize: 12, letterSpacing: "0.08em", color: BLUE }}>LIVE ON AWS</span>
@@ -247,7 +246,7 @@ export default function Home() {
           </div>
           <div data-reveal-group style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(280px,100%),1fr))", gap: 1, marginTop: "clamp(40px,6vh,72px)", background: "rgba(0,0,0,0.08)", border: "1px solid rgba(0,0,0,0.08)" }}>
             {PROJECTS.map((p) => (
-              <Link key={p.title} className="vj-proj" href="/projects" style={{ display: "flex", flexDirection: "column", gap: 16, padding: "clamp(26px,3vw,40px)", background: "#ffffff", minHeight: 280, transition: "background .3s", color: "#101317", textDecoration: "none" }}>
+              <Link key={p.title} className="vj-proj" href="/projects" style={{ display: "flex", flexDirection: "column", gap: 16, padding: "clamp(26px,3vw,40px)", background: "rgba(255,255,255,0.58)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", minHeight: 280, transition: "background .3s", color: "#101317", textDecoration: "none" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontFamily: PLEX, fontSize: 12, color: "#6a707a", letterSpacing: "0.08em" }}><span>{p.meta}</span><span>↗</span></div>
                 <h3 style={{ margin: "auto 0 0", fontWeight: 600, fontSize: "clamp(1.5rem,2.4vw,2.1rem)", letterSpacing: "-0.01em" }}>{p.title}</h3>
                 <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: "#565c64" }}>{p.desc}</p>
