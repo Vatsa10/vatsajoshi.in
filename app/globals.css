@@ -161,6 +161,15 @@ body {
   #vj-menu-label { display: inline-block !important; }
 }
 
+/* ---------- boot screen ---------- */
+#vj-boot { position: fixed; inset: 0; z-index: 120; background: #07080c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity .6s ease; }
+.vj-boot-mark { font-family: var(--font-plex), monospace; font-weight: 500; font-size: 22px; letter-spacing: .06em; color: #fff; }
+.vj-boot-track { width: min(240px, 60vw); height: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+.vj-boot-bar { height: 100%; width: 12%; background: #4f7cff; transition: width .5s ease; animation: vjboot 2.6s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes vjboot { to { width: 82%; } }
+.vj-boot-lbl { font-family: var(--font-plex), monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8b93a3; }
+@media (prefers-reduced-motion: reduce) { .vj-boot-bar { animation: none; width: 82%; } }
+
 /* ---------- THE LAB (home) ---------- */
 html:has(body.vj-lab), body.vj-lab { background: #07080c; }
 body.vj-lab #vj-hud { opacity: 0.7 !important; top: auto !important; bottom: 120px !important; transform: none !important; }
@@ -174,7 +183,7 @@ body.vj-lab .vj-prompt:hover { border-color: rgba(255,255,255,.3) !important; }
 .vj-lab-cap .ttl { display: block; font-size: clamp(26px,3vw,40px); font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
 .vj-lab-cap .desc { display: block; margin-top: 10px; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,.72); }
 .vj-lab-cap[hidden] { display: none; }
-.vj-lab-back { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); z-index: 3; font-family: var(--font-plex), monospace; font-size: 11px; letter-spacing: .12em; color: #fff; background: rgba(8,10,14,.7); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 9px 16px; cursor: pointer; backdrop-filter: blur(8px); }
+.vj-lab-back { position: absolute; top: 84px; pointer-events: auto; left: 50%; transform: translateX(-50%); z-index: 3; font-family: var(--font-plex), monospace; font-size: 11px; letter-spacing: .12em; color: #fff; background: rgba(8,10,14,.7); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 9px 16px; cursor: pointer; backdrop-filter: blur(8px); }
 .vj-lab-back:hover { border-color: #7cb4ff; color: #7cb4ff; }
 .vj-lab-back[hidden] { display: none; }
 body.vj-focus #vj-hero { opacity: 0; transform: translateY(12px); }
@@ -288,7 +297,8 @@ body[data-station="5"] .vj-page::before { background: rgba(7,8,12,0.55); }
   .st-last { justify-content: flex-end; gap: 48px; }
   .st-foot { font-size: 11px; }
   .vj-lab-cap { bottom: 150px; max-width: calc(100% - 40px); }
-  .vj-lab-hint { bottom: 16px; font-size: 10px; }
+  .vj-lab-hint { bottom: 22px; font-size: 11px; line-height: 1.5; white-space: normal; text-align: center; max-width: calc(100% - 32px); padding: 9px 16px; color: #fff; background: rgba(8,10,14,.82); border-color: rgba(255,255,255,.22); }
+  .st-hero { padding-bottom: 112px !important; }
   .vj-rules { grid-template-columns: repeat(2, 1fr); padding: 0 20px; }
   body.vj-lab #vj-hud { display: none !important; }
 }

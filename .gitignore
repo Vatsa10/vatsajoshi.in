@@ -9,3 +9,7 @@ next-env.d.ts
 
 # tsc --noEmit cache
 tsconfig.tsbuildinfo
+
+# cloned reference repos (not part of the site)
+skills/
+kage/

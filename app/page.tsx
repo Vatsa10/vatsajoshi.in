@@ -58,6 +58,12 @@ export default function Home() {
     <div style={{ background: "transparent", color: BONE, position: "relative" }}>
       <Chip3D />
       <Lab3D />
+      {/* boot screen — covers the first frames while the room compiles; removed by chip3d on vj:ready */}
+      <div id="vj-boot" role="status" aria-live="polite">
+        <div className="vj-boot-mark">VJ<span style={{ color: BLUE }}>/</span></div>
+        <div className="vj-boot-track"><div id="vj-boot-bar" className="vj-boot-bar" /></div>
+        <div id="vj-boot-lbl" className="vj-boot-lbl">loading the lab</div>
+      </div>
 
       {/* HUD — the room's readout, docked bottom-right, under the content layer */}
       <div id="vj-hud" style={{ position: "fixed", top: "50%", right: "clamp(16px,4vw,56px)", transform: "translateY(-50%)", zIndex: 1, width: "min(220px,36vw)", fontFamily: MONO, pointerEvents: "none", opacity: 0.45 }}>

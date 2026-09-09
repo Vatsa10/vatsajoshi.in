@@ -243,6 +243,7 @@ export default function Lab3D() {
         const hit = new THREE.Mesh(new THREE.BoxGeometry(RW, RH, RD), basic({ visible: false })); hit.position.set(0, RH / 2, 0); g.add(hit); rackHit.push(hit);
       }
       for (let k = 0; k < 2; k++) { const l = new THREE.PointLight(0x4f7cff, 6, 4.5, 2); l.position.set(-5.9 + k * 1.6, 1.2, -3.8); scene.add(l); rackLights.push(l); }
+      const rackSlab = new THREE.Mesh(new THREE.BoxGeometry(coarse ? 4.8 : 4.0, coarse ? 3.4 : 2.4, coarse ? 2.6 : 1.2), basic({ visible: false })); rackSlab.position.set(-5.0, 1.2, -4.4); scene.add(rackSlab); rackHit.push(rackSlab); disposables.push(rackSlab.geometry);
       box(4.2, 0.06, 0.2, matDark, -4.3, 3.3, -4.4);
       const cableMat = std({ color: 0x0b0d12, roughness: 0.5 });
       for (let i = 0; i < 3; i++) {
@@ -280,6 +281,7 @@ export default function Lab3D() {
         const pos = g.localToWorld(V3(0, 0.5, 0.04)); const dir = V3(Math.sin(yaw), 0, Math.cos(yaw));
         monitors.push({ mesh: scr, tex, ctx, i, light, pos, dir, screen });
       });
+      const deskSlab = new THREE.Mesh(new THREE.BoxGeometry(coarse ? 4.6 : 3.2, coarse ? 2.0 : 1.1, coarse ? 2.2 : 1.0), basic({ visible: false })); deskSlab.position.set(DX, DH + 0.55, DZ - 0.1); deskSlab.userData.mon = 1; scene.add(deskSlab); deskHit.push(deskSlab); disposables.push(deskSlab.geometry);
       const chairMat = std({ color: 0x14161b, roughness: 0.7 });
       cyl(0.03, 0.03, 0.4, matMetal, DX, 0.2, DZ + 0.75); cyl(0.3, 0.3, 0.03, chairMat, DX, 0.02, DZ + 0.75);
       box(0.5, 0.06, 0.5, chairMat, DX, 0.44, DZ + 0.75); box(0.5, 0.55, 0.06, chairMat, DX, 0.72, DZ + 0.98);
@@ -315,7 +317,7 @@ export default function Lab3D() {
       const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.1, 0.34), std({ color: 0xd9b45a, metalness: 1, roughness: 0.28 }), 52); disposables.push(pins.geometry);
       const m = new THREE.Matrix4(); let k = 0; for (let i = 0; i < 26; i++) { const x = -2.9 + 5.8 * (i / 25); m.setPosition(x, 0.02, 3.15); pins.setMatrixAt(k++, m); m.setPosition(x, 0.02, -3.15); pins.setMatrixAt(k++, m); }
       chipGroup.add(pins);
-      const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.8, 12), basic({ visible: false })); hit.position.set(PED.x, 1.15, PED.z); scene.add(hit); chipHit.push(hit);
+      const hit = new THREE.Mesh(new THREE.CylinderGeometry(coarse ? 1.3 : 0.75, coarse ? 1.3 : 0.75, coarse ? 2.6 : 1.8, 12), basic({ visible: false })); hit.position.set(PED.x, coarse ? 1.3 : 1.15, PED.z); scene.add(hit); chipHit.push(hit);
       chipSpot.position.set(PED.x + 0.2, 3.5, PED.z + 0.3); chipSpot.target.position.copy(PED); scene.add(chipSpot, chipSpot.target);
       chipSpot.castShadow = false; chipSpot.shadow.bias = -0.0005; chipSpot.shadow.normalBias = 0.02; chipSpot.shadow.camera.near = 0.5; chipSpot.shadow.camera.far = 6;
       const N = coarse ? 120 : 260, pp = new Float32Array(N * 3);
@@ -344,6 +346,7 @@ export default function Lab3D() {
       box(3.7, 0.04, 0.12, matMetal, 0, -1.11, 0.05, g);
       box(0.12, 0.02, 0.02, matBlue, -0.6, -1.08, 0.08, g); box(0.12, 0.02, 0.02, basic({ color: 0xe2452b }), -0.4, -1.08, 0.08, g);
       boardHit.push(face);
+      if (coarse) { const bigHit = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4), basic({ visible: false })); bigHit.position.set(0, 0.1, 0.03); g.add(bigHit); boardHit.push(bigHit); disposables.push(bigHit.geometry); }
       boardSpot.position.set(-1.05, 3.45, -3.2); boardSpot.target.position.set(-1.05, 1.8, -4.95); scene.add(boardSpot, boardSpot.target);
     })();
 
@@ -444,8 +447,8 @@ export default function Lab3D() {
       return null;
     };
     const HINTS: Record<Mode, string> = {
-      home: coarse ? "Tap a screen · the chip · the racks · the board" : "Click a monitor to browse projects · the chip to run inference · the racks · the board",
-      desk: "← → browse the screens · click another monitor · ESC leave", chip: "Click the chip again to run a batch · ESC leave", rack: "Inference cluster online · ESC leave", board: "The pipeline, as drawn · ESC leave",
+      home: coarse ? "Tap the monitors · the chip · the racks · the whiteboard" : "Click a monitor to browse projects · the chip to run inference · the racks · the board",
+      desk: coarse ? "Tap another monitor · back to the lab above" : "← → browse the screens · click another monitor · ESC leave", chip: coarse ? "Tap the chip again to run a batch" : "Click the chip again to run a batch · ESC leave", rack: coarse ? "Inference cluster online" : "Inference cluster online · ESC leave", board: coarse ? "The pipeline, as drawn" : "The pipeline, as drawn · ESC leave",
     };
     const showMon = (i: number) => {
       state.mon = (i + monitors.length) % monitors.length; const p = PROJECTS[state.mon];
@@ -501,7 +504,7 @@ export default function Lab3D() {
     const onScroll = () => { if (state.mode !== "home" && window.scrollY > 40) setMode("home"); };
     window.addEventListener("pointermove", onMove, { passive: true }); canvas.addEventListener("pointerdown", onDown); window.addEventListener("keydown", onKey); window.addEventListener("scroll", onScroll, { passive: true }); backEl?.addEventListener("click", onBack);
     document.body.classList.add("vj-lab");
-    if (hintEl) { hintEl.textContent = HINTS.home; setTimeout(() => { if (atLobby()) hintEl.classList.add("show"); }, 1400); }
+    if (hintEl) { hintEl.textContent = HINTS.home; setTimeout(() => { if (atLobby()) hintEl.classList.add("show"); }, 2600); }
     const rackHover = [0, 0, 0, 0, 0];
     const onRackHover = ((e: CustomEvent) => { const i = e.detail as number; for (let k = 0; k < 5; k++) rackHover[k] = 0; if (i >= 0) { rackHover[Math.min(4, i * 2)] = 1; rackHover[Math.min(4, i * 2 + 1)] = 1; } }) as EventListener;
     window.addEventListener("vj:rack", onRackHover);
@@ -639,6 +642,7 @@ export default function Lab3D() {
       raf = requestAnimationFrame(loop);
     };
     resize(); renderer.compile(scene, camera); render(t0);
+    window.dispatchEvent(new CustomEvent("vj:ready"));
     if (process.env.NODE_ENV !== "production") (window as unknown as { __lab: unknown }).__lab = { renderer, scene, camera, RIG, state, pick, setMode, get frame() { return frame; }, get anchors() { return anchors; }, get fps() { return fpsLog.slice(); } };
     raf = requestAnimationFrame(loop);
 
@@ -652,11 +656,16 @@ export default function Lab3D() {
   }, []);
 
   return (
-    <div id="vj-lab" style={{ position: "fixed", inset: 0, height: "100vh", zIndex: 0, background: "#07080c", overflow: "hidden" }}>
-      <canvas id="vj-gl" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", touchAction: "pan-y" }} />
-      <div id="vj-lab-hint" className="vj-lab-hint" aria-live="polite" />
-      <div id="vj-lab-cap" className="vj-lab-cap" hidden><span className="idx" /><span className="ttl" /><span className="desc" /></div>
-      <button id="vj-lab-back" className="vj-lab-back" type="button" hidden>← BACK TO THE LAB</button>
-    </div>
+    <>
+      <div id="vj-lab" style={{ position: "fixed", inset: 0, height: "100vh", zIndex: 0, background: "#07080c", overflow: "hidden" }}>
+        <canvas id="vj-gl" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", touchAction: "pan-y" }} />
+      </div>
+      {/* the lab's own UI sits above the page scrim; only the button takes pointer events */}
+      <div id="vj-lab-ui" style={{ position: "fixed", inset: 0, zIndex: 60, pointerEvents: "none" }}>
+        <div id="vj-lab-hint" className="vj-lab-hint" aria-live="polite" />
+        <div id="vj-lab-cap" className="vj-lab-cap" hidden><span className="idx" /><span className="ttl" /><span className="desc" /></div>
+        <button id="vj-lab-back" className="vj-lab-back" type="button" hidden style={{ pointerEvents: "auto" }}>← BACK TO THE LAB</button>
+      </div>
+    </>
   );
 }

@@ -158,15 +158,35 @@ export default function Chip3D() {
       on(el, "pointerleave", (() => window.dispatchEvent(new CustomEvent("vj:rack", { detail: -1 }))) as EventListener);
     });
 
-    // hero entrance
+    // hero entrance — held until the room has painted its first frame (or 4 s), behind the boot screen
     const heroEls = gsap.utils.toArray<HTMLElement>("[data-hero]");
     gsap.set(heroEls, { y: 40, opacity: 0 });
-    tweens.push(gsap.to(heroEls, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power4.out", delay: 0.35 }));
     const lines = gsap.utils.toArray<HTMLElement>("[data-hero-inner]");
     gsap.set(lines, { yPercent: 118, rotate: 4, opacity: 0 });
-    tweens.push(gsap.to(lines, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.35, stagger: 0.13, ease: "expo.out", delay: 0.15 }));
-    // safety: never leave content hidden (tab loaded in background etc.)
+    const boot = document.getElementById("vj-boot");
+    const bootBar = document.getElementById("vj-boot-bar");
+    const bootLbl = document.getElementById("vj-boot-lbl");
+    const bootT0 = performance.now();
+    let booted = false;
+    const finishBoot = () => {
+      if (booted) return; booted = true;
+      if (bootBar) bootBar.style.width = "100%";
+      if (bootLbl) bootLbl.textContent = "lab online";
+      const hold = Math.max(0, 500 - (performance.now() - bootT0));
+      window.setTimeout(() => {
+        if (boot) { boot.style.opacity = "0"; boot.style.pointerEvents = "none"; window.setTimeout(() => boot.remove(), 700); }
+        tweens.push(gsap.to(heroEls, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power4.out", delay: 0.2 }));
+        tweens.push(gsap.to(lines, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.35, stagger: 0.13, ease: "expo.out" }));
+      }, hold);
+    };
+    on(window, "vj:ready", finishBoot as EventListener);
+    const bootFallback = window.setTimeout(finishBoot, 4000);
+    // boot labels tick while the room compiles
+    const bootSteps = ["loading the lab", "compiling shaders", "waking the racks", "booting monitors"];
+    let bootI = 0;
+    const bootTick = window.setInterval(() => { if (booted) { window.clearInterval(bootTick); return; } bootI = Math.min(bootSteps.length - 1, bootI + 1); if (bootLbl) bootLbl.textContent = bootSteps[bootI]; }, 700);
     const hardShow = window.setTimeout(() => {
+      finishBoot();
       document.querySelectorAll<HTMLElement>("[data-hero-inner], [data-hero]").forEach((el) => {
         if (parseFloat(getComputedStyle(el).opacity) < 0.9 && el.getBoundingClientRect().top < window.innerHeight) {
           el.style.opacity = "1";
@@ -174,7 +194,7 @@ export default function Chip3D() {
         }
       });
       ScrollTrigger.refresh();
-    }, 1600);
+    }, 5200);
 
     // ---------------- responsive: HUD dock/hide ----------------
     const applyResponsive = () => {
@@ -324,7 +344,7 @@ export default function Chip3D() {
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      window.clearTimeout(hardShow);
+      window.clearTimeout(hardShow); window.clearTimeout(bootFallback); window.clearInterval(bootTick);
       window.clearTimeout(respT1);
       gsap.ticker.remove(tick); lenis?.destroy();
       triggers.forEach((t) => t.kill());
