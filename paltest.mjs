@@ -1,32 +1,20 @@
 import puppeteer from "puppeteer-core";
-const OUT = process.argv[2] || ".";
-const b = await puppeteer.launch({ executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", headless: false, args: ["--no-sandbox", "--window-size=1440,900", "--window-position=-2000,0"] });
+// Visible, on-screen window for ~12s: the only way to get honest rAF numbers (occluded/hidden tabs pause rAF).
+const b = await puppeteer.launch({ executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", headless: false, args: ["--no-sandbox", "--window-size=1440,900", "--window-position=40,40", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"] });
 const p = await b.newPage();
 p.on("pageerror", (e) => console.log("PAGEERROR:", e.message));
 await p.setViewport({ width: 1440, height: 900 });
-await p.goto("http://localhost:3000/", { waitUntil: "networkidle2", timeout: 90000 });
-await new Promise((s) => setTimeout(s, 4000));
-const fps = async () => p.evaluate(async () => { const L = window.__lab; const f0 = L.frame, t0 = performance.now(); await new Promise((r) => setTimeout(r, 1500)); return +((L.frame - f0) / ((performance.now() - t0) / 1000)).toFixed(0); });
-console.log("lobby fps", await fps());
-for (const id of ["vj-about", "vj-pipeline", "vj-work"]) {
-  await p.evaluate((id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); window.scrollTo(0, r.top + scrollY + r.height * 0.5 - innerHeight * 0.5); }, id);
-  await new Promise((s) => setTimeout(s, 2600));
-  const st = await p.evaluate(() => document.body.dataset.station);
-  await p.screenshot({ path: `${OUT}/walk-${id}.png` });
-  console.log(id, "station", st, "fps", await fps());
-}
-await p.close();
-// mobile
-const m = await b.newPage();
-await m.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-await m.goto("http://localhost:3000/", { waitUntil: "networkidle2", timeout: 90000 });
-await new Promise((s) => setTimeout(s, 4000));
-await m.screenshot({ path: `${OUT}/mob-0.png` });
-for (const id of ["vj-about", "vj-focus", "vj-projects"]) {
-  await m.evaluate((id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); window.scrollTo(0, r.top + scrollY + r.height * 0.5 - innerHeight * 0.5); }, id);
-  await new Promise((s) => setTimeout(s, 2600));
-  await m.screenshot({ path: `${OUT}/mob-${id}.png` });
-}
-console.log("mobile overflow:", await m.evaluate(() => document.documentElement.scrollWidth > innerWidth));
+await p.goto("http://localhost:3010/", { waitUntil: "networkidle2", timeout: 90000 });
+await p.bringToFront();
+await p.waitForFunction(() => !!window.__lab, { timeout: 90000 });
+await new Promise((s) => setTimeout(s, 3000));
+const fps = async () => p.evaluate(async () => { const L = window.__lab; const f0 = L.frame, t0 = performance.now(); await new Promise((r) => setTimeout(r, 2000)); return { fps: +((L.frame - f0) / ((performance.now() - t0) / 1000)).toFixed(0), dpr: +L.renderer.getPixelRatio().toFixed(2), calls: L.renderer.info.render.calls, hidden: document.hidden }; });
+console.log("lobby", JSON.stringify(await fps()));
+// scroll like a human: 40 wheel ticks, then settle
+for (let i = 0; i < 40; i++) { await p.mouse.wheel({ deltaY: 120 }); await new Promise((s) => setTimeout(s, 40)); }
+await new Promise((s) => setTimeout(s, 800));
+console.log("mid-walk", JSON.stringify(await fps()));
+const longTasks = await p.evaluate(async () => new Promise((res) => { const arr = []; const po = new PerformanceObserver((l) => l.getEntries().forEach((e) => arr.push(Math.round(e.duration)))); po.observe({ type: "longtask", buffered: false }); setTimeout(() => { po.disconnect(); res(arr); }, 2500); (async () => { for (let i = 0; i < 25; i++) { window.scrollBy(0, 60); await new Promise((r) => setTimeout(r, 60)); } })(); }));
+console.log("long tasks (ms) during scroll:", JSON.stringify(longTasks));
 await b.close();
 console.log("done");

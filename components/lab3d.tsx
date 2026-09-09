@@ -62,7 +62,7 @@ export default function Lab3D() {
       oc.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; disposables.push(t); return t;
     };
     const speckle = (g: CanvasRenderingContext2D, w: number, h: number, n: number, cols: string[], r = 1.2) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(rand() * cols.length) | 0]; const s = r * (0.5 + rand()); g.fillRect(rand() * w, rand() * h, s, s); } };
-    const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o }); disposables.push(m); return m; };
+    const std = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, envMapIntensity: 0.55, ...o }); disposables.push(m); return m; };
     const basic = (o: THREE.MeshBasicMaterialParameters) => { const m = new THREE.MeshBasicMaterial(o); disposables.push(m); return m; };
     const scene = new THREE.Scene();
     const add = (m: THREE.Mesh, parent?: THREE.Object3D) => { (parent || scene).add(m); m.castShadow = true; m.receiveShadow = true; disposables.push(m.geometry); return m; };
@@ -78,22 +78,31 @@ export default function Lab3D() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
-    let DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.3 : 1.5);
+    let DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.4);
     scene.background = new THREE.Color(0x07080c);
     scene.fog = new THREE.FogExp2(0x07080c, 0.045);
     const camera = new THREE.PerspectiveCamera(50, 1.6, 0.08, 60);
-    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false, samples: 2 });
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false, samples: coarse ? 2 : 4 });
+    /* a quiet bloom: bright pass at quarter res, two blurs, added back at a low weight —
+       what makes screens, panels and the neon glow instead of sit flat */
+    const rtB = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
+    const rtB2 = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
+    const fsQuad = new THREE.PlaneGeometry(2, 2);
+    const brightMat = new THREE.ShaderMaterial({ uniforms: { tS: { value: rt.texture } }, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }", fragmentShader: "uniform sampler2D tS; varying vec2 vUv; void main(){ vec3 c=texture2D(tS,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); gl_FragColor=vec4(c*smoothstep(.55,1.3,l),1.); }", depthTest: false, depthWrite: false });
+    const blurMat = new THREE.ShaderMaterial({ uniforms: { tS: { value: null }, uDir: { value: new THREE.Vector2() } }, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }", fragmentShader: "uniform sampler2D tS; uniform vec2 uDir; varying vec2 vUv; void main(){ vec3 s=texture2D(tS,vUv).rgb*.227; s+=texture2D(tS,vUv+uDir*1.384).rgb*.316; s+=texture2D(tS,vUv-uDir*1.384).rgb*.316; s+=texture2D(tS,vUv+uDir*3.23).rgb*.07; s+=texture2D(tS,vUv-uDir*3.23).rgb*.07; gl_FragColor=vec4(s,1.); }", depthTest: false, depthWrite: false });
+    const bScene = new THREE.Scene(); const bMesh = new THREE.Mesh(fsQuad, brightMat); bScene.add(bMesh);
     const postScene = new THREE.Scene();
     const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const postMat = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(2, 2) }, uFade: { value: 0 }, uTime: { value: 0 }, uAber: { value: 0.6 }, uGrain: { value: 0.04 }, uVig: { value: 0.42 }, uDim: { value: 0 } },
+      uniforms: { tDiffuse: { value: rt.texture }, tBloom: { value: rtB.texture }, uRes: { value: new THREE.Vector2(2, 2) }, uFade: { value: 0 }, uTime: { value: 0 }, uAber: { value: 0.5 }, uGrain: { value: 0.03 }, uVig: { value: 0.38 }, uDim: { value: 0 } },
       vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }",
       fragmentShader: `
-        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uFade,uTime,uAber,uGrain,uVig,uDim; varying vec2 vUv;
+        uniform sampler2D tDiffuse; uniform sampler2D tBloom; uniform vec2 uRes; uniform float uFade,uTime,uAber,uGrain,uVig,uDim; varying vec2 vUv;
         float hash(vec2 v){ return fract(sin(dot(v,vec2(89.44,19.36)))*22189.22); }
         void main(){
           vec2 uv=vUv; vec2 c=uv-0.5; float r2=dot(c,c); vec2 px=uAber/uRes*c*3.0;
           vec3 col; col.r=texture2D(tDiffuse,uv+px).r; col.g=texture2D(tDiffuse,uv).g; col.b=texture2D(tDiffuse,uv-px).b;
+          col+=texture2D(tBloom,uv).rgb*0.32;
           col*=1.0-uVig*smoothstep(0.18,0.75,r2); col*=uFade*(1.0-uDim);
           gl_FragColor=vec4(col,1.0);
           #include <tonemapping_fragment>
@@ -103,6 +112,16 @@ export default function Lab3D() {
       depthTest: false, depthWrite: false,
     });
     postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+    /* ---------------- environment (what the metal and the floor reflect) ---------------- */
+    {
+      const pm = new THREE.PMREMGenerator(renderer);
+      const env = new THREE.Scene();
+      env.add(new THREE.Mesh(new THREE.SphereGeometry(30, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0x0b0d13 })));
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.7), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.75, 2.0) })); m.position.set(-4.5 + i * 4.5, 3.6, -3.2 + j * 3.4); m.rotation.x = Math.PI / 2; env.add(m); }
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.35, 0.6) })); win.position.set(3.5, 2, -5); env.add(win);
+      const envRT = pm.fromScene(env, 0.04); scene.environment = envRT.texture; disposables.push(envRT); pm.dispose();
+    }
 
     /* ---------------- textures ---------------- */
     const concreteC = document.createElement("canvas");
@@ -115,7 +134,16 @@ export default function Lab3D() {
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.anisotropy = 8; disposables.push(t); return t;
     })();
     const floorNormal = reliefFrom(concreteC, 1.6); floorNormal.repeat.set(4, 4);
-    const wallTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#5f6570"; g.fillRect(0, 0, w, h); speckle(g, w, h, 5000, ["rgba(255,255,255,0.03)", "rgba(0,0,0,0.08)"], 1.4); }, { repeat: [3, 2] });
+    const wallTex = canvasTex(512, 1024, (g, w, h) => {
+      g.fillStyle = "#5f6570"; g.fillRect(0, 0, w, h);
+      // soft mottling at a large scale reads as plaster, not noise
+      for (let i = 0; i < 60; i++) { const r = g.createRadialGradient(rand() * w, rand() * h, 0, rand() * w, rand() * h, 120 + rand() * 200); r.addColorStop(0, `rgba(${rand() < 0.5 ? "255,255,255" : "0,0,0"},0.035)`); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); }
+      // baked occlusion: darker toward the floor and the ceiling line
+      const ao = g.createLinearGradient(0, 0, 0, h); ao.addColorStop(0, "rgba(0,0,0,0.22)"); ao.addColorStop(0.12, "rgba(0,0,0,0)"); ao.addColorStop(0.8, "rgba(0,0,0,0)"); ao.addColorStop(1, "rgba(0,0,0,0.42)"); g.fillStyle = ao; g.fillRect(0, 0, w, h);
+    }, { repeat: [3, 1] });
+    const contactTex = canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(128, 128, 10, 128, 128, 128); r.addColorStop(0, "rgba(0,0,0,0.75)"); r.addColorStop(0.55, "rgba(0,0,0,0.28)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.clearRect(0, 0, w, h); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+    const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, opacity: 0.85 }); disposables.push(contactMat);
+    const contact = (w: number, d: number, x: number, z: number, rot = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), contactMat); m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, 0.006, z); m.renderOrder = 1; scene.add(m); disposables.push(m.geometry); return m; };
     const ceilTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#3a3f48"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, { repeat: [4, 3] });
     const metalTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#4a4f58"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(255,255,255,${(rand() * 0.06).toFixed(3)})`; g.fillRect(0, y, w, 1); } });
     const ventTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#0b0c0f"; g.fillRect(0, 0, w, h); g.fillStyle = "#1c1f25"; for (let y = 6; y < h; y += 10) g.fillRect(0, y, w, 4); });
@@ -149,14 +177,14 @@ export default function Lab3D() {
     const softTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.4, "rgba(255,255,255,0.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); });
 
     /* ---------------- materials ---------------- */
-    const matFloor = std({ map: floorTex, normalMap: floorNormal, roughness: 0.9, color: 0x8a9099 }); matFloor.normalScale.set(0.7, 0.7);
-    const matWall = std({ map: wallTex, roughness: 0.98, color: 0xb4b9c2 });
+    const matFloor = std({ map: floorTex, normalMap: floorNormal, roughness: 0.62, metalness: 0.08, color: 0x8a9099, envMapIntensity: 0.8 }); matFloor.normalScale.set(0.45, 0.45);
+    const matWall = std({ map: wallTex, roughness: 0.96, color: 0xb4b9c2, envMapIntensity: 0.25 });
     const matCeil = std({ map: ceilTex, roughness: 0.95 });
-    const matMetal = std({ map: metalTex, roughness: 0.45, metalness: 0.6, color: 0xc4cad4 });
-    const matDark = std({ color: 0x0c0e12, roughness: 0.6, metalness: 0.2 });
+    const matMetal = std({ map: metalTex, roughness: 0.38, metalness: 0.7, color: 0xc4cad4, envMapIntensity: 0.9 });
+    const matDark = std({ color: 0x0c0e12, roughness: 0.5, metalness: 0.25, envMapIntensity: 0.7 });
     const matVent = std({ map: ventTex, roughness: 0.7, metalness: 0.3 });
     const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x9fb7d8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.18 }); disposables.push(matGlass);
-    const matWood = std({ color: 0x6b4c33, roughness: 0.6 });
+    const matWood = std({ color: 0x6b4c33, roughness: 0.42, envMapIntensity: 0.7 });
     const matWhite = std({ color: 0xdfe3ea, roughness: 0.5 });
     const matPanel = basic({ color: 0xaab6ca });
     const matBlue = basic({ color: 0x3b82f6 });
@@ -173,12 +201,12 @@ export default function Lab3D() {
       const x = -4.5 + i * 4.5, z = -3.2 + j * 3.4;
       const p = plane(1.9, 0.6, matPanel, x, 3.58, z); p.rotation.x = Math.PI / 2; p.castShadow = false;
       box(2.0, 0.05, 0.7, matDark, x, 3.57, z);
-      const l = new THREE.PointLight(0xd8e3f5, 9, 10, 2); l.position.set(x, 3.3, z); scene.add(l); panelLights.push(l);
+      if (j === 0) { const l = new THREE.PointLight(0xe2e9f4, 16, 12, 2); l.position.set(x, 3.3, z + 1.7); scene.add(l); panelLights.push(l); }
     }
 
     /* window */
     const cityMat = basic({ map: cityTex, toneMapped: false });
-    const moon = new THREE.DirectionalLight(0x9db8ff, 2.2);
+    const moon = new THREE.DirectionalLight(0x9db8ff, 1.7);
     (function windowBay() {
       const x0 = 0.6, x1 = 6.4, y0 = 0.95, y1 = 3.05, z = -4.98;
       const city = plane(x1 - x0, y1 - y0, cityMat, (x0 + x1) / 2, (y0 + y1) / 2, z + 0.02); city.castShadow = false; city.receiveShadow = false;
@@ -189,7 +217,7 @@ export default function Lab3D() {
       box(x1 - x0, 0.05, 0.08, matDark, (x0 + x1) / 2, (y0 + y1) / 2, z + 0.06);
       box(x1 - x0 + 0.3, 0.06, 0.28, matWhite, (x0 + x1) / 2, y0 - 0.1, z + 0.14);
       moon.position.set(3.5, 3.2, -4.5); moon.target.position.set(1.5, 0.4, 1.5); scene.add(moon, moon.target);
-      moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); moon.shadow.camera.left = -8; moon.shadow.camera.right = 8; moon.shadow.camera.top = 6; moon.shadow.camera.bottom = -6; moon.shadow.camera.near = 0.5; moon.shadow.camera.far = 20; moon.shadow.bias = -0.001; moon.shadow.normalBias = 0.04;
+      moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.radius = 14; moon.shadow.blurSamples = 16; moon.shadow.camera.left = -8; moon.shadow.camera.right = 8; moon.shadow.camera.top = 6; moon.shadow.camera.bottom = -6; moon.shadow.camera.near = 0.5; moon.shadow.camera.far = 20; moon.shadow.bias = -0.001; moon.shadow.normalBias = 0.04;
     })();
 
     /* racks */
@@ -212,8 +240,8 @@ export default function Lab3D() {
         for (let u = 0; u < units; u++) for (let c = 0; c < 3; c++) { m.makeTranslation(RW / 2 - 0.09 - c * 0.04, 0.14 + u * 0.195, RD / 2 + 0.071); inst.setMatrixAt(k, m); ph[k++] = rand() * 6.28; }
         g.add(inst); leds.push({ mesh: inst, ph, n: N });
         const hit = new THREE.Mesh(new THREE.BoxGeometry(RW, RH, RD), basic({ visible: false })); hit.position.set(0, RH / 2, 0); g.add(hit); rackHit.push(hit);
-        const l = new THREE.PointLight(0x3b82f6, 4, 3.2, 2); l.position.set(0, 1.2, RD / 2 + 0.3); g.add(l); rackLights.push(l);
       }
+      for (let k = 0; k < 2; k++) { const l = new THREE.PointLight(0x4f7cff, 6, 4.5, 2); l.position.set(-5.9 + k * 1.6, 1.2, -3.8); scene.add(l); rackLights.push(l); }
       box(4.2, 0.06, 0.2, matDark, -4.3, 3.3, -4.4);
       const cableMat = std({ color: 0x0b0d12, roughness: 0.5 });
       for (let i = 0; i < 3; i++) {
@@ -228,6 +256,7 @@ export default function Lab3D() {
     const monitors: Mon[] = [];
     const DX = 2.6, DZ = -3.5, DH = 0.74;
     const lampL = new THREE.SpotLight(0xffe2b8, 22, 3.5, 0.9, 0.6, 1.5);
+    const monLight = new THREE.PointLight(0x9cc8ff, 7, 3.2, 2); monLight.position.set(DX, DH + 0.55, DZ + 0.4); scene.add(monLight);
     (function desk() {
       const DW = 3.0, DD = 0.85;
       box(DW, 0.04, DD, matWood, DX, DH, DZ);
@@ -245,7 +274,7 @@ export default function Lab3D() {
         const c = document.createElement("canvas"); c.width = 640; c.height = 400; const ctx = c.getContext("2d")!;
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; disposables.push(tex);
         const scr = plane(0.86, 0.5, basic({ map: tex, toneMapped: false }), 0, 0.5, 0.04, g); scr.castShadow = false; scr.receiveShadow = false;
-        const light = new THREE.PointLight(0x9cc8ff, 3, 2.2, 2); light.position.set(0, 0.5, 0.35); g.add(light);
+        const light = monLight;
         deskHit.push(scr); scr.userData.mon = i;
         const pos = g.localToWorld(V3(0, 0.5, 0.04)); const dir = V3(Math.sin(yaw), 0, Math.cos(yaw));
         monitors.push({ mesh: scr, tex, ctx, i, light, pos, dir, screen });
@@ -287,7 +316,7 @@ export default function Lab3D() {
       chipGroup.add(pins);
       const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.8, 12), basic({ visible: false })); hit.position.set(PED.x, 1.15, PED.z); scene.add(hit); chipHit.push(hit);
       chipSpot.position.set(PED.x + 0.2, 3.5, PED.z + 0.3); chipSpot.target.position.copy(PED); scene.add(chipSpot, chipSpot.target);
-      chipSpot.castShadow = true; chipSpot.shadow.mapSize.set(1024, 1024); chipSpot.shadow.bias = -0.0005; chipSpot.shadow.normalBias = 0.02; chipSpot.shadow.camera.near = 0.5; chipSpot.shadow.camera.far = 6;
+      chipSpot.castShadow = false; chipSpot.shadow.bias = -0.0005; chipSpot.shadow.normalBias = 0.02; chipSpot.shadow.camera.near = 0.5; chipSpot.shadow.camera.far = 6;
       const N = 260, pp = new Float32Array(N * 3);
       for (let i = 0; i < N; i++) { pp[i * 3] = PED.x + (rand() - 0.5) * 1.1; pp[i * 3 + 1] = 0.9 + rand() * 2.5; pp[i * 3 + 2] = PED.z + (rand() - 0.5) * 1.1; }
       const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3)); disposables.push(pg);
@@ -336,9 +365,18 @@ export default function Lab3D() {
       const lp = plane(0.44, 0.22, std({ map: lbl, roughness: 0.8 }), -5.94, 0.76, -2.15); lp.rotation.y = Math.PI / 2;
     })();
 
+    /* contact shadows: the cheapest thing that stops objects floating */
+    for (let r = 0; r < 5; r++) contact(1.2, 1.5, -6.5 + r * 0.74, -4.45);
+    contact(4.2, 1.9, DX, DZ); contact(1.3, 1.3, DX, DZ + 0.75);
+    contact(1.3, 1.3, PED.x, PED.z);
+    contact(1.6, 1.3, -6.4, -2.2); contact(1.0, 1.0, -6.4, 0.6); contact(0.9, 0.9, 6.3, 3.2);
+    // wall–floor seam
+    const seam = new THREE.Mesh(new THREE.PlaneGeometry(16, 0.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.55, map: canvasTex(4, 128, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "rgba(0,0,0,0.7)"); l.addColorStop(1, "rgba(0,0,0,0)"); g.clearRect(0, 0, w, h); g.fillStyle = l; g.fillRect(0, 0, w, h); }) }));
+    seam.rotation.x = -Math.PI / 2; seam.position.set(0, 0.005, -4.55); seam.renderOrder = 1; scene.add(seam); disposables.push(seam.geometry, seam.material as THREE.Material);
+
     /* lights */
-    scene.add(new THREE.AmbientLight(0x6a7590, 0.3));
-    scene.add(new THREE.HemisphereLight(0x8fa3c8, 0x1a1c22, 0.45));
+    scene.add(new THREE.AmbientLight(0x7a8296, 0.28));
+    scene.add(new THREE.HemisphereLight(0x8fa3c8, 0x22252c, 0.62));
     const fill = new THREE.PointLight(0xffe9d0, 6, 14, 2); fill.position.set(0.5, 2.6, 2.6); scene.add(fill);
 
     /* ---------------- the walk: stations, camera path, room state ---------------- */
@@ -495,7 +533,7 @@ export default function Lab3D() {
     const resize = () => {
       const w = innerWidth, h = innerHeight; if (w === lastW && h === lastH && DPR === lastDPR) return; lastW = w; lastH = h; lastDPR = DPR;
       renderer.setPixelRatio(DPR); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-      const rw = Math.max(2, Math.floor(w * DPR)), rh = Math.max(2, Math.floor(h * DPR)); rt.setSize(rw, rh); postMat.uniforms.uRes.value.set(rw, rh); measure();
+      const rw = Math.max(2, Math.floor(w * DPR)), rh = Math.max(2, Math.floor(h * DPR)); rt.setSize(rw, rh); rtB.setSize(rw >> 2, rh >> 2); rtB2.setSize(rw >> 2, rh >> 2); postMat.uniforms.uRes.value.set(rw, rh); measure();
     };
     window.addEventListener("resize", resize);
     const ease = (x: number) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -510,7 +548,7 @@ export default function Lab3D() {
       mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
       intro = damp(intro, 1, 1.2, dt);
       const y = window.scrollY || 0; if (y !== lastY) { RIG.exact = progressAt(y); lastY = y; }
-      RIG.smooth = reduced ? RIG.exact : damp(RIG.smooth, RIG.exact, 4.6, dt);
+      RIG.smooth = reduced ? RIG.exact : damp(RIG.smooth, RIG.exact, 3.6, dt);
       setStation(clamp(Math.round(RIG.exact), 0, STATIONS.length - 1));
 
       /* camera: lobby modes at station 0, the walk everywhere else */
@@ -542,8 +580,8 @@ export default function Lab3D() {
       for (let r = 0; r < 5; r++) rackBoot[r] = damp(rackBoot[r], Math.max(clamp(bootWave * 6 - r, 0, 1) * rackAmt, rackHover[r]), 4, dt);
       lampL.intensity = 22 * mix("lamp");
       chipSpot.intensity = 90 * mix("chip");
-      const panels = mix("panels"); panelLights.forEach((l, i) => { l.intensity = 9 * panels + Math.sin(t * 40 + i) * 0.15; });
-      const wantDim = mix("dim"); postMat.uniforms.uDim.value = wantDim; cityMat.color.setScalar(1 + wantDim * 0.8); moon.intensity = 2.2 + wantDim * 1.5;
+      const panels = mix("panels"); panelLights.forEach((l, i) => { l.intensity = 16 * panels + Math.sin(t * 40 + i) * 0.2; });
+      const wantDim = mix("dim"); postMat.uniforms.uDim.value = wantDim; cityMat.color.setScalar(1 + wantDim * 0.8); moon.intensity = 1.7 + wantDim * 1.3;
       const neonAmt = mix("neon"); const strike = RIG.smooth > 5.5 ? 0.6 + 0.4 * sm(5.5, 6, RIG.smooth) : 1;
       const stationScreen = RIG.station === 3 ? "pipeline" : RIG.station === 4 ? "health" : "router";
       const local = clamp(RIG.exact - 2.5, 0, 1);
@@ -556,28 +594,36 @@ export default function Lab3D() {
       if (die) die.position.y += (((state.mode === "chip" || burst > 0.2) ? 1.5 : 0.5) - die.position.y) * 0.06;
       const sp = 0.012 * (1 + burst * 3);
       bitClouds.forEach((B) => { const a = B.geo.attributes.position.array as Float32Array; for (let i = 0; i < B.n; i++) { a[i * 3 + 1] += B.vel[i] * sp; if (a[i * 3 + 1] > 7) { B.seed(i, true); a[i * 3] = B.pos[i * 3]; a[i * 3 + 1] = B.pos[i * 3 + 1]; a[i * 3 + 2] = B.pos[i * 3 + 2]; } } B.geo.attributes.position.needsUpdate = true; });
-      if (dustRef && frame % 2 === 0) { const a = dustRef.geometry.attributes.position.array as Float32Array; for (let i = 1; i < a.length; i += 3) { a[i] += 0.0012 + Math.sin(t + i) * 0.0006; if (a[i] > 3.4) a[i] = 0.9; } dustRef.geometry.attributes.position.needsUpdate = true; }
+      if (dustRef && frame % 3 === 0) { const a = dustRef.geometry.attributes.position.array as Float32Array; for (let i = 1; i < a.length; i += 3) { a[i] += 0.0012 + Math.sin(t + i) * 0.0006; if (a[i] > 3.4) a[i] = 0.9; } dustRef.geometry.attributes.position.needsUpdate = true; }
       /* racks */
       const surge = state.mode === "rack" ? 1 : 0;
-      leds.forEach((L, li) => { const boot = Math.max(rackBoot[li], surge); for (let i = 0; i < L.n; i++) { const on = Math.sin(t * (2 + boot * 6) + L.ph[i] * 3) > (0.72 - boot * 0.7); ledColor.setHex(on ? (i % 7 === 0 ? 0x38bdf8 : 0x1d4ed8) : 0x0a1020); L.mesh.setColorAt(i, ledColor); } L.mesh.instanceColor!.needsUpdate = true; rackLights[li].intensity = 1.2 + boot * 5 + Math.sin(t * 5 + li) * 0.4; });
+      if (frame % 2 === 0) leds.forEach((L, li) => { const boot = Math.max(rackBoot[li], surge); for (let i = 0; i < L.n; i++) { const on = Math.sin(t * (2 + boot * 6) + L.ph[i] * 3) > (0.72 - boot * 0.7); ledColor.setHex(on ? (i % 7 === 0 ? 0x38bdf8 : 0x1d4ed8) : 0x0a1020); L.mesh.setColorAt(i, ledColor); } L.mesh.instanceColor!.needsUpdate = true; });
+      rackLights.forEach((l, k) => { const boot = Math.max(rackBoot[k * 2], rackBoot[Math.min(4, k * 2 + 1)], surge); l.intensity = 2.5 + boot * 8 + Math.sin(t * 5 + k) * 0.5; });
       /* monitors */
-      monitors.forEach((m, i) => { const focused = (state.mode === "desk" && state.mon === i) || ((RIG.station === 3 || RIG.station === 4) && i === 1); if (focused || (frame + i) % 5 === 0) { drawMon(m, t, stationScreen, local); m.tex.needsUpdate = true; } m.light.intensity = focused ? 6 : 3; });
+      monitors.forEach((m, i) => { const focused = (state.mode === "desk" && state.mon === i) || ((RIG.station === 3 || RIG.station === 4) && i === 1); if (focused || (frame + i) % 5 === 0) { drawMon(m, t, stationScreen, local); m.tex.needsUpdate = true; } });
+      monLight.intensity = (state.mode === "desk" || RIG.station === 3 || RIG.station === 4) ? 11 : 7;
       /* neon buzz + dropout; strikes at the last station */
       if (neon.plane) { if (neon.off > 0) neon.off--; else if (Math.random() < 0.005) neon.off = 2 + ((Math.random() * 6) | 0); const buzz = 0.93 + 0.07 * Math.sin(t * 60) * Math.sin(t * 7.3); const lvl = (neon.off ? 0.3 : buzz) * strike; (neon.plane.material as THREE.MeshBasicMaterial).opacity = lvl; neon.light!.intensity = 16 * lvl * neonAmt; (neon.glow!.material as THREE.SpriteMaterial).opacity = 0.14 * lvl * neonAmt; }
       postMat.uniforms.uFade.value = Math.min(1, Math.max(0, (t - 0.2) / 1.3)); postMat.uniforms.uTime.value = t;
-      if (shadowDirty > 0 || frame % 12 === 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }
+      if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }
       renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      bMesh.material = brightMat; renderer.setRenderTarget(rtB); renderer.render(bScene, postCam);
+      bMesh.material = blurMat; blurMat.uniforms.tS.value = rtB.texture; blurMat.uniforms.uDir.value.set(1 / rtB.width, 0); renderer.setRenderTarget(rtB2); renderer.render(bScene, postCam);
+      blurMat.uniforms.tS.value = rtB2.texture; blurMat.uniforms.uDir.value.set(0, 1 / rtB.height); renderer.setRenderTarget(rtB); renderer.render(bScene, postCam);
       renderer.setRenderTarget(null); renderer.render(postScene, postCam);
       frame++;
     };
+    // dev-only fps log: one sample per second, only while the tab is visible
+    const fpsLog: number[] = []; let fpsN = 0, fpsT = performance.now();
     const loop = (now: number) => {
       if (!alive) return;
+      if (!document.hidden) { fpsN++; if (now - fpsT >= 1000) { fpsLog.push(Math.round(fpsN * 1000 / (now - fpsT))); if (fpsLog.length > 60) fpsLog.shift(); fpsN = 0; fpsT = now; } } else { fpsN = 0; fpsT = now; }
       const a = performance.now(); render(now); const cost = performance.now() - a;
       if (cost > 22) { if (++slowFrames > 60 && DPR > 1) { DPR = Math.max(1, DPR - 0.3); slowFrames = 0; } } else slowFrames = Math.max(0, slowFrames - 1);
       raf = requestAnimationFrame(loop);
     };
-    resize(); render(t0);
-    if (process.env.NODE_ENV !== "production") (window as unknown as { __lab: unknown }).__lab = { renderer, scene, camera, RIG, state, pick, setMode, get frame() { return frame; }, get anchors() { return anchors; } };
+    resize(); renderer.compile(scene, camera); render(t0);
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __lab: unknown }).__lab = { renderer, scene, camera, RIG, state, pick, setMode, get frame() { return frame; }, get anchors() { return anchors; }, get fps() { return fpsLog.slice(); } };
     raf = requestAnimationFrame(loop);
 
     return () => {
@@ -585,7 +631,7 @@ export default function Lab3D() {
       window.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown); window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", resize); window.removeEventListener("vj:rack", onRackHover);
       backEl?.removeEventListener("click", onBack); ro?.disconnect();
       document.body.classList.remove("vj-lab", "vj-focus", "vj-walk"); delete document.body.dataset.station; document.documentElement.style.overflow = "";
-      disposables.forEach((d) => d.dispose()); rt.dispose(); postMat.dispose(); renderer.dispose();
+      disposables.forEach((d) => d.dispose()); rt.dispose(); rtB.dispose(); rtB2.dispose(); brightMat.dispose(); blurMat.dispose(); fsQuad.dispose(); postMat.dispose(); renderer.dispose();
     };
   }, []);
 

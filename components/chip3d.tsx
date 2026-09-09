@@ -81,7 +81,7 @@ export default function Chip3D() {
         hud.bits.textContent = bitStr.join(" ");
       }
       if (frame % 8 === 0) for (let i = 0; i < barTargets.length; i++) barTargets[i] = Math.random() * (0.4 + rate * 0.4);
-      if (hud.bars && frame % 2 === 0) {
+      if (hud.bars && frame % 4 === 0) {
         const kids = hud.bars.children as HTMLCollectionOf<HTMLElement>;
         for (let i = 0; i < barVals.length; i++) {
           barVals[i] += (barTargets[i] - barVals[i]) * 0.2;
@@ -89,7 +89,7 @@ export default function Chip3D() {
         }
       }
       tpsNow += (tpsTarget - tpsNow) * 0.06;
-      if (hud.tps && frame % 4 === 0) hud.tps.textContent = Math.round(tpsNow) + " tok/s";
+      if (hud.tps && frame % 8 === 0) hud.tps.textContent = Math.round(tpsNow) + " tok/s";
     };
 
     // the room itself lives in components/lab3d.tsx; it narrates through this event
@@ -110,7 +110,7 @@ export default function Chip3D() {
     let lenis: Lenis | null = null;
     const tick = (time: number) => { lenis?.raf(time * 1000); };
     if (!reduced) {
-      lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95 });
+      lenis = new Lenis({ lerp: 0.08, smoothWheel: true, wheelMultiplier: 0.9 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);

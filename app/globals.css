@@ -162,6 +162,7 @@ body {
 }
 
 /* ---------- THE LAB (home) ---------- */
+html:has(body.vj-lab), body.vj-lab { background: #07080c; }
 body.vj-lab #vj-hud { opacity: 0.7 !important; top: auto !important; bottom: 120px !important; transform: none !important; }
 body.vj-lab #vj-hud, body.vj-lab #vj-hud span, body.vj-lab #vj-hud div { color: #b7c1d3; }
 body.vj-lab #vj-hud-op { color: #7cb4ff !important; }
