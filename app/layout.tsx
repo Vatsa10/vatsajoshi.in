@@ -1,27 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Space_Mono, IBM_Plex_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Chrome from "@/components/chrome";
 
 // Self-hosted at build time — no render-blocking Google request, swap + size-adjust.
-const grotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-grotesk",
-  display: "swap",
-});
-const mono = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono",
-  display: "swap",
-});
-const plex = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex",
-  display: "swap",
-});
+const grotesk = Geist({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-grotesk", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+const plex = Geist_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 
 const DESCRIPTION =
   "AI/ML engineer in Bengaluru focused on LLM evaluation, fine-tuning and agentic systems — 2+ years shipping production LLM systems, from eval harnesses and red-teaming to retrieval and memory infrastructure.";

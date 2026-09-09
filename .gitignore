@@ -6,3 +6,6 @@
 *.pem
 .env*
 next-env.d.ts
+
+# tsc --noEmit cache
+tsconfig.tsbuildinfo
