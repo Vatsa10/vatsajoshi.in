@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Chip3D from "@/components/chip3d";
-import Lab3D from "@/components/lab3d";
+import Lab3D from "@/components/lab3d-loader";
 
 /* THE LAB — the room is the page. Every section is a station on the camera
    walk; copy sits in a left column over a scrim, the room owns the right. */

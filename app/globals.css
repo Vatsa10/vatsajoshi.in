@@ -261,12 +261,35 @@ body[data-station="5"] .vj-page::before { background: rgba(7,8,12,0.55); }
 .st-foot { width: 100%; border-top: 1px solid var(--st-line2); padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-family: var(--font-plex), monospace; font-size: 12px; letter-spacing: .04em; color: var(--st-dim); }
 
 @media (max-width: 900px) {
-  .vj-page::before { background: linear-gradient(180deg, rgba(7,8,12,0.2) 0%, rgba(7,8,12,0.78) 30%, rgba(7,8,12,0.86) 100%); }
-  .st { min-height: auto; padding: clamp(80px, 12vh, 120px) 20px; }
-  .st-tall { min-height: auto; }
+  /* portrait: the room sits in the top half, copy pins to the bottom over a bottom scrim */
+  .vj-page::before { background: linear-gradient(180deg, rgba(7,8,12,0.05) 0%, rgba(7,8,12,0.12) 34%, rgba(7,8,12,0.78) 58%, rgba(7,8,12,0.9) 100%); }
+  .st { min-height: 100svh; align-items: flex-end; padding: 96px 20px 10vh; }
+  .st-tall { min-height: 100svh; }
   .st-col { width: 100%; }
+  .st-hero { padding: 100px 20px 64px; align-items: flex-start; gap: 14px; }
+  .st-hero .st-lead { font-size: 14px; max-width: 34ch; }
+  .st-hero .st-kicker { font-size: 11px; }
+  .st-last { align-items: flex-start; }
+  .st-name { font-size: clamp(2.6rem, 14vw, 4rem); }
+  .st-h { font-size: clamp(1.7rem, 7.6vw, 2.4rem); }
+  .st-lead { font-size: 15px; }
+  .st-stats { margin-top: 26px; }
+  .st-stat { padding: 16px 16px; }
+  .st-stat-n { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+  .st-racks { margin-top: 24px; gap: 10px; }
+  .st-rack { padding: 16px 18px; }
+  .st-rack:hover { transform: none; }
+  .st-pipe { grid-template-columns: 14px 1fr; gap: 14px; margin-top: 24px; }
+  .st-steps { gap: 22px; }
+  .st-log { font-size: 11.5px; }
+  .st-tiles { margin-top: 24px; }
+  .st-tile { min-height: 0; padding: 18px; }
+  .st-tile h3 { margin-top: 10px; font-size: 1.25rem; }
+  .st-last { justify-content: flex-end; gap: 48px; }
+  .st-foot { font-size: 11px; }
   .vj-lab-cap { bottom: 150px; max-width: calc(100% - 40px); }
   .vj-lab-hint { bottom: 16px; font-size: 10px; }
   .vj-rules { grid-template-columns: repeat(2, 1fr); padding: 0 20px; }
+  body.vj-lab #vj-hud { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .st-led, .st-dot, .st-scroll-line span { animation: none !important; } }

@@ -80,7 +80,7 @@ export default function Lab3D() {
     renderer.shadowMap.autoUpdate = false;
     let DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.4);
     scene.background = new THREE.Color(0x07080c);
-    scene.fog = new THREE.FogExp2(0x07080c, 0.045);
+    scene.fog = new THREE.FogExp2(0x07080c, 0.034);
     const camera = new THREE.PerspectiveCamera(50, 1.6, 0.08, 60);
     const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false, samples: coarse ? 2 : 4 });
     /* a quiet bloom: bright pass at quarter res, two blurs, added back at a low weight —
@@ -128,12 +128,12 @@ export default function Lab3D() {
     const floorTex = (() => {
       const c = concreteC; c.width = c.height = 1024; const g = c.getContext("2d")!;
       g.fillStyle = "#6f747c"; g.fillRect(0, 0, 1024, 1024);
-      speckle(g, 1024, 1024, 26000, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.18)", "rgba(120,130,150,0.12)"], 2.2);
+      speckle(g, 1024, 1024, 9000, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.18)", "rgba(120,130,150,0.12)"], 2.6);
       for (let i = 0; i < 40; i++) { g.strokeStyle = "rgba(0,0,0,0.16)"; g.lineWidth = rr(0.6, 2); g.beginPath(); g.moveTo(rand() * 1024, rand() * 1024); g.lineTo(rand() * 1024, rand() * 1024); g.stroke(); }
       g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 256, 0); g.lineTo(i * 256, 1024); g.stroke(); g.beginPath(); g.moveTo(0, i * 256); g.lineTo(1024, i * 256); g.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.anisotropy = 8; disposables.push(t); return t;
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 5.5); t.anisotropy = 8; disposables.push(t); return t;
     })();
-    const floorNormal = reliefFrom(concreteC, 1.6); floorNormal.repeat.set(4, 4);
+    const floorNormal = reliefFrom(concreteC, 1.6, 256); floorNormal.repeat.set(4, 5.5);
     const wallTex = canvasTex(512, 1024, (g, w, h) => {
       g.fillStyle = "#5f6570"; g.fillRect(0, 0, w, h);
       // soft mottling at a large scale reads as plaster, not noise
@@ -144,7 +144,7 @@ export default function Lab3D() {
     const contactTex = canvasTex(256, 256, (g, w, h) => { const r = g.createRadialGradient(128, 128, 10, 128, 128, 128); r.addColorStop(0, "rgba(0,0,0,0.75)"); r.addColorStop(0.55, "rgba(0,0,0,0.28)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.clearRect(0, 0, w, h); g.fillStyle = r; g.fillRect(0, 0, w, h); });
     const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, opacity: 0.85 }); disposables.push(contactMat);
     const contact = (w: number, d: number, x: number, z: number, rot = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), contactMat); m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, 0.006, z); m.renderOrder = 1; scene.add(m); disposables.push(m.geometry); return m; };
-    const ceilTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#3a3f48"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, { repeat: [4, 3] });
+    const ceilTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#4a5059"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } }, { repeat: [4, 5.5] });
     const metalTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#4a4f58"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(255,255,255,${(rand() * 0.06).toFixed(3)})`; g.fillRect(0, y, w, 1); } });
     const ventTex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#0b0c0f"; g.fillRect(0, 0, w, h); g.fillStyle = "#1c1f25"; for (let y = 6; y < h; y += 10) g.fillRect(0, y, w, 4); });
     const cityTex = canvasTex(1024, 512, (g, w, h) => {
@@ -158,8 +158,9 @@ export default function Lab3D() {
       g.font = '600 150px "Geist", "Segoe UI", sans-serif'; g.shadowColor = "#7cc4ff"; g.shadowBlur = 40; g.strokeStyle = "#dff2ff"; g.lineWidth = 6; g.strokeText("VJ/", w / 2, h / 2 + 8);
       g.shadowBlur = 0; g.fillStyle = "#ffffff"; g.font = '600 140px "Geist", "Segoe UI", sans-serif'; g.fillText("VJ/", w / 2, h / 2 + 8);
     });
-    const boardTex = canvasTex(2048, 1152, (g, w, h) => {
-      g.fillStyle = "#f4f5f2"; g.fillRect(0, 0, w, h); speckle(g, w, h, 9000, ["rgba(0,0,0,0.035)", "rgba(255,255,255,0.5)"], 1.6);
+    const boardTex = canvasTex(1536, 864, (g, w, h) => {
+      const S = w / 2048; g.setTransform(S, 0, 0, S, 0, 0); w = 2048; h = 1152;
+      g.fillStyle = "#f4f5f2"; g.fillRect(0, 0, w, h); speckle(g, w, h, 4000, ["rgba(0,0,0,0.035)", "rgba(255,255,255,0.5)"], 1.6);
       g.strokeStyle = "rgba(0,0,0,0.05)"; g.lineWidth = 1; for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
       g.lineCap = "round"; g.lineJoin = "round";
       g.fillStyle = "#101317"; g.font = '600 74px "Geist", "Segoe UI", sans-serif'; g.fillText("How the work gets built", 90, 150);
@@ -190,11 +191,11 @@ export default function Lab3D() {
     const matBlue = basic({ color: 0x3b82f6 });
 
     /* ---------------- room (x: -7..7, z: -5..4, h: 3.6) ---------------- */
-    const floor = plane(16, 12, matFloor, 0, 0, -0.5); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
-    const ceil = plane(16, 12, matCeil, 0, 3.6, -0.5); ceil.rotation.x = Math.PI / 2; ceil.castShadow = false;
+    const floor = plane(16, 22, matFloor, 0, 0, 4.5); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+    const ceil = plane(16, 22, matCeil, 0, 3.6, 4.5); ceil.rotation.x = Math.PI / 2; ceil.castShadow = false;
     plane(16, 3.6, matWall, 0, 1.8, -5);
-    const wl = plane(12, 3.6, matWall, -7, 1.8, 0.5); wl.rotation.y = Math.PI / 2;
-    const wrt = plane(12, 3.6, matWall, 7, 1.8, 0.5); wrt.rotation.y = -Math.PI / 2;
+    const wl = plane(22, 3.6, matWall, -7, 1.8, 5.5); wl.rotation.y = Math.PI / 2;
+    const wrt = plane(22, 3.6, matWall, 7, 1.8, 5.5); wrt.rotation.y = -Math.PI / 2;
     box(16, 0.12, 0.04, matDark, 0, 0.06, -4.98);
     const panelLights: THREE.PointLight[] = [];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
@@ -217,7 +218,7 @@ export default function Lab3D() {
       box(x1 - x0, 0.05, 0.08, matDark, (x0 + x1) / 2, (y0 + y1) / 2, z + 0.06);
       box(x1 - x0 + 0.3, 0.06, 0.28, matWhite, (x0 + x1) / 2, y0 - 0.1, z + 0.14);
       moon.position.set(3.5, 3.2, -4.5); moon.target.position.set(1.5, 0.4, 1.5); scene.add(moon, moon.target);
-      moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.radius = 14; moon.shadow.blurSamples = 16; moon.shadow.camera.left = -8; moon.shadow.camera.right = 8; moon.shadow.camera.top = 6; moon.shadow.camera.bottom = -6; moon.shadow.camera.near = 0.5; moon.shadow.camera.far = 20; moon.shadow.bias = -0.001; moon.shadow.normalBias = 0.04;
+      moon.castShadow = true; moon.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048); moon.shadow.radius = coarse ? 8 : 14; moon.shadow.blurSamples = 16; moon.shadow.camera.left = -8; moon.shadow.camera.right = 8; moon.shadow.camera.top = 6; moon.shadow.camera.bottom = -6; moon.shadow.camera.near = 0.5; moon.shadow.camera.far = 20; moon.shadow.bias = -0.001; moon.shadow.normalBias = 0.04;
     })();
 
     /* racks */
@@ -317,7 +318,7 @@ export default function Lab3D() {
       const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.8, 12), basic({ visible: false })); hit.position.set(PED.x, 1.15, PED.z); scene.add(hit); chipHit.push(hit);
       chipSpot.position.set(PED.x + 0.2, 3.5, PED.z + 0.3); chipSpot.target.position.copy(PED); scene.add(chipSpot, chipSpot.target);
       chipSpot.castShadow = false; chipSpot.shadow.bias = -0.0005; chipSpot.shadow.normalBias = 0.02; chipSpot.shadow.camera.near = 0.5; chipSpot.shadow.camera.far = 6;
-      const N = 260, pp = new Float32Array(N * 3);
+      const N = coarse ? 120 : 260, pp = new Float32Array(N * 3);
       for (let i = 0; i < N; i++) { pp[i * 3] = PED.x + (rand() - 0.5) * 1.1; pp[i * 3 + 1] = 0.9 + rand() * 2.5; pp[i * 3 + 2] = PED.z + (rand() - 0.5) * 1.1; }
       const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3)); disposables.push(pg);
       const dust = new THREE.Points(pg, new THREE.PointsMaterial({ map: softTex, size: 0.014, color: 0xcfe0ff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust); disposables.push(dust.material as THREE.Material); dustRef = dust;
@@ -376,8 +377,10 @@ export default function Lab3D() {
 
     /* lights */
     scene.add(new THREE.AmbientLight(0x7a8296, 0.28));
-    scene.add(new THREE.HemisphereLight(0x8fa3c8, 0x22252c, 0.62));
+    scene.add(new THREE.HemisphereLight(0x8fa3c8, 0x22252c, 0.75));
     const fill = new THREE.PointLight(0xffe9d0, 6, 14, 2); fill.position.set(0.5, 2.6, 2.6); scene.add(fill);
+    // portrait sees the front of the room the desktop lens never does: light it
+    { const front = new THREE.PointLight(0xdfe7f5, 12, 16, 2); front.position.set(0, 3.2, 7.5); scene.add(front); }
 
     /* ---------------- the walk: stations, camera path, room state ---------------- */
     const CAM = [
@@ -389,7 +392,19 @@ export default function Lab3D() {
       { p: [-1.6, 1.7, 0.8], t: [3.6, 2.0, -4.98], fov: 52 },       // 05 window
       { p: [2.6, 2.3, -0.4], t: [6.9, 2.55, -1.2], fov: 46 },       // 06 neon
     ];
+    const CAM_M = [
+      { p: [0.2, 1.75, 11.4], t: [-0.1, 1.3, -3.2], fov: 72 },     // 00 lobby: the whole room
+      { p: [-1.05, 1.25, -0.5], t: [-1.05, 2.35, -4.95], fov: 62 },  // 01 board in the top half
+      { p: [-5.0, 1.4, 0.2], t: [-5.0, 1.95, -4.5], fov: 62 },       // 02 racks
+      { p: [2.6, 1.35, -0.2], t: [2.6, 1.6, -3.7], fov: 60 },        // 03 desk
+      { p: [2.6, 0.98, -1.7], t: [2.6, 1.8, -3.65], fov: 52 },       // 04 centre monitor
+      { p: [3.4, 1.6, 1.0], t: [3.5, 2.45, -4.98], fov: 64 },        // 05 window
+      { p: [3.6, 2.0, -1.2], t: [6.9, 2.85, -1.2], fov: 58 },        // 06 neon
+    ];
     const curveP = new THREE.CatmullRomCurve3(CAM.map((c) => V3(c.p[0], c.p[1], c.p[2])), false, "catmullrom", 0.4);
+    const curvePM = new THREE.CatmullRomCurve3(CAM_M.map((c) => V3(c.p[0], c.p[1], c.p[2])), false, "catmullrom", 0.4);
+    const curveTM = new THREE.CatmullRomCurve3(CAM_M.map((c) => V3(c.t[0], c.t[1], c.t[2])), false, "catmullrom", 0.4);
+    const _pm = new THREE.Vector3(), _tm = new THREE.Vector3();
     const curveT = new THREE.CatmullRomCurve3(CAM.map((c) => V3(c.t[0], c.t[1], c.t[2])), false, "catmullrom", 0.4);
     const STATE = [
       { board: 0.35, racks: 0.15, lamp: 1, dim: 0, neon: 1, chip: 1, panels: 1 },
@@ -420,7 +435,7 @@ export default function Lab3D() {
     /* ---------------- lobby modes (station 0 only) ---------------- */
     const state = { mode: "home" as Mode, mon: 0, transT: 1, camFrom: new THREE.Vector3(), lookFrom: new THREE.Vector3(), lookCur: V3(-0.5, 1.35, -2.6), hover: null as Mode | null, pickMon: 0 };
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    const aspectFix = () => clamp((1.35 - camera.aspect) / 0.9, 0, 1);
+    const aspectFix = () => clamp((1.2 - camera.aspect) / 0.6, 0, 1);
     const modeTargets = (): [THREE.Vector3, THREE.Vector3] | null => {
       if (state.mode === "desk") { const m = monitors[state.mon]; return [m.pos.clone().addScaledVector(m.dir, 0.95).add(V3(0, 0.05, 0)), m.pos.clone()]; }
       if (state.mode === "chip") return [V3(PED.x + 0.5, 1.55, PED.z + 1.25), V3(PED.x, 1.25, PED.z)];
@@ -562,13 +577,14 @@ export default function Lab3D() {
         const N = CAM.length - 1, u = clamp(RIG.smooth / N, 0, 1);
         curveP.getPoint(u, _p); curveT.getPoint(u, _t);
         const i = clamp(Math.floor(RIG.smooth), 0, N - 1), f = clamp(RIG.smooth - i, 0, 1); fov = lerp(CAM[i].fov, CAM[i + 1].fov, f);
+        if (nf > 0) { curvePM.getPoint(u, _pm); curveTM.getPoint(u, _tm); _p.lerp(_pm, nf); _t.lerp(_tm, nf); fov = lerp(fov, lerp(CAM_M[i].fov, CAM_M[i + 1].fov, f), nf); }
         const par = 1 - sm(0, 1, RIG.smooth) * 0.6;
         _p.x += mouse.x * 0.35 * par; _p.y += -mouse.y * 0.12 * par; _t.x += mouse.x * 0.12 * par;
         const io = (1 - intro) * (1 - sm(0, 0.5, RIG.smooth)); _p.z += io * 2.6; _p.y += io * 0.2; fov += io * 6;
         if (state.mode !== "home") setMode("home");
         state.transT = 1; state.camFrom.copy(_p); state.lookFrom.copy(_t);
       }
-      if (nf > 0) { _d.subVectors(_p, _t).normalize(); _p.addScaledVector(_d, nf * 1.6); _p.y += nf * 0.15; fov *= 1 + nf * 0.22; }
+      if (nf > 0 && mt && RIG.smooth < 0.02) { _d.subVectors(_p, _t).normalize(); _p.addScaledVector(_d, nf * 1.2); fov *= 1 + nf * 0.18; }
       state.lookCur.copy(_t); camera.position.copy(_p); camera.lookAt(_t); camera.fov = fov; camera.updateProjectionMatrix();
 
       /* room state crossfade between stations */
