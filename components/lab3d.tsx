@@ -448,7 +448,7 @@ export default function Lab3D() {
     };
     const HINTS: Record<Mode, string> = {
       home: coarse ? "Tap the monitors · the chip · the racks · the whiteboard" : "Click a monitor to browse projects · the chip to run inference · the racks · the board",
-      desk: coarse ? "Tap another monitor · back to the lab above" : "← → browse the screens · click another monitor · ESC leave", chip: coarse ? "Tap the chip again to run a batch" : "Click the chip again to run a batch · ESC leave", rack: coarse ? "Inference cluster online" : "Inference cluster online · ESC leave", board: coarse ? "The pipeline, as drawn" : "The pipeline, as drawn · ESC leave",
+      desk: coarse ? "Swipe to change screen · drag to look · tap empty space to leave" : "← → browse the screens · click another monitor · ESC leave", chip: coarse ? "Tap the chip again to run a batch · drag to look · tap empty space to leave" : "Click the chip again to run a batch · ESC leave", rack: coarse ? "Inference cluster online · drag to look · tap empty space to leave" : "Inference cluster online · ESC leave", board: coarse ? "The pipeline, as drawn · drag to look · tap empty space to leave" : "The pipeline, as drawn · ESC leave",
     };
     const showMon = (i: number) => {
       state.mon = (i + monitors.length) % monitors.length; const p = PROJECTS[state.mon];
@@ -463,7 +463,8 @@ export default function Lab3D() {
       if (hintEl) { hintEl.textContent = HINTS[m]; hintEl.classList.toggle("show", RIG.station <= 0); }
       if (backEl) backEl.hidden = m === "home";
       document.body.classList.toggle("vj-focus", m !== "home");
-      document.documentElement.style.overflow = m === "home" ? "" : "hidden";
+      document.documentElement.style.overflow = m === "home" || coarse ? "" : "hidden";
+      canvas.style.touchAction = m === "home" ? "pan-y" : "none"; // in a mode a finger drag looks around instead of scrolling
       if (m !== "home") window.scrollTo(0, 0);
       canvas.style.cursor = m === "home" ? "" : "default";
       if (m === "desk") showMon(arg === undefined ? state.mon : arg); else if (capEl) capEl.hidden = true;
@@ -497,12 +498,41 @@ export default function Lab3D() {
     };
     const runBatch = () => { burst = 1; spin += Math.PI * 2; bitClouds.forEach((B) => { for (let i = 0; i < B.n; i++) B.seed(i, true); B.geo.attributes.position.needsUpdate = true; }); emit("INFERENCE", "manual trigger → running batch", 2.2, 2100); };
     const atLobby = () => RIG.station <= 0 && (window.scrollY || 0) < 40;
-    const onMove = (e: PointerEvent) => { mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; if ((state.mode === "home" || state.mode === "desk") && atLobby() && e.target === canvas) { state.hover = pick(e); canvas.style.cursor = state.hover ? "pointer" : ""; } else if (state.mode === "home") canvas.style.cursor = ""; };
-    const onDown = (e: PointerEvent) => { if (e.button !== 0) return; if (state.mode === "home") { if (!atLobby()) return; const h = pick(e); if (h) setMode(h, h === "desk" ? state.pickMon : undefined); return; } if (state.mode === "desk") { const h = pick(e); if (h === "desk") showMon(state.pickMon); return; } if (state.mode === "chip") runBatch(); };
+    const drag = { on: false, x0: 0, y0: 0, lx: 0, ly: 0, t0: 0, mx0: 0, my0: 0, moved: 0 };
+    const onMove = (e: PointerEvent) => {
+      if (coarse) {
+        if (!drag.on) return; drag.lx = e.clientX; drag.ly = e.clientY;
+        // finger drag = look around the subject (touch has no hover parallax otherwise)
+        const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+        if (state.mode !== "home") { mouse.tx = clamp(drag.mx0 + dx / innerWidth * 2.4, -1, 1); mouse.ty = clamp(drag.my0 + dy / innerHeight * 2.4, -1, 1); }
+        return;
+      }
+      mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1;
+      if ((state.mode === "home" || state.mode === "desk") && atLobby() && e.target === canvas) { state.hover = pick(e); canvas.style.cursor = state.hover ? "pointer" : ""; } else if (state.mode === "home") canvas.style.cursor = "";
+    };
+    const act = (e: PointerEvent) => {
+      if (state.mode === "home") { if (!atLobby()) return; const h = pick(e); if (h) setMode(h, h === "desk" ? state.pickMon : undefined); return; }
+      const h = pick(e);
+      if (state.mode === "desk") { if (h === "desk") { showMon(state.pickMon); return; } }
+      if (state.mode === "chip" && h === "chip") { runBatch(); return; }
+      if (h && h !== state.mode) { setMode(h, h === "desk" ? state.pickMon : undefined); return; } // hop straight to another target
+      if (!h && coarse) setMode("home"); // tap on nothing = step back
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      if (coarse) { drag.on = true; drag.x0 = drag.lx = e.clientX; drag.y0 = drag.ly = e.clientY; drag.t0 = performance.now(); drag.mx0 = mouse.tx; drag.my0 = mouse.ty; drag.moved = 0; return; }
+      act(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!coarse || !drag.on) return; drag.on = false;
+      const dx = drag.lx - drag.x0, dt = performance.now() - drag.t0;
+      if (state.mode === "desk" && Math.abs(dx) > 70 && dt < 600) { showMon(state.mon + (dx < 0 ? 1 : -1)); return; } // swipe between screens
+      if (drag.moved < 12) act(e); // a tap (pick uses e.clientX/Y, which equal the start on a tap)
+    };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && state.mode !== "home") { setMode("home"); return; } if (state.mode === "desk") { if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); showMon(state.mon + 1); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); showMon(state.mon - 1); } } if (state.mode === "chip" && (e.key === " " || e.key === "Enter")) { e.preventDefault(); runBatch(); } };
     const onBack = () => setMode("home");
     const onScroll = () => { if (state.mode !== "home" && window.scrollY > 40) setMode("home"); };
-    window.addEventListener("pointermove", onMove, { passive: true }); canvas.addEventListener("pointerdown", onDown); window.addEventListener("keydown", onKey); window.addEventListener("scroll", onScroll, { passive: true }); backEl?.addEventListener("click", onBack);
+    window.addEventListener("pointermove", onMove, { passive: true }); canvas.addEventListener("pointerdown", onDown); canvas.addEventListener("pointerup", onUp); canvas.addEventListener("pointercancel", onUp); window.addEventListener("keydown", onKey); window.addEventListener("scroll", onScroll, { passive: true }); backEl?.addEventListener("click", onBack);
     document.body.classList.add("vj-lab");
     if (hintEl) { hintEl.textContent = HINTS.home; setTimeout(() => { if (atLobby()) hintEl.classList.add("show"); }, 2600); }
     const rackHover = [0, 0, 0, 0, 0];
@@ -576,6 +606,7 @@ export default function Lab3D() {
       if (mt && RIG.smooth < 0.02) {
         state.transT = Math.min(1, state.transT + dt / 1.15); const e = reduced ? 1 : ease(state.transT);
         _p.lerpVectors(state.camFrom, mt[0], e); _t.lerpVectors(state.lookFrom, mt[1], e); fov = 44;
+        _p.x += mouse.x * 0.22; _p.y += -mouse.y * 0.12; _t.x += mouse.x * 0.08; _t.y += -mouse.y * 0.05;
       } else {
         const N = CAM.length - 1, u = clamp(RIG.smooth / N, 0, 1);
         curveP.getPoint(u, _p); curveT.getPoint(u, _t);
@@ -648,7 +679,7 @@ export default function Lab3D() {
 
     return () => {
       alive = false; cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown); window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", resize); window.removeEventListener("vj:rack", onRackHover);
+      window.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointercancel", onUp); window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", resize); window.removeEventListener("vj:rack", onRackHover);
       backEl?.removeEventListener("click", onBack); ro?.disconnect();
       document.body.classList.remove("vj-lab", "vj-focus", "vj-walk"); delete document.body.dataset.station; document.documentElement.style.overflow = "";
       disposables.forEach((d) => d.dispose()); rt.dispose(); rtB.dispose(); rtB2.dispose(); brightMat.dispose(); blurMat.dispose(); fsQuad.dispose(); postMat.dispose(); renderer.dispose();
