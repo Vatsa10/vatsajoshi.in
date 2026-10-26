@@ -624,7 +624,8 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
       for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u), r = .02 + Math.random() * .12, sp = 9 + Math.random() * 16; vd[i * 4] = s * Math.cos(th) * sp; vd[i * 4 + 1] = u * sp * .7; vd[i * 4 + 2] = s * Math.sin(th) * sp; pd[i * 4] = s * Math.cos(th) * r; pd[i * 4 + 1] = u * r * .7; pd[i * 4 + 2] = s * Math.sin(th) * r - 4; pd[i * 4 + 3] = 1; }
       const mkSim = fmt => [0, 1].map(() => { const p = this.tex(MX, MX, fmt, gl.FLOAT, pd, gl.NEAREST), v = this.tex(MX, MX, fmt, gl.FLOAT, vd, gl.NEAREST); return { p, v, f: this.fbo([p, v]) }; });
       // some drivers expose the float extension but still reject 32F MRT framebuffers
-      try { if (!f32) throw 0; this.sim = mkSim(gl.RGBA32F); this.simFmt = '32f'; } catch (e) { this.sim = mkSim(gl.RGBA16F); this.simFmt = '16f'; }
+      try { if (!f32 || this.force16) throw 0; this.sim = mkSim(gl.RGBA32F); this.simFmt = '32f'; } catch (e) { this.sim = mkSim(gl.RGBA16F); this.simFmt = '16f'; }
+      const ri = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = String(ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 48);
       this.pi = 0;
       this.nameTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.nameN = 1;
       this.mailTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.mailN = 1;
@@ -647,6 +648,18 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     let last = performance.now(), fr = 0;
     const loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(loop); if (this.lost) return; const dt = Math.min(.05, (now - last) / 1000); last = now; try { this.step(dt, now / 1000, fr++); } catch (e) { if (this.gl) this.staticMode(e); else if (!this.errLogged) { this.errLogged = true; console.warn('[vj] frame error: ' + String(e && e.stack)); } } };
     this.raf = requestAnimationFrame(loop);
+  }
+  // some mobile GPUs run every pass without error yet draw nothing: read the frame back once and recover
+  checkHealth() {
+    const gl = this.gl, W = this.W, H = this.H, px = new Uint8Array(W * H * 4);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let lit = 0; for (let i = 0; i < px.length; i += 16) if (px[i] + px[i + 1] + px[i + 2] > 120) lit++;
+    this.lit = lit;
+    if (lit > 50) return false;
+    console.warn('[vj] frame came out black on ' + this.gpu + ' (' + this.simFmt + ')');
+    if (this.simFmt === '32f') { this.force16 = true; this.scr = null; this.initGL(); }
+    else this.staticMode(new Error('gpu drew nothing · ' + this.gpu));
+    return true;
   }
   staticMode(e) {
     const msg = String(e && e.message || e).split('\n')[0].slice(0, 60);
@@ -926,6 +939,7 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.useProgram(this.Pcp.p);
     bt(0, sc.t, this.Pcp.u.uS); bt(1, sc.a, this.Pcp.u.uB); gl.uniform1f(this.Pcp.u.uT, t); gl.uniform1f(this.Pcp.u.uExp, 1.15);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (fr === 120 && this.checkHealth()) return;
 
     this.callouts(cam, tt, route < 0 && k === 0 && !mob ? (S[0] ? S[0].vis : 0) * intro : 0);
     this.labels = this.labels || this.$$('[data-ck]');
@@ -947,7 +961,7 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
         else if (avg < .0125 && this.li < this.LAD.length - 1) { if (++pf.good >= 3) { this.li++; this.S = this.LAD[this.li]; pf.warm = 60; pf.good = 0; } }
         else pf.good = 0; } }
     if (fr % 15 === 0) {
-      const ro = this.$('[data-ro]'); if (ro) ro.textContent = `${Nn.toLocaleString('en-US')} particles · ${Math.round(this.fpsA)} fps`;
+      const ro = this.$('[data-ro]'); if (ro) ro.textContent = `${Nn.toLocaleString('en-US')} particles · ${Math.round(this.fpsA)} fps` + (/diag/.test(location.search) ? ` · ${this.simFmt} · lit ${this.lit ?? '?'} · ${this.gpu}` : '');
       const si = this.$('[data-si]'), act = route >= 0 ? 1 : (w > .5 ? k2 : k); if (si) si.textContent = route >= 0 ? `Case ${String(route + 1).padStart(2, '0')} / 04` : `0${act + 1} / 07 · ${this.NAMES[act]}`;
     }
   }
