@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff6a3d%27/%3E%3C/svg%3E">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,7 +15,7 @@
 <title>Projects — Vatsa Joshi</title>
 <meta name="description" content="Open-source projects by Vatsa Joshi: agents, LLM training research, and tools that ship.">
 <style>
-html,body{margin:0;background:#050505;color:#f4f3f0;font-family:'Familjen Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:#050505;color:#f4f3f0;font-family:'Familjen Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 body{overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a:hover{color:#ff6a3d}
@@ -169,8 +171,12 @@ class Component extends DCLogic {
     const KEY = 'vj-gh-repos-v1';
     try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 6 * 3600e3 && c.repos && c.repos.length) { this.setState({ live: c.repos }); return; } } catch (e) {}
     try {
-      const pages = await Promise.all([1, 2].map(p => fetch('https://api.github.com/users/Vatsa10/repos?per_page=100&sort=pushed&page=' + p).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
-      const repos = pages.flat().map(r => ({ name: r.name, desc: r.description || '', lang: r.language || '', stars: r.stargazers_count | 0, pushed: r.pushed_at, fork: !!r.fork, url: r.html_url }));
+      // CDN-cached server copy (api/gh.js) first; direct GitHub stays as the fallback
+      let repos = (await fetch('/api/gh').then(r => r.ok ? r.json() : {}).catch(() => ({}))).repos;
+      if (!repos) {
+        const pages = await Promise.all([1, 2].map(p => fetch('https://api.github.com/users/Vatsa10/repos?per_page=100&sort=pushed&page=' + p).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
+        repos = pages.flat().map(r => ({ name: r.name, desc: r.description || '', lang: r.language || '', stars: r.stargazers_count | 0, pushed: r.pushed_at, fork: !!r.fork, url: r.html_url }));
+      }
       if (!repos.length) throw new Error('empty');
       try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), repos })); } catch (e) {}
       if (!this.dead) this.setState({ live: repos });
