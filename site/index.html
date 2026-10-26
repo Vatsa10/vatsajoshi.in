@@ -410,6 +410,9 @@ class Component extends DCLogic {
     this.$$('[data-mob-end]').forEach(el => { el.style.justifyContent = n ? 'flex-end' : 'center'; });
     this.$$('[data-scrim]').forEach(el => { el.style.background = n ? 'linear-gradient(to top, rgba(5,5,5,.94) 0%, rgba(5,5,5,.78) 42%, rgba(5,5,5,0) 70%)' : 'none'; });
     this.$$('[data-desc],[data-ml]').forEach(el => { el.style.display = n ? 'none' : ''; });
+    // phones only: the active work row expands to show its one-liner (driven from step())
+    this.phone = innerWidth < 760; this.lastRow = null;
+    this.$$('[data-desc]').forEach(el => { if (this.phone) { el.style.display = ''; el.style.overflow = 'hidden'; el.style.transition = 'max-height .5s cubic-bezier(.16,1,.3,1), opacity .4s'; } else { el.style.overflow = el.style.transition = el.style.maxHeight = el.style.opacity = ''; } });
   }
   measure() {
     this.secs = this.$$('[data-scene]').map(el => { const r = el.getBoundingClientRect(); return { el, top: r.top + scrollY, h: el.offsetHeight, ov: el.querySelector('[data-ov]'), vis: 0, ls: 0, end: 1 }; });
@@ -805,7 +808,7 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     this.glyph += (gT - this.glyph) * (1 - Math.exp(-dt * (this.hover >= 0 ? 5 : 9)));
     if (this.rows && route < 0) {
       const a = this.hover >= 0 ? this.hover : Math.min(3, Math.round(sg));
-      if (a !== this.lastRow) { this.lastRow = a; this.rows.forEach((r, i) => { r.style.opacity = i === a ? '1' : '.42'; }); if (this.wc) this.wc.textContent = '0' + (a + 1); }
+      if (a !== this.lastRow) { this.lastRow = a; this.rows.forEach((r, i) => { r.style.opacity = i === a ? '1' : '.42'; const d = this.phone && r.querySelector('[data-desc]'); if (d) { d.style.maxHeight = i === a ? '5em' : '0'; d.style.opacity = i === a ? '1' : '0'; } }); if (this.wc) this.wc.textContent = '0' + (a + 1); }
       const bp = this.hover >= 0 ? 1 : (a === wi ? (wi >= 3 ? Math.min(1, wp - 3) : sm(0, .6, wf)) : 0);
       (this.progs || []).forEach((p, i) => { p.style.transform = 'scaleX(' + (i === a ? bp.toFixed(3) : 0) + ')'; });
     }
