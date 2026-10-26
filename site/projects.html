@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<title>Projects — Vatsa Joshi</title>
+<meta name="description" content="Open-source projects by Vatsa Joshi: agents, LLM training research, and tools that ship.">
+<style>
+html,body{margin:0;background:#050505;color:#f4f3f0;font-family:'Familjen Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a:hover{color:#ff6a3d}
+::selection{background:rgba(255,106,61,.4);color:#f4f3f0}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;min-height:100vh">
+<canvas ref="{{ canvasRef }}" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;pointer-events:none;display:block"></canvas>
+
+<header style="position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(16px,3vw,40px);background:linear-gradient(rgba(5,5,5,.92),rgba(5,5,5,.6) 70%,rgba(5,5,5,0));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+<a href="index.html" style="display:flex;align-items:baseline;gap:12px;font:600 15px/1 'Familjen Grotesk';letter-spacing:-.01em">← Vatsa Joshi<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">Projects</span></a>
+<div style="display:flex;gap:8px;align-items:center">
+<a href="https://github.com/Vatsa10" target="_blank" rel="noopener" style="font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(244,243,240,.22);border-radius:999px;padding:10px 14px;white-space:nowrap" style-hover="border-color:#ff6a3d;color:#ff6a3d">GitHub ↗</a>
+</div>
+</header>
+
+<main style="position:relative;z-index:2;padding:0 clamp(16px,3vw,40px) 96px;display:flex;flex-direction:column;gap:clamp(56px,9vh,104px)">
+
+<section data-screen-label="Projects hero" style="padding-top:clamp(40px,10vh,120px);display:flex;flex-direction:column;gap:28px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">Open source · live from github.com/Vatsa10</span>
+<h1 style="margin:0 0 0 -.04em;font:600 clamp(52px,9.6vw,184px)/.86 'Familjen Grotesk';letter-spacing:-.055em;max-width:12ch">Things I built that actually run.</h1>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;padding-top:20px;border-top:1px solid rgba(244,243,240,.14)">
+<p style="margin:0;font:400 clamp(18px,1.6vw,22px)/1.35 'Familjen Grotesk';letter-spacing:-.01em;color:#c9c6c0;max-width:40ch">Paper re-implementations, agents with humans in the loop, and tools I use every day. Eleven picks from the full archive below.</p>
+<div style="display:grid;grid-template-columns:repeat(3,auto);gap:28px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(28px,2.6vw,40px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ statRepos }}</span><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86">repositories</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(28px,2.6vw,40px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ statLangs }}</span><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86">languages</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(28px,2.6vw,40px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ statPushed }}</span><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86">last push</span></div>
+</div>
+</div>
+</section>
+
+<section data-screen-label="Flagships" style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">01 — Flagships</span>
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">03 projects</span>
+</div>
+<sc-for list="{{ flagships }}" as="p" hint-placeholder-count="3">
+<a href="{{ p.url }}" target="_blank" rel="noopener" data-reveal="1" onMouseEnter="{{ p.enter }}" onMouseLeave="{{ p.leave }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px;padding:32px 0 36px;border-top:1px solid rgba(244,243,240,.14);color:#f4f3f0" style-hover="color:#f4f3f0">
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;gap:14px;align-items:baseline;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86;flex-wrap:wrap"><span style="color:#ff6a3d">{{ p.n }}</span><span>{{ p.kind }}</span><span>{{ p.lang }}</span><span>{{ p.starTxt }}</span><span>{{ p.updated }}</span></div>
+<h2 style="margin:0;font:600 clamp(40px,5.4vw,92px)/.9 'Familjen Grotesk';letter-spacing:-.05em;overflow-wrap:anywhere">{{ p.name }}</h2>
+<p style="margin:0;font:400 clamp(18px,1.6vw,22px)/1.35 'Familjen Grotesk';letter-spacing:-.01em;color:#d6d3cd;max-width:34ch;text-wrap:pretty">{{ p.line }}</p>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ p.points }}" as="pt" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid rgba(244,243,240,.08);font:400 14px/1.45 'Familjen Grotesk';color:#a9a6a0"><span style="color:#ff6a3d">→</span><span>{{ pt }}</span></div>
+</sc-for>
+</div>
+<span style="font:400 11px/1.5 'Geist Mono',monospace;letter-spacing:.02em;color:#8e8b86">{{ p.stack }}</span>
+</div>
+<div style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0">
+<pre style="margin:0;padding:20px 22px;border-radius:14px;background:rgba(14,14,14,.72);border:1px solid rgba(244,243,240,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:400 12px/1.7 'Geist Mono',monospace;color:#b9b6b0;white-space:pre;overflow:auto">{{ p.tree }}</pre>
+<span style="align-self:flex-end;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#f4f3f0">View repository ↗</span>
+</div>
+</a>
+</sc-for>
+</section>
+
+<section data-screen-label="More projects" style="display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">02 — More that ships</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+<button onClick="{{ f.pick }}" style="font:400 11px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:9px 13px;border-radius:999px;cursor:pointer;background:{{ f.bg }};color:{{ f.fg }};border:1px solid {{ f.bd }}">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px">
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="8">
+<a href="{{ c.url }}" target="_blank" rel="noopener" data-reveal="1" onMouseEnter="{{ c.enter }}" onMouseLeave="{{ c.leave }}" style="display:flex;flex-direction:column;gap:14px;min-height:230px;padding:22px 22px 20px;border-radius:16px;background:rgba(14,14,14,.66);border:1px solid rgba(244,243,240,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f4f3f0;transition:border-color .3s,transform .4s cubic-bezier(.16,1,.3,1)" style-hover="border-color:rgba(255,106,61,.55);color:#f4f3f0;transform:translateY(-3px)">
+<div style="display:flex;justify-content:space-between;gap:12px;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86"><span>{{ c.kind }}</span><span>{{ c.starTxt }}</span></div>
+<h3 style="margin:0;font:600 clamp(24px,2vw,30px)/1 'Familjen Grotesk';letter-spacing:-.035em;overflow-wrap:anywhere">{{ c.name }}</h3>
+<p style="margin:0;font:400 14px/1.5 'Familjen Grotesk';color:#a9a6a0;text-wrap:pretty">{{ c.line }}</p>
+<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;border-top:1px solid rgba(244,243,240,.08);font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86"><span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:{{ c.dot }}"></span>{{ c.lang }}</span><span>{{ c.updTxt }}</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section data-screen-label="Archive" style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">03 — Full archive · {{ archCount }}</span>
+<input value="{{ q }}" onInput="{{ onQ }}" placeholder="Search repos…" aria-label="Search repositories" style="font:400 13px/1 'Geist Mono',monospace;background:rgba(14,14,14,.7);color:#f4f3f0;border:1px solid rgba(244,243,240,.18);border-radius:999px;padding:11px 16px;min-width:min(280px,100%);outline:none" style-focus="border-color:#ff6a3d">
+</div>
+<div style="display:flex;flex-direction:column;border-bottom:1px solid rgba(244,243,240,.1)">
+<sc-for list="{{ archive }}" as="r" hint-placeholder-count="10">
+<a href="{{ r.url }}" target="_blank" rel="noopener" data-arow="1" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 210px;gap:4px 20px;align-items:baseline;padding:13px 0;border-top:1px solid rgba(244,243,240,.08);background:rgba(5,5,5,.55)" style-hover="color:#ff6a3d">
+<span style="font:500 16px/1.3 'Familjen Grotesk';letter-spacing:-.01em;overflow-wrap:anywhere">{{ r.name }}</span>
+<span style="font:400 13px/1.45 'Familjen Grotesk';color:#8e8b86;min-width:0">{{ r.desc }}</span>
+<span data-ameta="1" style="font:400 10px/1.3 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86;text-align:right">{{ r.meta }}</span>
+</a>
+</sc-for>
+</div>
+<sc-if value="{{ archMore }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ showAll }}" style="align-self:flex-start;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#f4f3f0;border:1px solid rgba(244,243,240,.24);border-radius:999px;padding:12px 18px;cursor:pointer" style-hover="border-color:#ff6a3d;color:#ff6a3d">Show all {{ archTotal }} →</button>
+</sc-if>
+<sc-if value="{{ archErr }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font:400 14px/1.5 'Familjen Grotesk';color:#a9a6a0">The live archive couldn't load right now. Everything is on <a href="https://github.com/Vatsa10?tab=repositories" target="_blank" rel="noopener" style="color:#f4f3f0;border-bottom:1px solid rgba(244,243,240,.3)">github.com/Vatsa10</a>.</p>
+</sc-if>
+</section>
+
+<footer style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:28px;border-top:1px solid rgba(244,243,240,.12);font:400 10px/1.6 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">
+<a href="index.html" style="color:#f4f3f0">← Back to portfolio</a>
+<a href="mailto:vatsajoshi2@gmail.com" style="color:#f4f3f0">vatsajoshi2@gmail.com</a>
+<span>Stars and dates update live from GitHub</span>
+</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { filter: 'All', q: '', showAll: false, live: null, err: false, hover: -1 };
+  rootRef = React.createRef(); canvasRef = React.createRef();
+  LANG = { Python: '#7aa7ff', Rust: '#ff8a5c', TypeScript: '#5fb3ff', JavaScript: '#f1d55c', Markdown: '#b9b6b0', Shell: '#8be28b' };
+  FLAG = [
+    { repo: 'autoslm', kind: 'Paper re-implementation', lang: 'Python', line: 'An open-source Pioneer Agent: a closed loop that keeps improving small language models in production.',
+      points: ['From-scratch build of arXiv:2604.09791, swapping the proprietary Tinker SDK for HF peft + trl.', 'Monte-Carlo graph search over training pipelines: expand, fuse, prune, roll back.', 'Data curation with hard negatives, replay sampling and teacher chain-of-thought.', 'Eval-gated promotion: EM, token-F1, ROUGE, pass@1 and LLM-as-judge.'],
+      stack: 'Python · peft · trl · LiteLLM (Claude / Gemini / OpenAI / DeepSeek / local) · Typer',
+      tree: 'autoslm/\n├─ orchestrator.py   # agent loop + tool use\n├─ search/\n│  ├─ mcgs.py        # UCT · expand/fuse/prune\n│  └─ expand.py      # LLM-driven operators\n├─ data/\n│  ├─ curate.py\n│  └─ hard_negatives.py\n├─ train/lora_sft.py  # 4/8-bit, tier-aware\n├─ eval/harness.py    # E + R gating\n└─ traces/schema.sql' },
+    { repo: 'Meta-Harness', kind: 'Research system', lang: 'Python', line: 'Searches over the code around a fixed model: what it stores, retrieves and shows at each step.',
+      points: ['A coding-agent proposer reads every prior candidate\u2019s source, scores and traces, then writes new ones.', 'Pareto frontier over accuracy vs context tokens, scored once on a held-out split.', 'Sandboxed validation with timeouts, so an LLM-written while True can\u2019t hang the search.', 'Disk cache so repeats and re-runs don\u2019t re-bill.'],
+      stack: 'Python · coding-agent proposer (Claude Code or API-only) · subprocess sandbox',
+      tree: 'meta_harness/\n├─ core.py            # outer loop · Pareto\n├─ sandbox.py         # timeout validation\n├─ agent_proposer.py  # proposer + ablation\n└─ cache.py           # no double billing\ntools/\n└─ llm_proposer.py    # API-key-only mode\ndocs/\n└─ using-with-coding-agents.md' },
+    { repo: 'tally-agent', kind: 'Agent · human-in-the-loop', lang: 'Python', line: 'Agentic bookkeeping for TallyPrime. Nothing posts unless a person approves it.',
+      points: ['Every figure comes from a tool call against Tally, never from model memory.', 'Drafts vouchers with GST split from party state; WhatsApp invoice photos become validated drafts.', 'Reconciles bank statements and GSTR-2B against the books, with a CSV.', 'Served over MCP: reads run, writes return an approval ticket.'],
+      stack: 'Python · Tally XML-over-HTTP · WhatsApp Cloud API · MCP (stdio + http) · Docker',
+      tree: 'Ask      → tool call → Tally\nDraft    → validate vs masters\n         → approval queue\n         → ledger-impact diff\n         → exact XML preview\nApprove  → post to Tally\nMCP      → reads run\n         → writes = ticket' }
+  ];
+  CARDS = [
+    { repo: 'Vayu', cat: 'Agents', kind: 'Product · agents', lang: 'TypeScript', line: 'India-first content autopilot: agents plan around festivals, make Reels in Hindi, English and regional languages, and publish everywhere.' },
+    { repo: 'expense-agent', cat: 'Agents', kind: 'Agent · local', lang: 'Python', line: 'Pulls your own order history from Blinkit, Zepto, Swiggy and Zomato. The agent finds each site\u2019s API at runtime and saves a reusable recipe.' },
+    { repo: 'Rustformer', cat: 'Research', kind: 'From scratch', lang: 'Rust', line: '\u201cAttention Is All You Need\u201d implemented end to end in Rust on Candle: attention, encoder, decoder, training loop.' },
+    { repo: 'Booky', cat: 'Agents', kind: 'Multi-agent', lang: 'Python', line: 'Multi-agent appointment booking.' },
+    { repo: 'claude-multimodel', cat: 'Tools', kind: 'Dev tool', lang: 'TypeScript', line: 'Switch Claude Code between DeepSeek, Gemini, OpenAI, Groq and Anthropic. Install once, works in every project.' },
+    { repo: 'navis', cat: 'Tools', kind: 'Chrome extension', lang: 'JavaScript', line: 'A visual minimap sidebar for ChatGPT, Gemini and Claude. A GPS for long conversations.' },
+    { repo: 'soc2-skills', cat: 'Tools', kind: 'Agent skills', lang: 'Markdown', line: 'Six Claude Code and Codex skills to design, run and audit SOC 2 controls across all five Trust Services Criteria.' },
+    { repo: 'typesafe-computer-use-win', cat: 'Tools', kind: 'Computer use', lang: 'Rust', line: 'Type-safe computer use for Windows agents, written in Rust.' }
+  ];
+
+  componentDidMount() {
+    this.loadLive(); this.initField(); this.initReveal(); this.layoutRows();
+  }
+  componentWillUnmount() {
+    this.dead = true; cancelAnimationFrame(this.raf); removeEventListener('pointermove', this.onMove); removeEventListener('resize', this.onResize);
+    this.io && this.io.disconnect();
+  }
+  componentDidUpdate() { this.initReveal(); this.layoutRows(); }
+  layoutRows() {
+    const r = this.rootRef.current; if (!r) return; const n = innerWidth < 700;
+    r.querySelectorAll('[data-arow]').forEach(el => { el.style.gridTemplateColumns = n ? 'minmax(0,1fr) auto' : 'minmax(0,1.1fr) minmax(0,2fr) 210px'; const c = el.children; if (c[1]) { c[1].style.gridColumn = n ? '1 / -1' : ''; c[1].style.gridRow = n ? '2' : ''; } });
+  }
+
+  async loadLive() {
+    const KEY = 'vj-gh-repos-v1';
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 6 * 3600e3 && c.repos && c.repos.length) { this.setState({ live: c.repos }); return; } } catch (e) {}
+    try {
+      const pages = await Promise.all([1, 2].map(p => fetch('https://api.github.com/users/Vatsa10/repos?per_page=100&sort=pushed&page=' + p).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
+      const repos = pages.flat().map(r => ({ name: r.name, desc: r.description || '', lang: r.language || '', stars: r.stargazers_count | 0, pushed: r.pushed_at, fork: !!r.fork, url: r.html_url }));
+      if (!repos.length) throw new Error('empty');
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), repos })); } catch (e) {}
+      if (!this.dead) this.setState({ live: repos });
+    } catch (e) { console.warn('[vj] GitHub repos unavailable: ' + String(e && e.message)); if (!this.dead) this.setState({ err: true }); }
+  }
+
+  initReveal() {
+    if (!this.rootRef.current || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!this.io) this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const el = e.target; el.style.opacity = '1'; el.style.transform = 'none'; this.io.unobserve(el); } }), { threshold: .08 });
+    this.rootRef.current.querySelectorAll('[data-reveal]:not([data-rv])').forEach((el, i) => {
+      el.setAttribute('data-rv', '1');
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.style.opacity = '0'; el.style.transform = 'translateY(28px)';
+      el.style.transition = 'opacity .9s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1), border-color .3s';
+      this.io.observe(el);
+    });
+  }
+
+  initField() {
+    const cv = this.canvasRef.current; if (!cv) return;
+    const x = cv.getContext('2d'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const M = { x: -9999, y: -9999, tx: -9999, ty: -9999, s: 0 };
+    let W = 0, H = 0, dpr = 1, pts = [];
+    const build = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      if (!W || !H) return;
+      cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const g = W < 700 ? 26 : 30; pts = [];
+      for (let yy = g / 2; yy < H + g; yy += g) for (let xx = g / 2; xx < W + g; xx += g) pts.push({ x: xx, y: yy, dx: 0, dy: 0, vx: 0, vy: 0, r: Math.random() });
+    };
+    this.onMove = e => { M.tx = e.clientX; M.ty = e.clientY; };
+    this.onResize = () => { build(); this.layoutRows(); };
+    addEventListener('pointermove', this.onMove, { passive: true }); addEventListener('resize', this.onResize);
+    build();
+    let last = performance.now();
+    const loop = now => {
+      if (this.dead) return; this.raf = requestAnimationFrame(loop);
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!W) { build(); return; }
+      const sp = Math.hypot(M.tx - M.x, M.ty - M.y);
+      M.x += (M.tx - M.x) * .2; M.y += (M.ty - M.y) * .2; M.s += ((reduced ? 0 : Math.min(1.6, .5 + sp * .02)) - M.s) * .08;
+      const hv = this.state.hover >= 0 ? 1 : 0, t = now / 1000;
+      x.clearRect(0, 0, W, H);
+      const R = 150 + hv * 60, R2 = R * R;
+      for (const p of pts) {
+        let ax = -p.dx * 9 - p.vx * 4.2, ay = -p.dy * 9 - p.vy * 4.2;
+        const ex = p.x + p.dx - M.x, ey = p.y + p.dy - M.y, d2 = ex * ex + ey * ey;
+        let near = 0;
+        if (d2 < R2 * 2.2) { const f = Math.exp(-d2 / R2) * M.s, L = Math.sqrt(d2) + 1; ax += (-ey / L * 260 + ex / L * 60) * f; ay += (ex / L * 260 + ey / L * 60) * f; near = Math.exp(-d2 / (R2 * .6)); }
+        p.vx += ax * dt; p.vy += ay * dt; p.dx += p.vx * dt; p.dy += p.vy * dt;
+        const tw = .1 + .06 * Math.sin(t * .8 + p.r * 20), a = Math.min(.9, tw + near * .7);
+        x.fillStyle = near > .12 ? `rgba(255,106,61,${a})` : `rgba(244,243,240,${a})`;
+        const s = 1 + near * 1.4; x.fillRect(p.x + p.dx - s / 2, p.y + p.dy - s / 2, s, s);
+      }
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  ago(iso) {
+    if (!iso) return '—';
+    const d = (Date.now() - new Date(iso).getTime()) / 864e5;
+    if (d < 1) return 'today'; if (d < 2) return 'yesterday'; if (d < 30) return Math.floor(d) + 'd ago'; if (d < 365) return Math.floor(d / 30) + 'mo ago'; return Math.floor(d / 365) + 'y ago';
+  }
+
+  renderVals() {
+    const live = this.state.live || [], byName = {}; live.forEach(r => { byName[r.name.toLowerCase()] = r; });
+    const merge = (p, i) => {
+      const L = byName[p.repo.toLowerCase()] || {};
+      return { ...p, name: p.repo, url: L.url || 'https://github.com/Vatsa10/' + p.repo, lang: L.lang || p.lang, stars: L.stars != null ? L.stars : '—', updated: L.pushed ? this.ago(L.pushed) : '',
+        dot: this.LANG[L.lang || p.lang] || '#8e8b86', starTxt: L.stars != null ? '★ ' + L.stars : '', updTxt: L.pushed ? this.ago(L.pushed) + ' ↗' : '↗', enter: () => this.setState({ hover: i }), leave: () => this.setState({ hover: -1 }) };
+    };
+    const flagships = this.FLAG.map((p, i) => ({ ...merge(p, i), n: String(i + 1).padStart(2, '0') }));
+    const F = this.state.filter, cards = this.CARDS.map((c, i) => merge(c, 10 + i)).filter(c => F === 'All' || (F === 'Rust' ? c.lang === 'Rust' : c.cat === F));
+    const filters = ['All', 'Agents', 'Research', 'Tools', 'Rust'].map(l => ({ label: l, pick: () => this.setState({ filter: l }), bg: l === F ? '#f4f3f0' : 'transparent', fg: l === F ? '#050505' : '#c9c6c0', bd: l === F ? '#f4f3f0' : 'rgba(244,243,240,.2)' }));
+    const picked = new Set([...this.FLAG, ...this.CARDS].map(p => p.repo.toLowerCase()));
+    const q = this.state.q.trim().toLowerCase();
+    const rest = live.filter(r => !picked.has(r.name.toLowerCase()) && r.name !== 'Vatsa10' && (!q || (r.name + ' ' + r.desc + ' ' + r.lang).toLowerCase().includes(q)));
+    const shown = this.state.showAll || q ? rest : rest.slice(0, 12);
+    const own = live.filter(r => !r.fork), langs = new Set(own.map(r => r.lang).filter(Boolean));
+    const newest = live.reduce((a, r) => (!a || r.pushed > a ? r.pushed : a), null);
+    return {
+      rootRef: this.rootRef, canvasRef: this.canvasRef,
+      flagships, cards, filters,
+      statRepos: live.length ? String(live.length) : '121', statLangs: live.length ? String(langs.size) : '—', statPushed: newest ? this.ago(newest) : '—',
+      q: this.state.q, onQ: e => this.setState({ q: e.target.value }),
+      archive: shown.map(r => ({ name: r.name, desc: r.desc || (r.fork ? 'Fork' : '—'), url: r.url, meta: [r.lang, r.stars ? '★ ' + r.stars : '', this.ago(r.pushed)].filter(Boolean).join(' · ') })),
+      archCount: live.length ? rest.length + (q ? ' matches' : ' more') : 'loading',
+      archMore: !this.state.showAll && !q && rest.length > 12, archTotal: rest.length, showAll: () => this.setState({ showAll: true }),
+      archErr: this.state.err && !live.length
+    };
+  }
+}
+</script>
+</body>
+</html>

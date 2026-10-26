@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<title>Vatsa Joshi — AI/ML engineer</title>
+<meta name="description" content="Vatsa Joshi — AI/ML engineer: production LLMs, vision, agents.">
+<style>
+html,body{margin:0;background:#050505;color:#f4f3f0;font-family:'Familjen Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a:hover{color:#ff6a3d}
+::selection{background:rgba(255,106,61,.4);color:#f4f3f0}
+@media (pointer:fine){html.vj-c,html.vj-c *{cursor:none!important}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative">
+
+<canvas ref="{{ canvasRef }}" aria-hidden="true" style="position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:0;pointer-events:none;display:block;background:#050505"></canvas>
+
+<div data-labels="1" aria-hidden="true" style="position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden">
+<sc-for list="{{ ckpts }}" as="c" hint-placeholder-count="6">
+<div data-ck="{{ $index }}" style="position:absolute;left:0;top:0;opacity:0;display:flex;flex-direction:column;gap:5px;padding:12px 14px 13px;border-radius:12px;background:rgba(14,14,14,.66);border:1px solid rgba(244,243,240,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:216px;box-sizing:border-box;will-change:transform,opacity">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">{{ c.when }}</span>
+<span style="font:600 17px/1.1 'Familjen Grotesk';letter-spacing:-.02em">{{ c.org }}</span>
+<span style="font:400 12.5px/1.35 'Familjen Grotesk';color:#c9c6c0">{{ c.role }}</span>
+<span style="font:400 12px/1.4 'Familjen Grotesk';color:#8e8b86">{{ c.note }}</span>
+</div>
+</sc-for>
+</div>
+
+<div data-callouts="1" aria-hidden="true" style="position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0">
+<div data-cap="1" style="position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font:400 9.5px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86;white-space:nowrap;will-change:transform"><span style="width:14px;height:1px;background:#ff6a3d;display:block"></span>{{ orbCap }}</div>
+</div>
+<header data-hdr="1" style="position:fixed;top:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:20px clamp(16px,3vw,40px);pointer-events:none">
+<a href="#s0" onClick="{{ go0 }}" style="pointer-events:auto;justify-self:start;white-space:nowrap;display:flex;align-items:baseline;gap:12px;font:600 15px/1 'Familjen Grotesk';letter-spacing:-.01em">Vatsa Joshi<span data-sub="1" style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">AI/ML Engineer</span></a>
+<nav data-nav="1" style="pointer-events:auto;display:flex;gap:28px;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b9b6b0">
+<a href="#s1" onClick="{{ go1 }}">Work</a>
+<a href="#s2" onClick="{{ go2 }}">Approach</a>
+<a href="#s3" onClick="{{ go3 }}">Experience</a>
+<a href="#commits" onClick="{{ go4 }}">Open source</a>
+<a href="projects.html">Projects</a>
+<a href="#s5" onClick="{{ go5 }}">Contact</a>
+</nav>
+<div style="pointer-events:auto;justify-self:end;display:flex;gap:8px;align-items:center">
+<a data-res="1" href="assets/Vatsa_Joshi_Resume.pdf" download="Vatsa_Joshi_Resume.pdf" style="white-space:nowrap;flex-shrink:0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(244,243,240,.22);border-radius:999px;padding:10px 14px" style-hover="border-color:#ff6a3d;color:#ff6a3d">Résumé ↓</a>
+<button data-mbtn="1" onClick="{{ toggleMenu }}" aria-label="Open menu" aria-expanded="false" style="white-space:nowrap;flex-shrink:0;display:none;align-items:center;gap:10px;height:44px;padding:0 16px 0 18px;border-radius:999px;border:1px solid rgba(244,243,240,.22);background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f4f3f0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><span data-mlab="1">Menu</span><span style="position:relative;width:14px;height:8px;display:block"><span data-mb1="1" style="position:absolute;left:0;top:0;width:14px;height:1px;background:#f4f3f0;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)"></span><span data-mb2="1" style="position:absolute;left:0;bottom:0;width:14px;height:1px;background:#ff6a3d;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)"></span></span></button>
+</div>
+</header>
+<div data-menu="1" role="dialog" aria-modal="true" aria-label="Menu" style="position:fixed;inset:0;z-index:29;display:none;flex-direction:column;justify-content:space-between;gap:24px;padding:96px 20px 28px;background:#070707;clip-path:circle(0px at calc(100% - 52px) 42px);transition:clip-path .85s cubic-bezier(.76,0,.24,1);overflow-y:auto">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 85% 10%,rgba(255,106,61,.14),rgba(255,106,61,0) 70%)"></div>
+<nav style="position:relative;display:flex;flex-direction:column;border-bottom:1px solid rgba(244,243,240,.1)">
+<a href="#s1" onClick="{{ mgo1 }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">01</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Work</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+<a href="#s2" onClick="{{ mgo2 }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">02</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Approach</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+<a href="#s3" onClick="{{ mgo3 }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">03</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Experience</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+<a href="#commits" onClick="{{ mgo4 }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">04</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Open source</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+<a href="projects.html" onClick="{{ mclose }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">05</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Projects</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+<a href="#s5" onClick="{{ mgo5 }}" data-mi="1" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)"><span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;color:#ff6a3d">06</span><span style="font:600 clamp(40px,12vw,64px)/.92 'Familjen Grotesk';letter-spacing:-.05em">Contact</span><span style="font:400 14px/1 'Geist Mono',monospace;color:#8e8b86">→</span></a>
+</nav>
+<div data-mi="1" style="position:relative;display:flex;flex-direction:column;gap:18px;opacity:0;transform:translateY(40px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)">
+<a href="mailto:vatsajoshi2@gmail.com" style="font:500 20px/1.2 'Familjen Grotesk';letter-spacing:-.02em;color:#f4f3f0">vatsajoshi2@gmail.com ↗</a>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<a href="assets/Vatsa_Joshi_Resume.pdf" download="Vatsa_Joshi_Resume.pdf" style="display:flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;background:#f4f3f0;color:#050505;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase">Résumé ↓</a>
+<a href="https://github.com/Vatsa10" target="_blank" rel="noopener" style="display:flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,243,240,.22);color:#f4f3f0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase">GitHub ↗</a>
+<a href="https://www.linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener" style="display:flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,243,240,.22);color:#f4f3f0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase">LinkedIn ↗</a>
+</div>
+<div style="display:flex;justify-content:space-between;gap:12px;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86"><span>Bengaluru · {{ time }} IST</span><span style="display:flex;align-items:center;gap:7px"><span style="width:6px;height:6px;border-radius:50%;background:#ff6a3d;display:block"></span>Let’s connect</span></div>
+</div>
+</div>
+
+<div aria-hidden="true" style="position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-between;gap:16px;padding:18px clamp(16px,3vw,40px);font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86;pointer-events:none;font-variant-numeric:tabular-nums">
+<span data-ro="1">webgl2 · loading</span>
+<span data-si="1">01 / 07 · Name</span>
+</div>
+
+<sc-if value="{{ notCase }}" hint-placeholder-val="{{ true }}">
+<main style="position:relative;z-index:3">
+
+<section id="s0" data-scene="0" data-screen-label="00 Hero" style="height:180vh;position:relative">
+<div data-ov="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(16px,3vh,32px);pointer-events:none">
+<h1 data-name="1" style="margin:0 0 0 -.05em;font:600 clamp(72px,15.6vw,300px)/.84 'Familjen Grotesk';letter-spacing:-.055em;display:flex;flex-wrap:wrap;column-gap:.18em;color:#f4f3f0;pointer-events:auto">
+<span data-w="1" style="display:block">Vatsa</span>
+<span data-w="1" style="display:block">Joshi</span>
+</h1>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(244,243,240,.14)">
+<p data-pos="1" style="margin:0;font:400 clamp(20px,2vw,30px)/1.15 'Familjen Grotesk';letter-spacing:-.02em;max-width:26ch">AI/ML engineer — production LLMs, vision, agents.</p>
+<div style="display:flex;gap:28px;font:400 10px/1.5 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86;flex-wrap:wrap"><span>Bengaluru · {{ time }} IST</span><span>Now · 2× Founding AI Engineer · Founding Engineer</span><span>{{ ghLine }}</span><span style="color:#f4f3f0;display:flex;align-items:center;gap:10px">Scroll<span style="position:relative;width:1px;height:28px;background:rgba(244,243,240,.18);overflow:hidden;display:block"><span data-cue="1" style="position:absolute;left:0;top:0;width:1px;height:10px;background:#ff6a3d;display:block"></span></span></span></div>
+</div>
+</div>
+</section>
+
+<section id="s1" data-scene="1" data-screen-label="01 Work" style="height:420vh;position:relative">
+<div data-ov="1" data-mob-end="1" data-scrim="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;justify-content:center;gap:22px;pointer-events:none">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">01 — Selected work · <span data-wc="1" style="color:#f4f3f0">01</span> / 04</span>
+<h2 style="margin:0;font:500 clamp(34px,3.8vw,62px)/.95 'Familjen Grotesk';letter-spacing:-.045em;max-width:14ch">Four systems, all in production.</h2>
+<div data-int="1" style="display:flex;flex-direction:column;max-width:640px;border-bottom:1px solid rgba(244,243,240,.12)">
+<sc-for list="{{ work }}" as="w" hint-placeholder-count="4">
+<a href="#/work/{{ w.slug }}" data-row="{{ $index }}" onClick="{{ w.open }}" onMouseEnter="{{ w.enter }}" onMouseLeave="{{ w.leave }}" style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid rgba(244,243,240,.12);transition:opacity .4s;position:relative" style-hover="color:#f4f3f0">
+<span style="font:400 10px 'Geist Mono',monospace;color:#8e8b86">{{ w.n }}</span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font:500 clamp(19px,1.7vw,25px)/1.1 'Familjen Grotesk';letter-spacing:-.02em">{{ w.title }} <span style="font:400 10px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">· {{ w.org }}</span></span><span data-desc="1" style="font:400 13px/1.4 'Familjen Grotesk';color:#a9a6a0">{{ w.line }}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right"><span style="font:500 clamp(24px,2.2vw,34px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ w.mv }}</span><span data-ml="1" style="font:400 10px/1.2 'Geist Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:#8e8b86;max-width:16ch">{{ w.ml }}</span></span><span data-prog="1" style="position:absolute;left:0;right:0;top:-1px;height:1px;background:#ff6a3d;transform-origin:left;transform:scaleX(0)"></span>
+</a>
+</sc-for>
+</div>
+<div data-int="1" style="display:flex;gap:6px 18px;flex-wrap:wrap;font:400 10px/1.5 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86;max-width:640px">
+<span>Also:</span>
+<a href="projects.html" style="color:#f4f3f0">All open-source projects →</a>
+<a href="https://github.com/Vatsa10/Rustformer" target="_blank" rel="noopener" style="color:#c9c6c0">Rustformer ↗</a>
+<a href="https://doi.org/10.1109/CCIC68129.2026.11486188" target="_blank" rel="noopener" style="color:#c9c6c0">IEEE · Deepfake detection ↗</a>
+</div>
+</div>
+</section>
+
+<section id="s2" data-scene="2" data-screen-label="02 Approach" style="height:210vh;position:relative">
+<div data-ov="1" data-mob-end="1" data-scrim="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;justify-content:center;gap:26px;pointer-events:none">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">02 — Approach</span>
+<p style="margin:0;font:400 clamp(26px,2.9vw,46px)/1.08 'Familjen Grotesk';letter-spacing:-.035em;max-width:19ch;text-wrap:pretty">I build the parts of an LLM system nobody demos: the evals, the grounding, the cost model.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px;max-width:640px;padding-top:22px;border-top:1px solid rgba(244,243,240,.12)">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 17px/1.1 'Familjen Grotesk';letter-spacing:-.01em">Ground everything</span><span style="font:400 13px/1.45 'Familjen Grotesk';color:#a9a6a0">Every number and citation traces to a tool output or a source, or it's dropped.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 17px/1.1 'Familjen Grotesk';letter-spacing:-.01em">Gate on evals</span><span style="font:400 13px/1.45 'Familjen Grotesk';color:#a9a6a0">Regression gates, LLM-as-judge and red-teaming run before anything ships.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 17px/1.1 'Familjen Grotesk';letter-spacing:-.01em">Engineer the cost</span><span style="font:400 13px/1.45 'Familjen Grotesk';color:#a9a6a0">25× cheaper extraction, 15 paise per agent query. Cost is a design input.</span></div>
+</div>
+</div>
+</section>
+
+<section id="s3" data-scene="3" data-screen-label="03 Experience" style="height:330vh;position:relative">
+<div data-ov="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:104px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;pointer-events:none">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">03 — Experience</span>
+<h2 style="margin:0;font:500 clamp(34px,4.2vw,68px)/.95 'Familjen Grotesk';letter-spacing:-.045em">Every checkpoint, saved.</h2>
+<span style="font:400 13px/1.4 'Familjen Grotesk';color:#a9a6a0">Six roles, Jun 2025 → now. Keep scrolling along the helix.</span>
+</div>
+</section>
+
+<section id="commits" data-scene="4" data-screen-label="04 Open source" style="height:280vh;position:relative">
+<div data-ov="1" data-scrim="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;pointer-events:none">
+<div data-osgrid="1" style="display:grid;grid-template-columns:minmax(0,640px) minmax(0,440px);justify-content:space-between;align-items:end;gap:40px 64px">
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">04 — Open source · live from GitHub</span>
+<h2 style="margin:0;font:500 clamp(32px,3.8vw,62px)/.95 'Familjen Grotesk';letter-spacing:-.045em;max-width:16ch">{{ ghHead }}</h2>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:640px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(22px,2.2vw,34px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ ghActive }}</span><span style="font:400 10px/1.3 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#8e8b86">active days</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(22px,2.2vw,34px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ ghLongest }}</span><span style="font:400 10px/1.3 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#8e8b86">longest streak</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(22px,2.2vw,34px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ osRepos }}</span><span style="font:400 10px/1.3 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#8e8b86">public repos</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 clamp(22px,2.2vw,34px)/1 'Familjen Grotesk';letter-spacing:-.04em">{{ osLangs }}</span><span style="font:400 10px/1.3 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#8e8b86">languages</span></div>
+</div>
+<div data-int="1" role="img" aria-label="{{ ghAria }}" style="display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;max-width:640px;width:100%">
+<sc-for list="{{ ghCells }}" as="c" hint-placeholder-count="0"><span title="{{ c.t }}" style="aspect-ratio:1;border-radius:1.5px;background:{{ c.bg }}"></span></sc-for>
+</div>
+<div data-int="1" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:640px;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86"><span>{{ ghRange }}</span><a href="https://github.com/Vatsa10" target="_blank" rel="noopener" style="color:#f4f3f0">github.com/Vatsa10 ↗</a></div>
+</div>
+<div data-int="1" data-osr="1" style="display:flex;flex-direction:column;gap:22px;min-width:0;pointer-events:auto">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">Languages · by repo</span>
+<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;background:rgba(244,243,240,.06)">
+<sc-for list="{{ osLangBar }}" as="l" hint-placeholder-count="0"><span title="{{ l.t }}" style="height:100%;flex:{{ l.f }};background:{{ l.c }};display:block"></span></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px">
+<sc-for list="{{ osLangBar }}" as="l" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:7px;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#b9b6b0"><span style="width:7px;height:7px;border-radius:50%;background:{{ l.c }};display:block"></span>{{ l.name }} {{ l.pct }}</span></sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86"><span>Recently shipped</span><a href="projects.html" style="color:#f4f3f0">All projects →</a></div>
+<sc-for list="{{ osRecent }}" as="r" hint-placeholder-count="4">
+<a href="{{ r.url }}" target="_blank" rel="noopener" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(244,243,240,.1);color:#f4f3f0" style-hover="color:#ff6a3d">
+<span style="font:500 clamp(17px,1.4vw,21px)/1.15 'Familjen Grotesk';letter-spacing:-.02em;overflow-wrap:anywhere">{{ r.name }}</span>
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#8e8b86;white-space:nowrap">{{ r.meta }}</span>
+<span style="grid-column:1 / -1;font:400 13px/1.45 'Familjen Grotesk';color:#a9a6a0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ r.desc }}</span>
+</a>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="s4" data-scene="5" data-screen-label="05 Break it" style="height:250vh;position:relative">
+<div data-ov="1" data-scrim="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;justify-content:flex-end;gap:20px;pointer-events:none">
+<sc-if value="{{ notShattered }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:18px;max-width:480px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">05 — Adversarial eval</span>
+<h2 style="margin:0;font:500 clamp(38px,4.6vw,76px)/.92 'Familjen Grotesk';letter-spacing:-.045em">Crank the learning rate.</h2>
+<p style="margin:0;font:400 15px/1.5 'Familjen Grotesk';color:#a9a6a0;max-width:38ch">Press and hold anywhere. Push the optimiser until training diverges and the model leaks its training data, which is my résumé.</p>
+<div style="height:2px;max-width:320px;background:rgba(244,243,240,.12);border-radius:2px;overflow:hidden"><div data-charge="1" style="height:2px;background:#ff6a3d;transform-origin:left;transform:scaleX(0)"></div></div>
+<button data-int="1" onClick="{{ shatter }}" style="align-self:flex-start;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#f4f3f0;border:1px solid rgba(244,243,240,.24);border-radius:999px;padding:12px 16px" style-hover="border-color:#ff6a3d;color:#ff6a3d">Skip, show résumé →</button>
+</div>
+</sc-if>
+<sc-if value="{{ shattered }}" hint-placeholder-val="{{ false }}">
+<div data-int="1" style="align-self:flex-end;width:min(540px,100%);max-height:calc(100dvh - 170px);overflow:auto;background:rgba(14,14,14,.74);border:1px solid rgba(244,243,240,.12);border-radius:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(244,243,240,.1);font:400 10px 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6a3d"><span>Diverged · training data leaked</span><span style="color:#8e8b86">v2026.10</span></div>
+<div style="padding:20px 20px 10px;display:flex;flex-direction:column;gap:6px"><span style="font:600 32px/1 'Familjen Grotesk';letter-spacing:-.04em">Vatsa Joshi</span><span style="font:400 13px 'Familjen Grotesk';color:#a9a6a0">AI Engineer · Multi-Agent Systems · Production LLM Platforms</span></div>
+<sc-for list="{{ roles }}" as="r" hint-placeholder-count="6">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 20px;border-top:1px solid rgba(244,243,240,.07);font:400 13px/1.4 'Familjen Grotesk'"><span><span style="font-weight:600">{{ r.org }}</span> <span style="color:#a9a6a0">· {{ r.role }}</span></span><span style="font:400 10px 'Geist Mono',monospace;color:#8e8b86;white-space:nowrap">{{ r.when }}</span></div>
+</sc-for>
+<div style="padding:14px 20px;border-top:1px solid rgba(244,243,240,.1);font:400 12px/1.6 'Familjen Grotesk';color:#a9a6a0"><span style="color:#f4f3f0">Agents</span> OpenAI Agents SDK, LangGraph, BAML, CrewAI, FastMCP · <span style="color:#f4f3f0">LLM systems</span> Hybrid RAG, GraphRAG, evals, guardrails · <span style="color:#f4f3f0">Training</span> PyTorch, PEFT/TRL, LoRA/QLoRA, Unsloth, DeepSpeed ZeRO · <span style="color:#f4f3f0">Infra</span> Python, TypeScript, Rust, FastAPI, Next.js, Postgres, OpenSearch, Qdrant, AWS</div>
+<div style="padding:12px 20px;border-top:1px solid rgba(244,243,240,.07);font:400 12px/1.5 'Familjen Grotesk';color:#8e8b86">B.Tech CS, Navrachana University · IEEE Xplore: deepfake detection · 2nd place, Tinkerthon 3.0</div>
+<div style="display:flex;gap:8px;padding:14px 20px 20px;flex-wrap:wrap">
+<a href="assets/Vatsa_Joshi_Resume.pdf" download="Vatsa_Joshi_Resume.pdf" style="font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:#f4f3f0;color:#050505;border-radius:999px;padding:13px 18px" style-hover="background:#ff6a3d;color:#050505">Download PDF ↓</a>
+<button onClick="{{ rebuild }}" style="font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#f4f3f0;border:1px solid rgba(244,243,240,.24);border-radius:999px;padding:12px 18px" style-hover="border-color:#f4f3f0">Retrain ↺</button>
+</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section id="s5" data-scene="6" data-screen-label="06 Contact" style="height:170vh;position:relative">
+<div data-ov="1" style="position:sticky;top:0;height:100dvh;box-sizing:border-box;padding:96px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;text-align:center;pointer-events:none">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">06 — Converged · loss 0.000</span>
+<h2 style="margin:0;font:500 clamp(26px,2.6vw,42px)/1 'Familjen Grotesk';letter-spacing:-.035em">Let's build what ships next.</h2>
+<a data-mail="1" data-int="1" href="mailto:vatsajoshi2@gmail.com" style="font:600 clamp(30px,6.4vw,112px)/1 'Familjen Grotesk';letter-spacing:-.045em;color:#f4f3f0;padding:10px 0"><span data-w="1" style="display:block">vatsajoshi2@gmail.com</span></a>
+<div data-int="1" style="display:flex;gap:22px;flex-wrap:wrap;justify-content:center;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#b9b6b0">
+<a href="mailto:vatsajoshi2@gmail.com">Email ↗</a>
+<a href="https://www.linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener">LinkedIn ↗</a>
+<a href="https://github.com/Vatsa10" target="_blank" rel="noopener">GitHub ↗</a>
+<a href="https://x.com/Vatsa404" target="_blank" rel="noopener">X ↗</a>
+</div>
+</div>
+</section>
+
+<footer id="built" style="position:relative;padding:56px clamp(16px,3vw,40px) 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;border-top:1px solid rgba(244,243,240,.1);background:rgba(5,5,5,.7)">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:560px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6a3d">How this was built</span>
+<p style="margin:0;font:400 14px/1.6 'Familjen Grotesk';color:#a9a6a0;text-wrap:pretty">Up to 1,048,576 particles, simulated on the GPU every frame in hand-written WebGL2, with no 3D library. Position and velocity live in float textures that ping-pong between frames. Seven target shapes are computed in the shader, including a 3D bar field built from the live GitHub contribution calendar from each particle's ID; the name and email are sampled from the live DOM text, so they line up exactly. Scroll progress chooses the shape, the cursor adds a screen-space vortex, and the particle count adapts when a frame takes over 20ms. Additive HDR, bloom, depth-of-field point sizing and grain finish it.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;justify-content:flex-end;font:400 10px/1.6 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#8e8b86">
+<span>View source: it's one file, shaders included.</span>
+<span>© 2026 Vatsa Joshi · Bengaluru</span>
+</div>
+</footer>
+</main>
+</sc-if>
+
+<sc-if value="{{ inCase }}" hint-placeholder-val="{{ false }}">
+<article data-case="1" data-screen-label="Case study" style="position:relative;z-index:3;min-height:100vh;box-sizing:border-box;padding:132px clamp(20px,4vw,56px) 110px;display:flex;flex-direction:column;gap:44px;max-width:700px">
+<button onClick="{{ closeCase }}" style="align-self:flex-start;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#f4f3f0;border:1px solid rgba(244,243,240,.24);border-radius:999px;padding:11px 16px" style-hover="border-color:#ff6a3d;color:#ff6a3d">← All work</button>
+<div style="display:flex;flex-direction:column;gap:16px">
+<span style="font:400 10px/1.4 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">Case {{ cs.n }} / 04 · {{ cs.org }} · {{ cs.when }}</span>
+<h1 style="margin:0;font:600 clamp(48px,6.4vw,108px)/.88 'Familjen Grotesk';letter-spacing:-.05em">{{ cs.title }}</h1>
+<p style="margin:0;font:400 clamp(19px,1.7vw,24px)/1.3 'Familjen Grotesk';letter-spacing:-.015em;color:#c9c6c0;max-width:34ch">{{ cs.line }}</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:20px;padding:22px 0;border-top:1px solid rgba(244,243,240,.14);border-bottom:1px solid rgba(244,243,240,.14)">
+<sc-for list="{{ cs.metrics }}" as="m" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 clamp(30px,3.4vw,52px)/.9 'Familjen Grotesk';letter-spacing:-.045em">{{ m.v }}</span><span style="font:400 10px/1.35 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#8e8b86">{{ m.l }}</span></div>
+</sc-for>
+</div>
+<section style="display:flex;flex-direction:column;gap:12px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6a3d">Problem</span>
+<p style="margin:0;font:400 17px/1.55 'Familjen Grotesk';color:#d6d3cd;text-wrap:pretty">{{ cs.problem }}</p>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6a3d">Architecture</span>
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ cs.steps }}" as="s" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid rgba(244,243,240,.1)"><span style="font:400 11px/1.6 'Geist Mono',monospace;color:#8e8b86">{{ s.n }}</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:500 17px/1.25 'Familjen Grotesk'">{{ s.t }}</span><span style="font:400 14px/1.5 'Familjen Grotesk';color:#a9a6a0">{{ s.d }}</span></span></div>
+</sc-for>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6a3d">Results</span>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ cs.results }}" as="r" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:16px minmax(0,1fr);gap:12px;font:400 16px/1.5 'Familjen Grotesk';color:#d6d3cd"><span style="color:#ff6a3d">→</span><span>{{ r }}</span></div>
+</sc-for>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:10px">
+<span style="font:400 10px/1 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8e8b86">Stack</span>
+<span style="font:400 12px/1.6 'Geist Mono',monospace;letter-spacing:.02em;color:#c9c6c0">{{ cs.stack }}</span>
+</section>
+<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;border-top:1px solid rgba(244,243,240,.14)">
+<button onClick="{{ closeCase }}" style="font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#f4f3f0;border:1px solid rgba(244,243,240,.24);border-radius:999px;padding:11px 16px" style-hover="border-color:#ff6a3d;color:#ff6a3d">← All work</button>
+<a href="#/work/{{ cs.nextSlug }}" onClick="{{ nextCase }}" style="font:500 18px/1.2 'Familjen Grotesk';letter-spacing:-.01em" style-hover="color:#ff6a3d">Next: {{ cs.nextTitle }} →</a>
+</div>
+</article>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#ff6a3d&quot;,&quot;#7cc4ff&quot;,&quot;#b69cff&quot;,&quot;#7dffc4&quot;],&quot;default&quot;:&quot;#ff6a3d&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;swirl&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  state = { shattered: false, time: '', route: -1 };
+  rootRef = React.createRef(); canvasRef = React.createRef();
+  mouse = { x: 0, y: 0, nx: 0, ny: 0, has: false, down: false, last: 0 };
+  NAMES = ['Name', 'Work', 'Approach', 'Experience', 'Open source', 'Break it', 'Contact'];
+  FORM = [0, 1, 2, 3, 6, 4, 5];
+  fov = 35 * Math.PI / 180;
+  charge = 0; div = 0; burst = 0; glyph = 0; hover = -1; swirl = 0; px = 0; py = 0; cnx = 0; cny = 0; pmx = 0; pmy = 0; vel = 0; lastY = 0;
+  CASES = [
+    { slug: 'bharatlaw', glyph: 0, title: 'BharatLaw extraction', org: 'Promact · BharatLaw.ai', when: 'Jan – May 2026', line: 'Collapsed a 7-stage LLM pipeline into 2 calls across 8M Indian court judgments.', mv: '25×', ml: 'cheaper per document',
+      metrics: [{ v: '25×', l: 'cheaper per document' }, { v: '96%', l: 'document-level zero-failure' }, { v: '8M', l: 'judgments processed' }],
+      problem: 'BharatLaw.ai needed structured fields pulled from 8 million court judgments. The existing 7-stage LLM pipeline cost about ₹1 per document, and extraction could return fields that never appeared in the source.',
+      steps: [{ t: 'Judgment corpus', d: '8M documents in, one structured record per judgment out.' }, { t: 'Two LLM calls', d: 'The 7-stage chain collapsed into 2 calls.' }, { t: 'Database grounding', d: 'Extracted fields are checked against the database, eliminating hallucinated values.' }, { t: 'Eval gate', d: 'Document-level zero-failure measured on a 4M-row eval set.' }],
+      results: ['₹1 → ~4 paisa per document: 25× cheaper at 8M-document scale.', '96% of documents extracted with zero field failures on a 4M-row eval set.', 'Feeds multi-agent legal systems (drafting, judge profiling, litigation strategy) used by 50–60 law firms.'],
+      stack: 'LLM extraction · DB-grounded validation · eval harness · multi-agent systems' },
+    { slug: 'vera', glyph: 1, title: 'Vera', org: 'Optivus · Veritas', when: 'Jun 2026 – now', line: 'A tool-calling agent that checks every number it states against live data.', mv: '15p', ml: 'per query',
+      metrics: [{ v: '~15p', l: 'per query' }, { v: '0', l: 'ungrounded answers in 48 routing tests' }, { v: '2,000', l: 'Veritas users' }],
+      problem: 'Veritas customers ask questions across SEO, AEO and Local data, in English and Hinglish. An agent that guesses a number is worse than no agent, and multi-step actions need sign-off before they cost money.',
+      steps: [{ t: 'Route', d: 'Queries route to live SEO, AEO and Local data tools (OpenAI Agents SDK).' }, { t: 'Verify', d: 'Every stated number is checked against tool outputs before it is shown.' }, { t: 'Plan card', d: 'Multi-step requests compile into one human-approval card with upfront cost.' }, { t: 'Durable execution', d: 'MongoDB compare-and-set executor: idempotent steps, retries, stop and resume from the failed step.' }],
+      results: ['~15 paise per query, in English and Hinglish.', 'Releases gated by an eval harness: plan evals 15/15, 48 routing tests with 0 ungrounded answers.', 'Runs inside Veritas, a multi-tenant marketing SaaS with 2,000 users.'],
+      stack: 'OpenAI Agents SDK · Next.js · TypeScript · Node.js · MongoDB' },
+    { slug: 'minibooks', glyph: 2, title: 'Minibooks', org: 'Starborn', when: 'Jun 2026 – now', line: 'A multi-agent engine that writes cited 25–30 page books.', mv: '25–30', ml: 'page cited books',
+      metrics: [{ v: '25–30', l: 'pages per book' }, { v: '5', l: 'agent stages' }, { v: '0', l: 'untraceable citations kept' }],
+      problem: 'Starborn needed short, trustworthy books on behavioural science for parents. Single-pass LLM writing drifts, and invented citations break trust.',
+      steps: [{ t: 'Outline', d: 'Structure before prose.' }, { t: 'Research', d: 'Agents call search and claim-verification tools on their own.' }, { t: 'Writer ⇄ Critic', d: 'Draft, critique and revise in a loop.' }, { t: 'Citation filter', d: 'A deterministic filter drops any citation that cannot be traced.' }, { t: 'Assembly', d: 'Compiled into a book, editable in the live Author Studio.' }],
+      results: ['Cited 25–30 page books, produced end to end.', 'Untraceable citations are dropped by deterministic code, not by another LLM.', 'Humans edit in a live Author Studio.'],
+      stack: 'BAML · Claude · Next.js · TypeScript · Supabase' },
+    { slug: 'aethonix', glyph: 3, title: 'Aethonix', org: 'Optivus', when: 'Jun 2026 – now', line: 'A multi-agent company brain built from WhatsApp.', mv: '60-Q', ml: 'eval it is tuned on',
+      metrics: [{ v: '4', l: 'media types: chat, voice, image, docs' }, { v: '60', l: 'question eval set' }, { v: 'Nightly', l: 'memory reconciliation' }],
+      problem: 'A company’s real decisions live in WhatsApp: chats, voice notes, images and documents. None of it is searchable, and nobody remembers who committed to what.',
+      steps: [{ t: 'Connector', d: 'Multi-tenant WhatsApp connector ingests chats, voice notes, images and documents.' }, { t: 'Episodes', d: 'Messages become speaker-aware episodes.' }, { t: 'Hybrid RAG', d: 'Retrieval over Postgres + OpenSearch.' }, { t: 'Nightly reconciliation', d: 'Decisions, commitments and cross-source identity linking.' }, { t: 'Cited agents', d: 'Tool-calling chat agents answer with citations.' }],
+      results: ['Content-hash caching and batched, budget-capped, resumable runs.', 'Summariser, memory reconciliation and chat agents tuned against a 60-question eval.'],
+      stack: 'FastAPI · Celery · Postgres · OpenSearch' }
+  ];
+
+  componentDidMount() {
+    const root = this.rootRef.current;
+    this.$ = s => root.querySelector(s); this.$$ = s => [...root.querySelectorAll(s)];
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.mobile = innerWidth < 760 || matchMedia('(pointer:coarse)').matches;
+    this.tick(); this.clock = setInterval(() => this.tick(), 20000); this.loadGh(); this.loadRepos();
+    setTimeout(() => this.scramble(this.$('[data-pos]')), 1300);
+    const M = this.mouse;
+    this.onMove = e => { M.x = e.clientX; M.y = e.clientY; M.nx = e.clientX / innerWidth * 2 - 1; M.ny = -(e.clientY / innerHeight * 2 - 1); if (!M.has) { this.cnx = M.nx; this.cny = M.ny; this.pmx = M.nx; this.pmy = M.ny; } M.has = true; M.last = performance.now(); };
+    this.onTouch = e => { const t = e.touches[0]; if (t) this.onMove({ clientX: t.clientX, clientY: t.clientY }); };
+    this.onDown = e => { this.onMove(e); const t = e.target; if (!(t && t.closest && t.closest('a,button,[data-int],header'))) M.down = true; if (this.mobile && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission && !this.askedGyro) { this.askedGyro = true; DeviceOrientationEvent.requestPermission().catch(() => {}); } };
+    this.onUp = () => { M.down = false; };
+    this.onLeave = () => { M.has = false; };
+    this.onOver = e => { this.overLink = !!(e.target && e.target.closest && e.target.closest('a,button')); };
+    this.onGyro = e => { if (e.gamma == null) return; this.gx = Math.max(-1, Math.min(1, e.gamma / 25)); this.gy = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25)); };
+    this.onResize = () => { clearTimeout(this.rz); this.rz = setTimeout(() => { if (!innerWidth || !innerHeight) return; const sz = innerWidth + 'x' + innerHeight; if (sz === this.lastSz) return; this.lastSz = sz; this.applyMobile(); this.measure(); this.resizeGL(); this.sampleTexts(); }, 150); };
+    this.onHash = () => this.routeFromHash();
+    addEventListener('pointermove', this.onMove, { passive: true }); addEventListener('pointerdown', this.onDown);
+    addEventListener('pointerup', this.onUp); addEventListener('pointercancel', this.onUp);
+    addEventListener('touchstart', this.onTouch, { passive: true }); addEventListener('touchmove', this.onTouch, { passive: true });
+    document.addEventListener('mouseleave', this.onLeave); document.addEventListener('pointerover', this.onOver);
+    addEventListener('resize', this.onResize); addEventListener('hashchange', this.onHash);
+    if (this.mobile) addEventListener('deviceorientation', this.onGyro);
+    if (innerWidth > 0) { this.applyMobile(); this.measure(); } this.makeCursor();
+    this.lastY = scrollY;
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    let started = false;
+    const start = () => { if (started || this.dead) return; started = true; this.initGL(); this.initSmooth(); };
+    const whenSized = () => new Promise(r => { const chk = () => { if (this.dead) return; if (innerWidth > 0 && innerHeight > 0) r(); else requestAnimationFrame(chk); }; chk(); });
+    Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 1200))]), whenSized()]).then(() => { this.applyMobile(); this.measure(); setTimeout(start, 30); });
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(() => this.onResize()); this.ro.observe(document.documentElement); }
+    this.routeFromHash();
+  }
+  componentWillUnmount() {
+    this.dead = true; clearInterval(this.clock); clearInterval(this.logT); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.sraf);
+    removeEventListener('pointermove', this.onMove); removeEventListener('pointerdown', this.onDown);
+    removeEventListener('pointerup', this.onUp); removeEventListener('pointercancel', this.onUp);
+    removeEventListener('touchstart', this.onTouch); removeEventListener('touchmove', this.onTouch);
+    document.removeEventListener('mouseleave', this.onLeave); document.removeEventListener('pointerover', this.onOver);
+    removeEventListener('resize', this.onResize); removeEventListener('hashchange', this.onHash); removeEventListener('deviceorientation', this.onGyro); this.ro && this.ro.disconnect();
+    this.lenis && this.lenis.destroy(); this.curEl && this.curEl.remove(); document.documentElement.classList.remove('vj-c');
+    const l = this.gl && this.gl.getExtension('WEBGL_lose_context'); l && l.loseContext();
+  }
+  componentDidUpdate(pp, ps) {
+    if (ps.route !== this.state.route) {
+      const c = this.$('[data-case]');
+      if (c) { if (innerWidth < 900) c.style.paddingTop = '46vh'; c.style.opacity = '0'; c.style.transform = 'translateY(24px)'; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = 'opacity .9s cubic-bezier(.16,1,.3,1) .15s, transform 1.1s cubic-bezier(.16,1,.3,1) .15s'; c.style.opacity = '1'; c.style.transform = 'none'; })); }
+    }
+  }
+  tick() { this.setState({ time: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) }); }
+  setMenu(open) {
+    const m = this.$('[data-menu]'), b = this.$('[data-mbtn]'); if (!m) return; this.menuOpen = open;
+    const items = [...m.querySelectorAll('[data-mi]')], r = Math.hypot(innerWidth, innerHeight) + 40;
+    if (b) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+    const l = this.$('[data-mlab]'); if (l) l.textContent = open ? 'Close' : 'Menu';
+    const b1 = this.$('[data-mb1]'), b2 = this.$('[data-mb2]');
+    if (b1) b1.style.transform = open ? 'translateY(3.5px) rotate(45deg)' : ''; if (b2) b2.style.transform = open ? 'translateY(-3.5px) rotate(-45deg)' : '';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    clearTimeout(this.mT);
+    if (open) {
+      m.style.display = 'flex'; m.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        m.style.clipPath = 'circle(' + r + 'px at calc(100% - 52px) 42px)';
+        items.forEach((el, i) => { el.style.transitionDelay = (.22 + i * .06) + 's'; el.style.opacity = '1'; el.style.transform = 'none'; });
+      }));
+      this.onEsc = this.onEsc || (e => { if (e.key === 'Escape' && this.menuOpen) this.setMenu(false); }); addEventListener('keydown', this.onEsc);
+    } else {
+      items.forEach((el, i) => { el.style.transitionDelay = ((items.length - i) * .025) + 's'; el.style.opacity = '0'; el.style.transform = 'translateY(-24px)'; });
+      m.style.clipPath = 'circle(0px at calc(100% - 52px) 42px)';
+      this.mT = setTimeout(() => { if (!this.menuOpen) { m.style.display = 'none'; items.forEach(el => { el.style.transitionDelay = '0s'; el.style.transform = 'translateY(40px)'; }); } }, 900);
+      this.onEsc && removeEventListener('keydown', this.onEsc);
+    }
+  }
+  applyMobile() {
+    const n = innerWidth < 900, xs = innerWidth < 420;
+    const nav = this.$('[data-nav]'); if (nav) nav.style.display = n ? 'none' : 'flex';
+    const og = this.$('[data-osgrid]'); if (og) og.style.gridTemplateColumns = innerWidth < 1100 ? 'minmax(0,1fr)' : 'minmax(0,640px) minmax(0,440px)';
+    const osr = this.$('[data-osr]'); if (osr) osr.style.display = innerHeight < 640 && innerWidth < 1100 ? 'none' : 'flex';
+    const mb = this.$('[data-mbtn]'), rs = this.$('[data-res]'); if (mb) mb.style.display = n ? 'flex' : 'none'; if (rs) rs.style.display = n ? 'none' : '';
+    if (!n && this.menuOpen) this.setMenu(false);
+    const h = this.$('[data-hdr]'); if (h) h.style.gridTemplateColumns = n ? 'minmax(0,1fr) auto' : 'minmax(0,1fr) auto minmax(0,1fr)';
+    const sub = this.$('[data-sub]'); if (sub) sub.style.display = xs || (!n && innerWidth < 1100) ? 'none' : '';
+    this.$$('[data-mob-end]').forEach(el => { el.style.justifyContent = n ? 'flex-end' : 'center'; });
+    this.$$('[data-scrim]').forEach(el => { el.style.background = n ? 'linear-gradient(to top, rgba(5,5,5,.94) 0%, rgba(5,5,5,.78) 42%, rgba(5,5,5,0) 70%)' : 'none'; });
+    this.$$('[data-desc],[data-ml]').forEach(el => { el.style.display = n ? 'none' : ''; });
+  }
+  measure() {
+    this.secs = this.$$('[data-scene]').map(el => { const r = el.getBoundingClientRect(); return { el, top: r.top + scrollY, h: el.offsetHeight, ov: el.querySelector('[data-ov]'), vis: 0, ls: 0, end: 1 }; });
+    this.rows = this.$$('[data-row]'); this.progs = this.$$('[data-prog]'); this.wc = this.$('[data-wc]');
+    this.narrow = innerWidth < 760;
+  }
+  async initSmooth() {
+    if (this.reduced || this.mobile) return;
+    try {
+      const m = await import('https://esm.sh/lenis@1.1.20');
+      const Lenis = m.default || m.Lenis; if (this.dead || !Lenis) return;
+      this.lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 });
+      const f = t => { if (this.dead) return; this.lenis.raf(t); this.sraf = requestAnimationFrame(f); };
+      this.sraf = requestAnimationFrame(f);
+    } catch (e) { console.warn('smooth scroll unavailable, using native', e); }
+  }
+  scrollToY(y, immediate) {
+    if (this.lenis) this.lenis.scrollTo(y, { immediate: !!immediate, duration: 1.6 });
+    else window.scrollTo({ top: y, behavior: immediate || this.reduced ? 'auto' : 'smooth' });
+  }
+  goto(i, e) {
+    e && e.preventDefault();
+    const go = () => { this.measure(); const s = this.secs[i]; if (s) this.scrollToY(i === 0 ? 0 : s.top + innerHeight * (i === 3 ? .1 : .35)); };
+    if (this.state.route >= 0) { history.replaceState(null, '', location.pathname + location.search); this.closeCase(go); } else go();
+  }
+  routeFromHash() {
+    const m = location.hash.match(/^#\/work\/([\w-]+)/), idx = m ? this.CASES.findIndex(c => c.slug === m[1]) : -1;
+    if (idx >= 0 && idx !== this.state.route) this.openCase(idx);
+    else if (idx < 0 && this.state.route >= 0) this.closeCase();
+  }
+  openCase(idx) {
+    if (this.state.route < 0) this.savedY = scrollY;
+    this.burst = 1; this.hover = -1;
+    this.setState({ route: idx }, () => this.scrollToY(0, true));
+  }
+  closeCase(cb) {
+    this.burst = 1;
+    this.setState({ route: -1 }, () => requestAnimationFrame(() => {
+      this.applyMobile(); this.measure(); this.applyGLText();
+      this.scrollToY(this.savedY || 0, true);
+      if (this.textDirty) this.sampleTexts();
+      cb && cb();
+    }));
+  }
+
+  makeCursor() {
+    if (this.mobile || !matchMedia('(pointer:fine)').matches) return;
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:80;pointer-events:none;opacity:0;transition:opacity .3s';
+    el.innerHTML = '<svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute;inset:0;transition:transform .35s cubic-bezier(.16,1,.3,1)"><g><circle cx="22" cy="22" r="13" fill="none" stroke="#f4f3f0" stroke-width="1" stroke-dasharray="2.5 4.3" stroke-linecap="round"></circle><path d="M22 9 a13 13 0 0 1 11 6" fill="none" stroke="#f4f3f0" stroke-width="1.6" stroke-linecap="round"></path></g></svg><svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="22" cy="22" r="19" fill="none" stroke="#ff6a3d" stroke-width="1.5" stroke-dasharray="119.4" stroke-dashoffset="119.4" stroke-linecap="round"></circle></svg><span style="position:absolute;left:20px;top:20px;width:4px;height:4px;border-radius:50%;background:#f4f3f0"></span>';
+    document.body.appendChild(el); document.documentElement.classList.add('vj-c');
+    this.curEl = el; this.curSvg = el.firstChild; this.curG = el.firstChild.firstChild; this.curP = el.children[1].firstChild; this.curDot = el.children[2];
+    this.cx = innerWidth / 2; this.cy = innerHeight / 2; this.cRot = 0;
+  }
+  updateCursor(dt, inBreak) {
+    if (!this.curEl) return;
+    const M = this.mouse, k = 1 - Math.exp(-dt * 22);
+    this.cx += (M.x - this.cx) * k; this.cy += (M.y - this.cy) * k;
+    this.curEl.style.opacity = M.has ? '1' : '0';
+    this.curEl.style.transform = `translate(${this.cx.toFixed(1)}px,${this.cy.toFixed(1)}px)`;
+    this.cRot += dt * (90 + this.swirl * 420);
+    this.curG.setAttribute('transform', `rotate(${this.cRot.toFixed(1)} 22 22)`);
+    const big = this.overLink ? 1.45 : 1;
+    this.curSvg.style.transform = `scale(${big})`;
+    this.curG.firstChild.setAttribute('stroke', this.overLink ? '#ff6a3d' : '#f4f3f0');
+    this.curP.setAttribute('stroke-dashoffset', String(119.4 * (1 - (inBreak ? this.charge : 0))));
+  }
+
+  initGL() {
+    const cv = this.canvasRef.current; if (!cv) return;
+    try {
+      const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+      if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 float render targets unavailable');
+      this.gl = gl;
+      const MX = this.MAX = this.mobile ? 512 : 1024;
+      this.LAD = [256, 362, 512, 724, 1024].filter(v => v <= MX); this.li = this.LAD.length - 1; this.S = this.LAD[this.li];
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'aP'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+      const HASH = 'uint pcg(uint v){uint s=v*747796405u+2891336453u;uint w=((s>>((s>>28u)+4u))^s)*277803737u;return (w>>22u)^w;}float R(uint i,uint k){return float(pcg(i*8u+k))*(1./4294967295.);}';
+      const QV = '#version 300 es\nlayout(location=0) in vec2 aP;out vec2 vUv;void main(){vUv=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}';
+      const SIM = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+uniform sampler2D uPos,uVel,uName,uMail,uGh;uniform int uNameN,uMailN,uFA,uFB,uCells;
+uniform vec3 uHC,uHC2,uPull;uniform float uHR,uHR2,uEx,uFuse,uPw;uniform float uRise,uT,uDt,uW,uGlyph,uChaos,uBurst,uDiv,uSwirl,uAspect,uReduced,uK,uNoise,uIntro,uGS,uNS;
+uniform vec3 uCamR,uCamU,uGC,uNC,uBC;uniform vec2 uCur;uniform mat4 uVP;
+layout(location=0) out vec4 oP;layout(location=1) out vec4 oV;
+const float PI=3.14159265,TAU=6.2831853;
+${HASH}
+vec3 rY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
+vec3 rX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}
+vec3 sph(float a,float b){float u=a*2.-1.,t=b*TAU,s=sqrt(max(0.,1.-u*u));return vec3(s*cos(t),u,s*sin(t));}
+vec3 tpt(sampler2D tx,int n,float r){int i=min(int(r*float(n)),n-1);return texelFetch(tx,ivec2(i%256,i/256),0).xyz;}
+vec3 glyph(int g,float a,float b,float c,float d,float t){vec3 p;
+ if(g==0){int ax=int(b*3.);float i=floor(c*5.)/4.*2.-1.,j=floor(d*5.)/4.*2.-1.,u=a*2.-1.;p=ax==0?vec3(u,i,j):(ax==1?vec3(i,u,j):vec3(i,j,u));p=p*1.02+sph(c,d)*.006;}
+ else if(g==1){float u=a*TAU;float rr=1.+.42*cos(3.*u);p=vec3(rr*cos(2.*u),rr*sin(2.*u),-.7*sin(3.*u))*.92+sph(b,c)*.12*sqrt(d);}
+ else if(g==2){float k=floor(a*15.);float an=-1.35+k/14.*2.7;float u=b*1.55;float v=(c-.5)*2.1;p=vec3(sin(an)*u,v,cos(an)*u-.5+u*u*.06)+sph(d,a)*.006;}
+ else{if(b<.55)p=sph(a,c)*(1.05+(d-.5)*.03);else{int k=int(d*3.);float an=a*TAU;float r=1.5+float(k)*.22;p=vec3(cos(an)*r,0.,sin(an)*r);p=rY(rX(p,.5+float(k)*1.05),float(k)*.9);}}
+ return rX(rY(p,t*.22),.32);}
+const int NN[6]=int[6](4,6,8,8,6,4);
+vec3 nodeP(int l,int n){int N=NN[l];return vec3((float(l)-2.5)*1.35,(float(n)-float(N-1)*.5)*.52,sin(float(l*7+n)*1.7)*.35);}
+vec3 net(float a,float b,float c,float d,float e,float t){vec3 p;
+ if(a<.3){int l=min(int(b*6.),5);int n=min(int(c*float(NN[l])),NN[l]-1);p=nodeP(l,n)+sph(d,e)*.085*pow(fract(b*17.3),.5);}
+ else{int l=min(int(b*5.),4);int n0=min(int(c*float(NN[l])),NN[l]-1);int n1=min(int(fract(c*13.7)*float(NN[l+1])),NN[l+1]-1);p=mix(nodeP(l,n0),nodeP(l+1,n1),d)+sph(e,c)*.007;}
+ return rY(p,sin(t*.15)*.3);}
+vec3 helix(float a,float b,float c,float d,float e,float t){float Rr=1.1;
+ if(a<.72){float s=step(.36,a);float x=(b-.5)*22.;float an=x*.62+s*PI+t*.12;float r=Rr+(c-.5)*.05;return vec3(x,cos(an)*r,sin(an)*r);}
+ if(a<.88){float x=floor((b-.5)*40.)*.55+.275;float an=x*.62+t*.12;float u=c*2.-1.;return vec3(x,cos(an)*Rr*u,sin(an)*Rr*u)+sph(d,e)*.01;}
+ int i=min(int(b*6.),5);return vec3(-7.5+float(i)*3.,0.,0.)+sph(c,d)*.3*pow(e,.33);}
+float Hf(vec2 q,float t){return -1.7+.55*sin(q.x*.42+1.)*cos(q.y*.38)+.22*sin(q.x*1.05+q.y*.8)+.018*dot(q,q)+uChaos*(.7*sin(q.x*2.6+t*7.)*cos(q.y*2.3-t*6.)+.25*sin(q.x*7.+t*13.));}
+vec3 loss(float a,float b,float c,float d,float e,float t){vec3 p;
+ if(c<.05){float an=b*14.;float r=6.5*(1.-b);vec2 q=vec2(cos(an),sin(an))*r;p=vec3(q.x,Hf(q,t)+.06,q.y);}
+ else{vec2 q=(vec2(a,b)-.5)*15.;p=vec3(q.x,Hf(q,t),q.y);}
+ return mix(p,sph(d,e)*(3.+c*9.)+vec3(0.,.5,0.),uDiv);}
+vec3 nameF(float a,float b,float c,float d,float e){if(a<.6){vec3 q=tpt(uName,uNameN,b);q+=vec3((c-.5)*.007,(d-.5)*.007,(e-.5)*.34);q.z+=sin(q.x*.7-uT*1.1+q.y*.5)*.09;return q;}
+ if(a<.63){float an=c*TAU+uT*.16*(1.+d*.5);float r=uHR*(1.18+d*.12)+(e-.5)*.03;vec3 q=vec3(cos(an)*r,(e-.5)*.02,sin(an)*r);q=rX(q,1.22);q=vec3(q.x*cos(.32)-q.y*sin(.32),q.x*sin(.32)+q.y*cos(.32),q.z);return uHC+q;}
+ if(a>.92){vec3 D=uHC2-uHC;float dl=length(D);vec3 n=D/max(dl,1e-3);vec3 up=normalize(cross(vec3(0.,0.,1.),n));vec3 sd=vec3(0.,0.,1.);
+  float dir=step(.5,d);float sp=.16+.08*e;float k=e<.55?fract(c+uT*sp):fract(floor(c*5.)/5.+fract(c*5.)*.1+uT*.22);
+  float kk=dir>.5?k:1.-k;float bow=dl*(.26+.06*sin(uT*.7))*(dir>.5?1.:-1.);
+  vec3 MD=(uHC+uHC2)*.5;vec3 pl=(uPull-MD)*uPw*.55;
+  vec3 P0=uHC+n*uHR*1.02,P3=uHC2-n*uHR2*1.02,C1=P0+n*dl*.25+up*bow*(1.-uFuse*.7)+pl,C2=P3-n*dl*.25+up*bow*(1.-uFuse*.7)+pl;float m=1.-kk;
+  vec3 q=m*m*m*P0+3.*m*m*kk*C1+3.*m*kk*kk*C2+kk*kk*kk*P3;
+  float w=dl*.045*(.25+.75*fract(b*13.7))*sin(kk*3.14159)*(1.+uEx*1.4);float ph=kk*TAU*3.+uT*2.4*(dir>.5?1.:-1.)+b*TAU;
+  vec3 sq=q+(up*cos(ph)+sd*sin(ph))*w;
+  float va=b*TAU+uT*(2.+3.*e);float vr=(uHR+uHR2)*(.2+1.1*pow(fract(c*3.7+uT*.3),1.5));vec3 vx=MD+vec3(cos(va)*vr,(d-.5)*vr*.12,sin(va)*vr);vx=MD+rX(vx-MD,1.15);
+  return mix(sq,vx,smoothstep(.35,.9,uFuse));}
+ if(a>.8){vec3 p=sph(b,c);float r=uHR2;
+  if(e<.16){r*=.3+.25*d;}
+  else if(e<.55){float nz=sin(p.x*4.+uT*1.1)*sin(p.y*5.-uT*.9)*sin(p.z*4.5+uT*.7);r*=1.+nz*.09*(1.+uEx)+.012*d;}
+  else{float ln=floor(c*14.)/14.*TAU+uT*.2;float th=(d-.5)*3.14159;float L=1.45+.25*sin(ln*3.+uT);float rr=L*cos(th)*cos(th);p=vec3(cos(ln)*cos(th),sin(th),sin(ln)*cos(th));r*=max(.98,rr)*(1.+uEx*.08);}
+  if(fract(b*91.3)<.18){float an=c*TAU-uT*.3;float rr=uHR2*(1.32+.1*d);vec3 q=vec3(cos(an)*rr,(e-.5)*.03,sin(an)*rr);q=rX(q,1.45);q=vec3(q.x*cos(-.5)-q.y*sin(-.5),q.x*sin(-.5)+q.y*cos(-.5),q.z);return uHC2+q;}
+  p=rY(p,-uT*.24);p=rX(p,-.3);return uHC2+p*r;}
+ vec3 p;float r=uHR;
+ if(e<.12){p=sph(b,c);r*=.22+.2*d;}
+ else if(e<.42){p=sph(b,c);r*=.985+.015*d;}
+ else{int i=min(int(b*float(uCells)),uCells-1);vec4 L=texelFetch(uGh,ivec2(i,1),0);float lo=(L.x+.5)/53.*TAU;float la=(L.y-3.)/3.4*1.05;
+  lo+=(c-.5)*.07;la+=(d-.5)*.07;p=vec3(cos(la)*cos(lo),sin(la),cos(la)*sin(lo));
+  float hgt=L.z*.32*pow(fract(c*7.13+d*3.7),.7);r*=1.+hgt*(.35+uEx*.9)+.01;}
+ p=rY(p,uT*.16);p=rX(p,.38);
+ return uHC+p*r;}
+vec3 mailF(float a,float b,float c,float d,float e,float t){if(a<.9)return tpt(uMail,uMailN,b)+vec3((c-.5)*.007,(d-.5)*.007,(e-.5)*.08);
+ float r=2.+pow(b,.8)*7.;float arm=floor(c*3.);float an=arm*2.094+r*.38+(d-.5)*.45-t*.04;return rX(vec3(cos(an)*r,(e-.5)*.2,sin(an)*r),1.32)+vec3(0.,-.4,-9.);}
+vec3 contrib(float a,float b,float c,float d,float e,float t){float s=.19;vec4 L;vec3 p;
+ if(a<.3){int i=min(int(b*float(uCells)),uCells-1);L=texelFetch(uGh,ivec2(i,1),0);p=vec3((L.x-26.)*s+(c-.5)*s*.6,-1.25+(d-.5)*.006,(L.y-3.)*s+(e-.5)*s*.6);}
+ else{int j=min(int(b*1024.),1023);L=texelFetch(uGh,ivec2(j,0),0);vec2 xz=vec2(c,d)-.5;if(a>.62){if(abs(xz.x)>abs(xz.y))xz.x=sign(xz.x)*.5;else xz.y=sign(xz.y)*.5;}float yy=a>.9?1.:e;p=vec3((L.x-26.)*s+xz.x*s*.66,-1.25+yy*L.z*uRise,(L.y-3.)*s+xz.y*s*.66);}
+ return p;}
+vec3 tgt(int f,float r0,float r1,float r2,float r3,float r4){float t=uT;
+ if(f==0)return nameF(r0,r1,r2,r3,r4);
+ if(f==1){int g0=int(floor(uGlyph));int g1=min(g0+1,3);float w=smoothstep(0.,1.,clamp(fract(uGlyph)*1.4-r4*.4,0.,1.));return mix(glyph(g0,r0,r1,r2,r3,t),glyph(g1,r0,r1,r2,r3,t),w)*uGS+uGC;}
+ if(f==2)return net(r0,r1,r2,r3,r4,t)*uNS+uNC;
+ if(f==3)return helix(r0,r1,r2,r3,r4,t);
+ if(f==4)return loss(r0,r1,r2,r3,r4,t);
+ if(f==6)return contrib(r0,r1,r2,r3,r4,t);
+ return mailF(r0,r1,r2,r3,r4,t);}
+void main(){ivec2 C=ivec2(gl_FragCoord.xy);vec4 P=texelFetch(uPos,C,0),V=texelFetch(uVel,C,0);
+ uint id=uint(C.y)*${MX}u+uint(C.x);
+ float r0=R(id,0u),r1=R(id,1u),r2=R(id,2u),r3=R(id,3u),r4=R(id,4u),r5=R(id,5u),r6=R(id,6u);
+ vec3 T;
+ if(r5<.05)T=rY(sph(r1,r2)*(7.+r3*11.),uT*.015);
+ else{T=tgt(uFA,r0,r1,r2,r3,r4);if(uFB!=uFA){vec3 T2=tgt(uFB,r0,r1,r2,r3,r4);float sk=mix(r6,clamp(T.x/14.+.5,0.,1.),.65);T=mix(T,T2,smoothstep(0.,1.,clamp(uW*1.7-sk*.7,0.,1.)));}}
+ if(uReduced>.5){oP=vec4(T,1.);oV=vec4(0.);return;}
+ vec3 p=P.xyz,v=V.xyz;float dt=uDt;
+ float k=uK*(.55+r1*.9)*smoothstep(r6*.7,r6*.7+.3,uIntro);
+ vec3 acc=(T-p)*k-v*(2.*sqrt(k)*.6+.35);
+ vec3 q=p*.5+vec3(0.,0.,uT*.12);
+ acc+=vec3(sin(q.y*1.7+uT*.5)+sin(q.z*2.3+1.3),sin(q.z*1.9+uT*.4)+sin(q.x*2.1+2.1),sin(q.x*1.6+uT*.6)+sin(q.y*2.5+.7))*uNoise*(.4+r2);
+ float e=V.w*exp(-dt*1.1);
+ vec4 cl=uVP*vec4(p,1.);
+ if(cl.w>.1&&uSwirl>.001){vec2 d=(cl.xy/cl.w-uCur)*vec2(uAspect,1.);float rr=dot(d,d);float f=exp(-rr/.03)*uSwirl;float L=sqrt(rr)+.02;vec2 tg=vec2(-d.y,d.x)/L;float sc=cl.w*.12;
+  acc+=(uCamR*tg.x+uCamU*tg.y)*f*18.*sc+(uCamR*d.x+uCamU*d.y)/L*f*3.*sc+cross(uCamR,uCamU)*f*7.*sc;e+=f*dt*3.;}
+ acc+=normalize(p-uBC+vec3(1e-4))*uBurst*(25.+r3*45.);
+ e=clamp(max(e,uChaos*step(r4,.75)),0.,1.);
+ v+=acc*dt;p+=v*dt;oP=vec4(p,1.);oV=vec4(v,e);}`;
+      const RV = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+uniform sampler2D uPos,uVel;uniform int uS;uniform mat4 uVP;uniform float uPx,uFocus,uDof,uAl,uScan,uHero;uniform vec3 uAcc;
+out vec3 vC;out float vA;
+${HASH}
+void main(){int i=gl_VertexID;ivec2 C=ivec2(i%uS,i/uS);vec4 P=texelFetch(uPos,C,0),V=texelFetch(uVel,C,0);
+ uint id=uint(C.y)*${MX}u+uint(C.x);float r5=R(id,5u),r7=R(id,7u);
+ vec4 cl=uVP*vec4(P.xyz,1.);gl_Position=cl;
+ float coc=abs(cl.w-uFocus)*uDof;
+ gl_PointSize=clamp(uPx*(.8+r7*.9)*(1.+coc*2.5),1.,uPx*5.);
+ vA=uAl*(r5<.05?.4:1.)/(1.+coc*coc*10.)*(1.+min(length(V.xyz)*.08,1.));
+ float sw=uHero*exp(-pow((P.x-uScan)*1.4,2.));vA*=1.+sw*1.6;
+ vC=mix(vec3(.957,.953,.941),uAcc,max(V.w,sw*.9))*(r7>.992?2.4:1.);
+ if(cl.w<.05)vA=0.;}`;
+      const RF = '#version 300 es\nprecision highp float;in vec3 vC;in float vA;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;o=vec4(vC*exp(-dot(d,d)*14.)*vA,1.);}';
+      const DN = '#version 300 es\nprecision highp float;uniform sampler2D uT;uniform vec2 uTx;in vec2 vUv;out vec4 o;void main(){vec3 c=texture(uT,vUv+uTx*vec2(-1.,-1.)).rgb+texture(uT,vUv+uTx*vec2(1.,-1.)).rgb+texture(uT,vUv+uTx*vec2(-1.,1.)).rgb+texture(uT,vUv+uTx).rgb;o=vec4(c*.25,1.);}';
+      const BL = '#version 300 es\nprecision highp float;uniform sampler2D uT;uniform vec2 uD;in vec2 vUv;out vec4 o;void main(){vec3 c=texture(uT,vUv).rgb*.227;c+=(texture(uT,vUv+uD*1.385).rgb+texture(uT,vUv-uD*1.385).rgb)*.316;c+=(texture(uT,vUv+uD*3.23).rgb+texture(uT,vUv-uD*3.23).rgb)*.07;o=vec4(c,1.);}';
+      const CP = `#version 300 es
+precision highp float;uniform sampler2D uS,uB;uniform float uT,uExp;in vec2 vUv;out vec4 o;
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
+ vec2 d=vUv-.5;vec3 bg=vec3(.018,.018,.02)+vec3(.016,.015,.018)*(1.-smoothstep(0.,.75,length(d*vec2(1.6,1.))));
+ c=1.-(1.-c)*(1.-bg);c*=1.-.32*dot(d,d);c+=(hs(gl_FragCoord.xy+fract(uT*7.)*113.)-.5)*.02;o=vec4(c,1.);}`;
+      this.Psim = prog(QV, SIM); this.Pren = prog(RV, RF); this.Pdn = prog(QV, DN); this.Pbl = prog(QV, BL); this.Pcp = prog(QV, CP);
+      this.vaoQ = gl.createVertexArray(); gl.bindVertexArray(this.vaoQ);
+      const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      this.vaoP = gl.createVertexArray(); gl.bindVertexArray(null);
+      this.tex = (w, h, ifmt, type, data, filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, gl.RGBA, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+      this.fbo = texs => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); texs.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(texs.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer incomplete'); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; };
+      const N = MX * MX, pd = new Float32Array(N * 4), vd = new Float32Array(N * 4);
+      for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u), r = .02 + Math.random() * .12, sp = 9 + Math.random() * 16; vd[i * 4] = s * Math.cos(th) * sp; vd[i * 4 + 1] = u * sp * .7; vd[i * 4 + 2] = s * Math.sin(th) * sp; pd[i * 4] = s * Math.cos(th) * r; pd[i * 4 + 1] = u * r * .7; pd[i * 4 + 2] = s * Math.sin(th) * r - 4; pd[i * 4 + 3] = 1; }
+      this.sim = [0, 1].map(() => { const p = this.tex(MX, MX, gl.RGBA32F, gl.FLOAT, pd, gl.NEAREST), v = this.tex(MX, MX, gl.RGBA32F, gl.FLOAT, vd, gl.NEAREST); return { p, v, f: this.fbo([p, v]) }; });
+      this.pi = 0;
+      this.nameTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.nameN = 1;
+      this.mailTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.mailN = 1;
+      this.ghTex = this.tex(1024, 2, gl.RGBA32F, gl.FLOAT, null, gl.NEAREST); this.uploadGh();
+      this.resizeGL();
+      this.lastSz = innerWidth + 'x' + innerHeight;
+      try { this.sampleTexts(); } catch (e) { console.warn('[vj] text sampling failed: ' + String(e && e.message)); }
+      this.applyGLText();
+      this.eye = [0, 0, 10]; this.ctr = [0, 0, 0];
+      this.t0 = performance.now(); this.perf = { n: 0, acc: 0, warm: 90, good: 0 }; this.fpsA = 60;
+      let last = performance.now(), fr = 0;
+      const loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; try { this.step(dt, now / 1000, fr++); } catch (e) { if (!this.errLogged) { this.errLogged = true; console.warn('[vj] frame error: ' + String(e && e.stack)); } } };
+      this.raf = requestAnimationFrame(loop);
+    } catch (e) {
+      console.warn('[vj] particle field disabled: ' + String(e && e.message)); this.gl = null;
+      const ro = this.$('[data-ro]'); if (ro) ro.textContent = 'static mode';
+    }
+  }
+  resizeGL() {
+    const gl = this.gl; if (!gl) return;
+    if (!innerWidth || !innerHeight) return;
+    const cv = this.canvasRef.current, dpr = this.dpr = Math.min(devicePixelRatio || 1, this.mobile ? 1.5 : 2);
+    const W = this.W = Math.max(2, Math.round(innerWidth * dpr)), H = this.H = Math.max(2, Math.round(innerHeight * dpr));
+    cv.width = W; cv.height = H;
+    if (this.scr) { [this.scr.t, this.scr.a, this.scr.b].forEach(t => gl.deleteTexture(t)); [this.scr.f, this.scr.fa, this.scr.fb].forEach(f => gl.deleteFramebuffer(f)); }
+    const qw = Math.max(2, W >> 2), qh = Math.max(2, H >> 2);
+    const t = this.tex(W, H, gl.RGBA16F, gl.HALF_FLOAT, null, gl.LINEAR), a = this.tex(qw, qh, gl.RGBA16F, gl.HALF_FLOAT, null, gl.LINEAR), b = this.tex(qw, qh, gl.RGBA16F, gl.HALF_FLOAT, null, gl.LINEAR);
+    this.scr = { t, a, b, f: this.fbo([t]), fa: this.fbo([a]), fb: this.fbo([b]), qw, qh };
+  }
+  applyGLText() {
+    if (!this.gl) return;
+    this.$$('[data-name],[data-mail]').forEach(el => { el.style.transition = 'color 1.4s ease .25s'; el.style.color = 'transparent'; });
+  }
+  sampleTexts() {
+    const gl = this.gl; if (!gl || !innerWidth || !innerHeight) return;
+    if (this.state.route >= 0) { this.textDirty = true; return; }
+    this.textDirty = false;
+    [['[data-name]', 'nameTex', 'nameN'], ['[data-mail]', 'mailTex', 'mailN']].forEach(([sel, tk, nk]) => {
+      const r = this.sampleEl(this.$(sel)); if (!r) return;
+      gl.bindTexture(gl.TEXTURE_2D, this[tk]); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RGBA, gl.FLOAT, r.data); this[nk] = Math.max(1, r.n);
+    });
+  }
+  sampleEl(el) {
+    if (!el) return null;
+    const ov = el.closest('[data-ov]') || el.parentNode, orr = ov.getBoundingClientRect();
+    const sc = 1, W = Math.ceil(innerWidth * sc), H = Math.ceil(innerHeight * sc);
+    if (W < 1 || H < 1) return null;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.textBaseline = 'middle';
+    const parts = el.querySelectorAll('[data-w]');
+    (parts.length ? [...parts] : [el]).forEach(p => {
+      const cs = getComputedStyle(p), r = p.getBoundingClientRect();
+      x.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * sc}px ${cs.fontFamily}`;
+      try { x.letterSpacing = ((parseFloat(cs.letterSpacing) || 0) * sc) + 'px'; } catch (e) {}
+      x.fillText(p.textContent.trim(), (r.left - orr.left) * sc, (r.top - orr.top + r.height / 2) * sc);
+    });
+    const d = x.getImageData(0, 0, W, H).data, pts = [];
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 120) pts.push(xx, yy);
+    let n = pts.length / 2; const cap = 65536, out = new Float32Array(cap * 4);
+    const hh = 10 * Math.tan(this.fov / 2), A = innerWidth / innerHeight;
+    const take = n > cap ? cap : n;
+    for (let i = 0; i < take; i++) {
+      const j = n > cap ? Math.floor(Math.random() * n) : i, px = pts[j * 2], py = pts[j * 2 + 1];
+      out[i * 4] = ((px + .5) / W * 2 - 1) * hh * A; out[i * 4 + 1] = (1 - (py + .5) / H * 2) * hh; out[i * 4 + 2] = 0; out[i * 4 + 3] = 1;
+    }
+    return { data: out, n: take };
+  }
+
+  async loadRepos() {
+    const KEY = 'vj-gh-repos-v1';
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 6 * 3600e3 && c.repos && c.repos.length) { this.setState({ repos: c.repos }); return; } } catch (e) {}
+    try {
+      const pages = await Promise.all([1, 2].map(p => fetch('https://api.github.com/users/Vatsa10/repos?per_page=100&sort=pushed&page=' + p).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
+      const repos = pages.flat().map(r => ({ name: r.name, desc: r.description || '', lang: r.language || '', stars: r.stargazers_count | 0, pushed: r.pushed_at, fork: !!r.fork, url: r.html_url }));
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), repos })); } catch (e) {}
+      if (!this.dead) this.setState({ repos });
+    } catch (e) { console.warn('[vj] repos unavailable: ' + String(e && e.message)); }
+  }
+  osVals() {
+    const R = (this.state.repos || []).filter(r => !r.fork && r.name !== 'Vatsa10'), LC = { Python: '#ff6a3d', TypeScript: '#f4f3f0', JavaScript: '#b9b6b0', Rust: '#ffb08f', 'Jupyter Notebook': '#8e8b86', HTML: '#6e6b66', Shell: '#5d5b57' };
+    if (!R.length) return { osRepos: '—', osLangs: '—', osLangBar: [], osRecent: [{ name: 'autoslm', meta: 'Python', desc: 'Open-source Pioneer Agent: a closed loop that keeps improving small language models.', url: 'https://github.com/Vatsa10/autoslm' }, { name: 'Meta-Harness', meta: 'Python', desc: 'Searches over the code around a fixed model.', url: 'https://github.com/Vatsa10/Meta-Harness' }, { name: 'tally-agent', meta: 'Python', desc: 'Agentic bookkeeping for TallyPrime, human-approved.', url: 'https://github.com/Vatsa10/tally-agent' }] };
+    const cnt = {}; R.forEach(r => { if (r.lang) cnt[r.lang] = (cnt[r.lang] || 0) + 1; });
+    const tot = Object.values(cnt).reduce((a, b) => a + b, 0) || 1, top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+    const head = top.slice(0, 5), other = top.slice(5).reduce((a, x) => a + x[1], 0);
+    const bar = head.map(([n, v]) => ({ name: n === 'Jupyter Notebook' ? 'Jupyter' : n, f: v, pct: Math.round(v / tot * 100) + '%', c: LC[n] || '#8e8b86', t: n + ' · ' + v + ' repos' }));
+    if (other) bar.push({ name: 'Other', f: other, pct: Math.round(other / tot * 100) + '%', c: '#3a3936', t: 'Other · ' + other + ' repos' });
+    const ago = iso => { const d = (Date.now() - new Date(iso).getTime()) / 864e5; return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 30 ? Math.floor(d) + 'd ago' : d < 365 ? Math.floor(d / 30) + 'mo ago' : Math.floor(d / 365) + 'y ago'; };
+    const recent = R.filter(r => r.desc).slice(0, 4).map(r => ({ name: r.name, url: r.url, desc: r.desc, meta: [r.lang, ago(r.pushed)].filter(Boolean).join(' · ') }));
+    return { osRepos: String(R.length), osLangs: String(top.length), osLangBar: bar, osRecent: recent };
+  }
+  async loadGh() {
+    const KEY = 'vj-gh-contrib-v1';
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.at < 6 * 3600e3 && c.days && c.days.length) { this.setGh(c.days); return; } } catch (e) {}
+    try {
+      const r = await fetch('https://github-contributions-api.jogruber.de/v4/Vatsa10?y=last');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), days = (j.contributions || []).map(d => ({ date: d.date, count: d.count | 0 }));
+      if (!days.length) throw new Error('empty');
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), days })); } catch (e) {}
+      this.setGh(days);
+    } catch (e) { console.warn('[vj] GitHub contributions unavailable: ' + String(e && e.message)); if (!this.dead) this.setState({ ghErr: true }); }
+  }
+  setGh(days) {
+    if (this.dead) return;
+    days = days.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const off = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+    const cells = days.map((d, i) => ({ ...d, week: Math.floor((off + i) / 7), day: (off + i) % 7 }));
+    const total = days.reduce((a, d) => a + d.count, 0), max = Math.max(1, ...days.map(d => d.count));
+    let longest = 0, run = 0; days.forEach(d => { run = d.count > 0 ? run + 1 : 0; longest = Math.max(longest, run); });
+    let cur = 0; for (let i = days.length - 1; i >= 0; i--) { if (days[i].count > 0) cur++; else if (i === days.length - 1) continue; else break; }
+    const best = days.reduce((a, d) => d.count > a.count ? d : a, days[0]);
+    this.gh = { cells, total, max, longest, cur, best, active: days.filter(d => d.count > 0).length, from: days[0].date, to: days[days.length - 1].date, off };
+    this.uploadGh();
+    this.setState({ ghTick: Date.now(), ghErr: false });
+  }
+  uploadGh() {
+    const gl = this.gl; if (!gl || !this.ghTex) return;
+    const data = new Float32Array(1024 * 2 * 4);
+    let cells = this.gh ? this.gh.cells : null;
+    if (!cells) { cells = []; for (let i = 0; i < 371; i++) cells.push({ week: Math.floor(i / 7), day: i % 7, count: 0 }); }
+    const max = this.gh ? this.gh.max : 1, H = c => c.count > 0 ? .2 + Math.sqrt(c.count / max) * 1.55 : 0;
+    cells.forEach((c, i) => { if (i < 1024) { const o = (1024 + i) * 4; data[o] = c.week; data[o + 1] = c.day; data[o + 2] = H(c); data[o + 3] = 1; } });
+    this.ghCells = Math.min(1024, cells.length);
+    const wts = cells.map(c => H(c)), sum = wts.reduce((a, b) => a + b, 0);
+    let ci = 0, acc = 0;
+    for (let j = 0; j < 1024; j++) {
+      let c;
+      if (sum <= 0) c = cells[Math.floor(j / 1024 * cells.length)];
+      else { const target = (j + .5) / 1024 * sum; while (ci < cells.length - 1 && acc + wts[ci] < target) { acc += wts[ci]; ci++; } c = cells[ci]; }
+      const o = j * 4; data[o] = c.week; data[o + 1] = c.day; data[o + 2] = H(c); data[o + 3] = 1;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.ghTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, 2, gl.RGBA, gl.FLOAT, data);
+  }
+  camFor(f, ls) {
+    const m = this.narrow, cl = Math.min(1, Math.max(0, ls));
+    if (f === 2) return m ? { e: [0, .6, 11.5], c: [0, .8, 0] } : { e: [-2.2, 1.3, 9], c: [1.4, 0, 0] };
+    if (f === 3) { const x = -8.5 + cl * 17; return { e: [x - 1.2, 1.5, m ? 8 : 6], c: [x + 2.2, 0, 0] }; }
+    if (f === 6) { const x = -3.2 + cl * 6.4; return m ? { e: [-7.6 + cl * 2.4, 2.4, 2.6], c: [1.5, -1.5, -.2] } : { e: [x - 1.6, 2.4, 7], c: [x + 1, -1.2, -.3] }; }
+    if (f === 4) return { e: [0, 4.2, m ? 12 : 9.5], c: [0, -1.4, 0] };
+    return { e: [0, 0, 10], c: [0, 0, 0] };
+  }
+  mats(e, c) {
+    const A = innerWidth / innerHeight, n = .1, fa = 120, t = 1 / Math.tan(this.fov / 2);
+    const P = [t / A, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nr = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const z = nr(sub(e, c)), x = nr(cr([0, 1, 0], z)), y = cr(z, x);
+    const V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dt(x, e), -dt(y, e), -dt(z, e), 1];
+    const VP = new Array(16);
+    for (let col = 0; col < 4; col++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += P[k * 4 + r] * V[col * 4 + k]; VP[col * 4 + r] = s; }
+    return { VP, R: x, U: y, dist: Math.hypot(...sub(e, c)) };
+  }
+  project(VP, p) {
+    const cx = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], cy = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], cw = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
+    return { x: (cx / cw * .5 + .5) * innerWidth, y: (.5 - cy / cw * .5) * innerHeight, w: cw };
+  }
+  hex(h) { const v = parseInt((h || '#ff6a3d').replace('#', ''), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
+
+  step(dt, t, fr) {
+    const gl = this.gl, S = this.secs || [], y = scrollY, vh = innerHeight, last = S.length - 1, route = this.state.route, mob = this.narrow, touch = this.mobile;
+    const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+    let k = 1, w = 0, k2 = 1, g = 1, sk = null;
+    if (route < 0 && S.length) {
+      k = 0; for (let i = 0; i < S.length; i++) if (y >= S[i].top - 2) k = i;
+      S.forEach((s, i) => {
+        const span = Math.max(1, s.h - vh); s.ls = (y - s.top) / span; s.end = s.h / span;
+        let o = i === 0 ? 1 - sm(.3, .6, s.ls) : sm(0, .14, s.ls) * (i < last ? 1 - sm(.66, .9, s.ls) : 1);
+        if (s.ov) { s.ov.style.opacity = o.toFixed(3); s.ov.style.transform = `translateY(${((1 - o) * 16).toFixed(1)}px)`; s.ov.querySelectorAll('[data-int]').forEach(el => { el.style.pointerEvents = o > .5 ? 'auto' : 'none'; }); }
+        s.vis = o;
+      });
+      sk = S[k]; w = k < last ? sm(.72, sk.end, sk.ls) : 0; k2 = Math.min(last, k + 1); g = k + w;
+      if (window.__vjF != null) { k = Math.floor(window.__vjF); w = window.__vjF - k; k2 = Math.min(last, k + 1); g = window.__vjF; sk = { ls: window.__vjL ?? .5, end: 1 }; }
+    }
+    const dy = y - this.lastY; this.lastY = y; this.vel += (dy - this.vel) * .12;
+    const vn = this.reduced ? 0 : Math.min(1, Math.abs(this.vel) / 60);
+    const intro = this.reduced ? 1 : Math.min(1, (performance.now() - this.t0) / 1500);
+    const wp = Math.max(0, Math.min(3.999, ((S[1] ? S[1].ls : 0) - .1) / .6 * 4)), wi = Math.floor(wp), wf = wp - wi;
+    const sg = wi >= 3 ? 3 : wi + sm(.6, 1, wf);
+    const gT = route >= 0 ? this.CASES[route].glyph : (this.hover >= 0 ? this.hover : sg);
+    this.glyph += (gT - this.glyph) * (1 - Math.exp(-dt * (this.hover >= 0 ? 5 : 9)));
+    if (this.rows && route < 0) {
+      const a = this.hover >= 0 ? this.hover : Math.min(3, Math.round(sg));
+      if (a !== this.lastRow) { this.lastRow = a; this.rows.forEach((r, i) => { r.style.opacity = i === a ? '1' : '.42'; }); if (this.wc) this.wc.textContent = '0' + (a + 1); }
+      const bp = this.hover >= 0 ? 1 : (a === wi ? (wi >= 3 ? Math.min(1, wp - 3) : sm(0, .6, wf)) : 0);
+      (this.progs || []).forEach((p, i) => { p.style.transform = 'scaleX(' + (i === a ? bp.toFixed(3) : 0) + ')'; });
+    }
+
+    const shat = this.state.shattered, inBreak = route < 0 && this.FORM[k] === 4 && S[k] && S[k].vis > .5 && !shat && intro >= 1;
+    if (inBreak && this.mouse.down) { this.charge = Math.min(1, this.charge + dt * .45); if (this.charge >= 1) this.doShatter(); }
+    else this.charge = Math.max(0, this.charge - dt * .8);
+    const chb = this.$('[data-charge]'); if (chb) chb.style.transform = 'scaleX(' + this.charge.toFixed(3) + ')';
+    this.div += (((shat && this.FORM[k] === 4 && route < 0) ? 1 : 0) - this.div) * (1 - Math.exp(-dt * 2.2));
+    this.burst *= Math.exp(-dt * 7);
+
+    const M = this.mouse, now = performance.now();
+    const active = M.has && (!touch || now - M.last < 700) ? 1 : 0;
+    const sp = Math.hypot(M.nx - this.pmx, M.ny - this.pmy) / Math.max(dt, .001); this.pmx = M.nx; this.pmy = M.ny;
+    const sT = active * Math.min(1.8, .3 + sp * .35) * (this.props.swirl ?? 1);
+    this.swirl += (sT - this.swirl) * (1 - Math.exp(-dt * (sT > this.swirl ? 8 : 2)));
+    this.cnx += (M.nx - this.cnx) * .3; this.cny += (M.ny - this.cny) * .3;
+    const tx = touch ? (this.gx || 0) : (M.has ? M.nx : 0), ty = touch ? (this.gy || 0) : (M.has ? M.ny : 0);
+    this.px += (tx - this.px) * (1 - Math.exp(-dt * 3)); this.py += (ty - this.py) * (1 - Math.exp(-dt * 3));
+    this.updateCursor(dt, inBreak);
+    this.heroHud(t, route < 0 && k === 0);
+    if (!gl) return;
+
+    const A = innerWidth / innerHeight, hh = 10 * Math.tan(this.fov / 2), hw = hh * A;
+    const ca = this.camFor(this.FORM[k], sk ? sk.ls : 0), cb = w > 0 ? this.camFor(this.FORM[k2], S[k2] ? S[k2].ls : 0) : ca;
+    const L = (a, b) => a.map((v, j) => v + (b[j] - v) * w);
+    const E = L(ca.e, cb.e), C = L(ca.c, cb.c);
+    const PAR = [.5, .3, 1, 1, .7, 1, 0], pw = route >= 0 ? .3 : PAR[k] + (PAR[k2] - PAR[k]) * w;
+    E[0] += this.px * .55 * pw; E[1] += this.py * .32 * pw;
+    const ec = this.reduced ? 1 : 1 - Math.exp(-dt * 3);
+    for (let j = 0; j < 3; j++) { this.eye[j] += (E[j] - this.eye[j]) * ec; this.ctr[j] += (C[j] - this.ctr[j]) * ec; }
+    const cam = this.mats(this.eye, this.ctr);
+
+    const gc = route >= 0 ? (mob ? [0, hh * .5, 0] : [hw * .5, 0, 0]) : (mob ? [0, hh * .42, 0] : [hw * .48, 0, 0]);
+    const gs = route >= 0 ? (mob ? hw * .5 : Math.min(1.5, hw * .3)) : (mob ? hw * .48 : Math.min(1.3, hw * .27));
+    const nc = mob ? [0, 1.6, 0] : [1.8, 0, 0], ns = mob ? .42 : .85;
+    const Nn = this.S * this.S, tt = this.reduced ? 0 : t;
+
+    gl.disable(gl.BLEND);
+    const src = this.sim[this.pi], dst = this.sim[1 - this.pi], P = this.Psim, u = P.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, this.S, this.S); gl.useProgram(P.p);
+    const bt = (unit, tex, loc) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit); };
+    bt(0, src.p, u.uPos); bt(1, src.v, u.uVel); bt(2, this.nameTex, u.uName); bt(3, this.mailTex, u.uMail);
+    gl.uniform1i(u.uNameN, this.nameN); gl.uniform1i(u.uMailN, this.mailN); gl.uniform1i(u.uFA, this.FORM[k]); gl.uniform1i(u.uFB, this.FORM[w > 0 ? k2 : k]);
+    bt(4, this.ghTex, u.uGh); gl.uniform1i(u.uCells, this.ghCells || 371);
+    const cS = S[4], rT = cS ? sm(-.05, .4, cS.ls) : 1; this.rise = (this.rise ?? 0) + (rT - (this.rise ?? 0)) * (1 - Math.exp(-dt * 6)); gl.uniform1f(u.uRise, route >= 0 ? 1 : this.rise);
+    gl.uniform1f(u.uT, tt); gl.uniform1f(u.uDt, Math.min(dt, 1 / 30)); gl.uniform1f(u.uW, w); gl.uniform1f(u.uGlyph, Math.min(3, Math.max(0, this.glyph)));
+    gl.uniform1f(u.uChaos, this.charge); gl.uniform1f(u.uBurst, this.burst); gl.uniform1f(u.uDiv, this.div); gl.uniform1f(u.uSwirl, this.reduced ? 0 : this.swirl);
+    gl.uniform1f(u.uAspect, A); gl.uniform1f(u.uReduced, this.reduced ? 1 : 0); gl.uniform1f(u.uK, 26);
+    gl.uniform1f(u.uNoise, .16 + vn * 1.3 + (1 - intro) * .6 + this.charge * 5); gl.uniform1f(u.uIntro, intro);
+    gl.uniform1f(u.uGS, gs); gl.uniform1f(u.uNS, ns);
+    const ot = performance.now() / 1000 * (this.reduced ? 0 : 1), br = Math.sin(ot * .9), sw = Math.sin(ot * .35);
+    const heroOn = route < 0 && k === 0 && intro >= 1, fT = heroOn && this.mouse.down ? 1 : 0;
+    const fuse0 = this.fuse || 0; this.fuse = fuse0 + (fT - fuse0) * (1 - Math.exp(-dt * (fT ? 1.6 : 3.2)));
+    if (fuse0 > .55 && !fT && !this.relT) { this.relT = 1; this.burst = Math.max(this.burst, .55); } if (fT) this.relT = 0;
+    if (!this.nmT || (this.fc2 = (this.fc2 || 0) + 1) % 30 === 0) { const h1 = this.$('[data-name]'); if (h1) this.nmT = h1.getBoundingClientRect().top + scrollY; }
+    const VH = innerHeight || 1, pyW = py => (1 - 2 * py / VH) * hh, bTop = pyW(mob ? 70 : 84), bBot = pyW(Math.max((this.nmT || VH * .6) - 28, VH * .3));
+    const bandC = (bTop + bBot) / 2, bandH = Math.max(.05, (bTop - bBot) / 2);
+    const base = mob ? Math.min(hw * .26, hh * .16, bandH / 1.9) : Math.min(hh * .25, hw * .17, bandH / 2.05);
+    const mid = mob ? [0, bandC, -1] : [hw * .06, bandC, -.6], sep = (mob ? hw * 1.05 : Math.min(hw * 1.15, base * 5.4)) * (1 - this.fuse * .82);
+    const ang = -.2 + sw * .12, odx = Math.cos(ang) * sep / 2, ody = Math.sin(ang) * sep / 2, odz = Math.sin(ot * .35 + 1.2) * sep * .12;
+    const hcv = [mid[0] - odx, mid[1] - ody, mid[2] + odz], hc2 = [mid[0] + odx, mid[1] + ody, mid[2] - odz];
+    const hrv = base * (1 + br * .07), hr2 = base * .72 * (1 - br * .1);
+    this.hc = hcv; this.hr = hrv; this.hc2 = hc2; this.hr2v = hr2; this.mid2 = [(hcv[0] + hc2[0]) / 2, (hcv[1] + hc2[1]) / 2, (hcv[2] + hc2[2]) / 2]; this.hr2b = Math.max(hrv, hr2);
+    gl.uniform3fv(u.uHC2, hc2); gl.uniform1f(u.uHR2, hr2); const mxw = this.cnx * hw, myw = this.cny * hh, pd = Math.hypot(mxw - mid[0], myw - mid[1]) / (sep + base * 2);
+    this.pw = (this.pw || 0) + ((this.mouse.has && heroOn ? Math.max(0, 1 - pd) : 0) - (this.pw || 0)) * .08;
+    gl.uniform3fv(u.uPull, [mxw, myw, mid[2]]); gl.uniform1f(u.uPw, this.pw); gl.uniform1f(u.uFuse, this.fuse);
+    gl.uniform1f(u.uEx, Math.max(0, br) * .6 + this.charge * 2 + this.pw * .8 + this.fuse * 2.2);
+    gl.uniform3fv(u.uHC, hcv); bt(4, this.ghTex, u.uGh); gl.uniform1f(u.uHR, hrv);
+    gl.uniform3fv(u.uCamR, cam.R); gl.uniform3fv(u.uCamU, cam.U); gl.uniform3fv(u.uGC, gc); gl.uniform3fv(u.uNC, nc); gl.uniform3fv(u.uBC, this.ctr);
+    gl.uniform2f(u.uCur, this.cnx, this.cny); gl.uniformMatrix4fv(u.uVP, false, cam.VP);
+    gl.bindVertexArray(this.vaoQ); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.pi = 1 - this.pi;
+
+    const sc = this.scr, R2 = this.Pren, ur = R2.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sc.f); gl.viewport(0, 0, this.W, this.H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(R2.p);
+    bt(0, dst.p, ur.uPos); bt(1, dst.v, ur.uVel);
+    gl.uniform1i(ur.uS, this.S); gl.uniformMatrix4fv(ur.uVP, false, cam.VP);
+    gl.uniform1f(ur.uPx, 1.25 * this.dpr); gl.uniform1f(ur.uFocus, cam.dist); gl.uniform1f(ur.uDof, mob ? .05 : .07);
+    const AL = [1, .32, .4, .55, 1.8, .95, 1.15], al = route >= 0 ? .32 : AL[k] + (AL[k2] - AL[k]) * w;
+    gl.uniform1f(ur.uAl, al * .05 * Math.min(3, Math.sqrt(1048576 / Nn)) / Math.sqrt(this.dpr));
+    gl.uniform3fv(ur.uAcc, this.hex(this.props.accent));
+    const ph = ((t + 1.5) % 6.5) / 2.6;
+    gl.uniform1f(ur.uScan, ph < 1 ? -hw * 1.15 + ph * hw * 2.3 : 999);
+    gl.uniform1f(ur.uHero, route < 0 && k === 0 && intro >= 1 && !this.reduced ? 1 - w : 0);
+    gl.bindVertexArray(this.vaoP); gl.drawArrays(gl.POINTS, 0, Nn);
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(this.vaoQ);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sc.fa); gl.viewport(0, 0, sc.qw, sc.qh); gl.useProgram(this.Pdn.p);
+    bt(0, sc.t, this.Pdn.u.uT); gl.uniform2f(this.Pdn.u.uTx, 1 / this.W, 1 / this.H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.useProgram(this.Pbl.p);
+    [[1, 0], [0, 1], [2, 0], [0, 2]].forEach(([dx, dy2], i) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, i % 2 ? sc.fa : sc.fb); bt(0, i % 2 ? sc.b : sc.a, this.Pbl.u.uT);
+      gl.uniform2f(this.Pbl.u.uD, dx / sc.qw, dy2 / sc.qh); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.useProgram(this.Pcp.p);
+    bt(0, sc.t, this.Pcp.u.uS); bt(1, sc.a, this.Pcp.u.uB); gl.uniform1f(this.Pcp.u.uT, t); gl.uniform1f(this.Pcp.u.uExp, 1.15);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    this.callouts(cam, tt, route < 0 && k === 0 && !mob ? (S[0] ? S[0].vis : 0) * intro : 0);
+    this.labels = this.labels || this.$$('[data-ck]');
+    const wl = route < 0 ? sm(2.5, 2.85, g) * (1 - sm(3.25, 3.55, g)) : 0;
+    this.labels.forEach((el, i) => {
+      if (wl <= .001) { if (el.style.opacity !== '0') el.style.opacity = '0'; return; }
+      const p = this.project(cam.VP, [-7.5 + i * 3, .42, 0]);
+      const f = sm(-.05, .18, p.x / innerWidth) * (1 - sm(.78, .98, p.x / innerWidth));
+      const lx = mob ? Math.min(Math.max(p.x - 18, 12), innerWidth - 228) : p.x - 18;
+      el.style.transform = `translate(${lx.toFixed(1)}px,${(p.y - 14).toFixed(1)}px) translateY(-100%)`;
+      el.style.opacity = (p.w > 0 ? wl * f : 0).toFixed(3);
+    });
+
+    const pf = this.perf; this.fpsA += (1 / Math.max(dt, .001) - this.fpsA) * .05;
+    if (pf.warm > 0) pf.warm--; else { pf.acc += dt; pf.n++;
+      if (pf.n >= 45) { const avg = pf.acc / pf.n; pf.acc = 0; pf.n = 0;
+        if (avg > .02 && this.li > 0) { this.li--; this.S = this.LAD[this.li]; pf.warm = 60; pf.good = 0; }
+        else if (avg < .0125 && this.li < this.LAD.length - 1) { if (++pf.good >= 3) { this.li++; this.S = this.LAD[this.li]; pf.warm = 60; pf.good = 0; } }
+        else pf.good = 0; } }
+    if (fr % 15 === 0) {
+      const ro = this.$('[data-ro]'); if (ro) ro.textContent = `${Nn.toLocaleString('en-US')} particles · ${Math.round(this.fpsA)} fps`;
+      const si = this.$('[data-si]'), act = route >= 0 ? 1 : (w > .5 ? k2 : k); if (si) si.textContent = route >= 0 ? `Case ${String(route + 1).padStart(2, '0')} / 04` : `0${act + 1} / 07 · ${this.NAMES[act]}`;
+    }
+  }
+  ghVals() {
+    const g = this.gh, fmt = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    if (!g) {
+      const e = this.state.ghErr;
+      return { ghHead: e ? 'Shipping in public, every week.' : 'Reading commit history…', ghActive: '—', ghLongest: '—', ghCurrent: '—', ghBest: '—', ghShort: '—', orbCap: 'Hold to fuse', ghCells: [], ghRange: e ? 'Live data unavailable right now' : 'Fetching…', ghAria: 'GitHub contribution calendar', ghLine: 'github.com/Vatsa10' };
+    }
+    const lv = c => c === 0 ? 0 : Math.min(4, 1 + Math.floor(Math.sqrt(c / g.max) * 3.999));
+    const BG = ['rgba(244,243,240,.07)', 'rgba(244,243,240,.28)', 'rgba(244,243,240,.5)', 'rgba(244,243,240,.75)', '#f4f3f0'];
+    const pad = Array.from({ length: g.off }, () => ({ t: '', bg: 'transparent' }));
+    return {
+      ghHead: g.total.toLocaleString('en-US') + ' contributions this year. All of it in the open.',
+      ghActive: String(g.active), ghLongest: g.longest + 'd', ghCurrent: g.cur + 'd', ghBest: String(g.best.count),
+      ghCells: pad.concat(g.cells.map(c => ({ t: c.count + ' contribution' + (c.count === 1 ? '' : 's') + ' · ' + fmt(c.date), bg: c.date === g.best.date ? '#ff6a3d' : BG[lv(c.count)] }))),
+      ghRange: fmt(g.from) + ' → ' + fmt(g.to) + ' · best day ' + fmt(g.best.date),
+      ghAria: g.total + ' GitHub contributions in the last year; longest streak ' + g.longest + ' days.',
+      ghLine: g.total.toLocaleString('en-US') + ' commits · 12 mo', ghShort: g.total.toLocaleString('en-US') + ' · ' + g.longest + 'd streak', orbCap: 'Hold to fuse'
+    };
+  }
+  callouts(cam, t, vis) {
+    if (!this.clRoot) { this.clRoot = this.$('[data-callouts]'); this.cap = this.clRoot && this.clRoot.querySelector('[data-cap]'); if (!this.clRoot) return; }
+    this.clRoot.style.opacity = (vis * (1 - (this.fuse || 0))).toFixed(3); if (vis < .01 || !this.hc || !this.cap) return;
+    const W = innerWidth, cw = this.cap.offsetWidth, ch = this.cap.offsetHeight || 10;
+    this.h1 = this.h1 || this.$('[data-name]'); const nameTop = this.h1 ? this.h1.getBoundingClientRect().top : innerHeight;
+    const B = this.hc2 || this.hc, rB = this.hr2v || this.hr, cB = this.project(cam.VP, B), eB = this.project(cam.VP, [B[0] + rB * 1.45, B[1], B[2]]);
+    let x = eB.x + 16, y = cB.y - ch / 2;
+    if (x + cw > W - 16) { const tA = this.project(cam.VP, [this.hc[0], this.hc[1] + this.hr * 1.3, this.hc[2]]), cA = this.project(cam.VP, this.hc); x = Math.min(Math.max(cA.x - cw / 2, 16), W - cw - 16); y = tA.y - ch - 12; }
+    y = Math.min(Math.max(78, y), nameTop - ch - 16);
+    this.cap.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  }
+  heroHud(t, on) {
+    if (!this.cue) { this.cue = this.$('[data-cue]'); this.curTxt = this.$('[data-cur]'); this.dot = this.$('[data-livedot]'); }
+    if (this.cue && !this.reduced) this.cue.style.transform = 'translateY(' + (((t % 1.6) / 1.6) * 38 - 10).toFixed(1) + 'px)';
+    if (this.dot) this.dot.style.opacity = (Math.sin(t * 4) > 0 ? 1 : .25).toString();
+    if (on && this.curTxt && this.mouse.has) this.curTxt.textContent = 'x ' + this.cnx.toFixed(2) + ' · y ' + this.cny.toFixed(2);
+  }
+  pushLog() {
+    const box = this.$('[data-loglines]'), log = this.$('[data-log]'); if (!box || !log) return;
+    const wide = innerWidth >= 1100 && this.state.route < 0; log.style.display = wide ? 'flex' : 'none'; if (!wide || scrollY > innerHeight) return;
+    const L = this.LOG, i = (this.li2 = ((this.li2 ?? -1) + 1) % L.length), el = document.createElement('div');
+    const ts = ((performance.now() - (this.t0 || 0)) / 1000).toFixed(1).padStart(5, '0');
+    el.style.cssText = 'display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;white-space:nowrap;transition:opacity .6s,transform .6s cubic-bezier(.16,1,.3,1);opacity:0;transform:translateY(6px)';
+    el.innerHTML = '<span style="color:#5d5b57">' + ts + '</span><span style="color:#c9c6c0;overflow:hidden;text-overflow:ellipsis"></span><span style="color:' + (L[i][2] ? '#ff6a3d' : '#8e8b86') + '">' + L[i][1] + '</span>';
+    box.appendChild(el);
+    const tx = el.children[1], full = L[i][0]; let n = 0;
+    const type = () => { if (this.dead) return; n += 2; tx.textContent = full.slice(0, n); if (n < full.length) requestAnimationFrame(type); };
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'none'; type(); });
+    while (box.children.length > 8) box.removeChild(box.firstChild);
+    [...box.children].forEach((c, j, a) => { if (c !== el) c.style.opacity = String(.25 + .75 * (j + 1) / a.length); });
+  }
+  scramble(el) {
+    if (!el || this.reduced) return; const orig = el.textContent, ch = 'abcdefghijklmnopqrstuvwxyz—/·01', t0 = performance.now();
+    const f = () => { if (this.dead) return; const p = Math.min(1, (performance.now() - t0) / 900), n = Math.floor(p * orig.length);
+      el.textContent = orig.slice(0, n) + orig.slice(n).replace(/[^\s]/g, () => ch[Math.floor(Math.random() * ch.length)]); if (p < 1) requestAnimationFrame(f); else el.textContent = orig; };
+    f();
+  }
+  LOG = [
+    ['load vatsa-joshi.safetensors', 'ok'], ['particles.alloc 1,048,576', 'gpu'], ['eval_harness routing 48/48', 'pass', 1], ['vera.query cost', '15p'],
+    ['bharatlaw.extract 8M docs', '25×', 1], ['minibooks writer⇄critic', 'r3'], ['grounding: untraceable cites', 'drop'], ['lora.adapter r=16 α=32', 'ok'],
+    ['plan_evals', '15/15', 1], ['aethonix.memory reconcile', 'nightly'], ['ungrounded answers', '0', 1], ['status', 'let’s connect']
+  ];
+  doShatter() { if (this.state.shattered) return; this.charge = 0; this.burst = 1; this.setState({ shattered: true }); }
+
+  renderVals() {
+    const route = this.state.route, cs0 = this.CASES[Math.max(0, route)], nx = this.CASES[(Math.max(0, route) + 1) % 4];
+    const cs = { ...cs0, n: String(Math.max(0, route) + 1).padStart(2, '0'), steps: cs0.steps.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0') })), nextSlug: nx.slug, nextTitle: nx.title };
+    const go = i => e => this.goto(i, e);
+    return {
+      rootRef: this.rootRef, canvasRef: this.canvasRef, time: this.state.time,
+      go0: go(0), go1: go(1), go2: go(2), go3: go(3), go4: go(4), go5: go(6),
+      toggleMenu: () => this.setMenu(!this.menuOpen), mclose: () => this.setMenu(false),
+      ...Object.fromEntries([1, 2, 3, 4, 6].map((k, i) => ['mgo' + (i + 1), e => { e && e.preventDefault(); this.setMenu(false); setTimeout(() => this.goto(k), 0); }])),
+      inCase: route >= 0, notCase: route < 0, cs,
+      ...this.ghVals(), ...this.osVals(),
+      closeCase: e => { e && e.preventDefault(); location.hash = ''; },
+      nextCase: e => { e && e.preventDefault(); location.hash = '#/work/' + nx.slug; },
+      shattered: this.state.shattered, notShattered: !this.state.shattered,
+      shatter: () => this.doShatter(),
+      rebuild: () => { this.charge = 0; this.burst = .6; this.setState({ shattered: false }); },
+      work: this.CASES.map((c, i) => ({ slug: c.slug, n: String(i + 1).padStart(2, '0'), title: c.title, org: c.org.split(' · ')[0], line: c.line, mv: c.mv, ml: c.ml,
+        open: e => { e.preventDefault(); location.hash = '#/work/' + c.slug; },
+        enter: () => { if (!this.mobile) this.hover = i; }, leave: () => { this.hover = -1; } })),
+      ckpts: [
+        { when: '2025', org: 'Internships', role: 'Hiraeth · Prodigal AI · Sparks To Ideas', note: 'Full stack, deep learning, applied ML.' },
+        { when: 'Jun 2025 – Jul 2026', org: 'ASU × Navrachana', role: 'AI Engineer (Research)', note: 'Grounded health assistant: QLoRA, hallucination evals, red-teaming.' },
+        { when: 'Jan – May 2026', org: 'Promact · BharatLaw.ai', role: 'Software Engineer Trainee (AI)', note: '7-stage pipeline → 2 calls; 25× cheaper over 8M judgments.' },
+        { when: 'Apr – Jun 2026', org: 'Maaya AI', role: 'Founding AI Engineer', note: 'Agent memory and retrieval; LoRA-tuned embeddings and reranker.' },
+        { when: 'Jun 2026 – now', org: 'Starborn', role: 'Founding Engineer (Contract)', note: 'Minibooks: a Writer ⇄ Critic multi-agent book engine.' },
+        { when: 'Jun 2026 – now', org: 'Optivus Technologies', role: 'AI Engineer · first hire', note: 'Veritas for 2,000 users; Vera agent at ~15 paise/query.' }
+      ],
+      roles: [
+        { org: 'Optivus Technologies', role: 'AI Engineer', when: 'Jun 2026 – now' },
+        { org: 'Starborn', role: 'Founding Engineer', when: 'Jun 2026 – now' },
+        { org: 'Maaya AI', role: 'Founding AI Engineer', when: 'Apr – Jun 2026' },
+        { org: 'Promact (BharatLaw.ai)', role: 'SWE Trainee (AI)', when: 'Jan – May 2026' },
+        { org: 'ASU × Navrachana', role: 'AI Engineer (Research)', when: 'Jun 2025 – Jul 2026' },
+        { org: 'Hiraeth · Prodigal AI · Sparks To Ideas', role: 'Internships', when: '2025' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
