@@ -486,7 +486,11 @@ class Component extends DCLogic {
     const cv = this.canvasRef.current; if (!cv) return;
     try {
       const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-      if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 float render targets unavailable');
+      if (!gl) throw new Error('no webgl2');
+      // many phone GPUs only render to half floats: fall back to RGBA16F sim targets (~2px precision, still looks right)
+      const f32 = !!gl.getExtension('EXT_color_buffer_float'), f16 = f32 || !!gl.getExtension('EXT_color_buffer_half_float');
+      if (!f16) throw new Error('no float render targets');
+      if (!this.onLost) { this.onLost = e => { e.preventDefault(); this.lost = true; }; this.onRestored = () => { this.lost = false; cancelAnimationFrame(this.raf); this.scr = null; this.initGL(); }; cv.addEventListener('webglcontextlost', this.onLost); cv.addEventListener('webglcontextrestored', this.onRestored); }
       this.gl = gl;
       const MX = this.MAX = this.mobile ? 512 : 1024;
       this.LAD = [256, 362, 512, 724, 1024].filter(v => v <= MX); this.li = this.LAD.length - 1; this.S = this.LAD[this.li];
@@ -618,7 +622,9 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
       this.fbo = texs => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); texs.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(texs.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer incomplete'); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; };
       const N = MX * MX, pd = new Float32Array(N * 4), vd = new Float32Array(N * 4);
       for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u), r = .02 + Math.random() * .12, sp = 9 + Math.random() * 16; vd[i * 4] = s * Math.cos(th) * sp; vd[i * 4 + 1] = u * sp * .7; vd[i * 4 + 2] = s * Math.sin(th) * sp; pd[i * 4] = s * Math.cos(th) * r; pd[i * 4 + 1] = u * r * .7; pd[i * 4 + 2] = s * Math.sin(th) * r - 4; pd[i * 4 + 3] = 1; }
-      this.sim = [0, 1].map(() => { const p = this.tex(MX, MX, gl.RGBA32F, gl.FLOAT, pd, gl.NEAREST), v = this.tex(MX, MX, gl.RGBA32F, gl.FLOAT, vd, gl.NEAREST); return { p, v, f: this.fbo([p, v]) }; });
+      const mkSim = fmt => [0, 1].map(() => { const p = this.tex(MX, MX, fmt, gl.FLOAT, pd, gl.NEAREST), v = this.tex(MX, MX, fmt, gl.FLOAT, vd, gl.NEAREST); return { p, v, f: this.fbo([p, v]) }; });
+      // some drivers expose the float extension but still reject 32F MRT framebuffers
+      try { if (!f32) throw 0; this.sim = mkSim(gl.RGBA32F); this.simFmt = '32f'; } catch (e) { this.sim = mkSim(gl.RGBA16F); this.simFmt = '16f'; }
       this.pi = 0;
       this.nameTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.nameN = 1;
       this.mailTex = this.tex(256, 256, gl.RGBA32F, gl.FLOAT, new Float32Array(256 * 256 * 4), gl.NEAREST); this.mailN = 1;
@@ -629,13 +635,25 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
       this.applyGLText();
       this.eye = [0, 0, 10]; this.ctr = [0, 0, 0];
       this.t0 = performance.now(); this.perf = { n: 0, acc: 0, warm: 90, good: 0 }; this.fpsA = 60;
-      let last = performance.now(), fr = 0;
-      const loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; try { this.step(dt, now / 1000, fr++); } catch (e) { if (!this.errLogged) { this.errLogged = true; console.warn('[vj] frame error: ' + String(e && e.stack)); } } };
-      this.raf = requestAnimationFrame(loop);
+      this.startLoop();
     } catch (e) {
-      console.warn('[vj] particle field disabled: ' + String(e && e.message)); this.gl = null;
-      const ro = this.$('[data-ro]'); if (ro) ro.textContent = 'static mode';
+      this.staticMode(e);
+      this.startLoop();
     }
+  }
+  // the loop also drives the DOM side (section fades, work rows, labels), so it runs even without WebGL
+  startLoop() {
+    cancelAnimationFrame(this.raf);
+    let last = performance.now(), fr = 0;
+    const loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(loop); if (this.lost) return; const dt = Math.min(.05, (now - last) / 1000); last = now; try { this.step(dt, now / 1000, fr++); } catch (e) { if (this.gl) this.staticMode(e); else if (!this.errLogged) { this.errLogged = true; console.warn('[vj] frame error: ' + String(e && e.stack)); } } };
+    this.raf = requestAnimationFrame(loop);
+  }
+  staticMode(e) {
+    const msg = String(e && e.message || e).split('\n')[0].slice(0, 60);
+    console.warn('[vj] particle field disabled: ' + String(e && (e.stack || e.message)));
+    this.gl = null; this.t0 = this.t0 || performance.now();
+    this.$$('[data-name],[data-mail]').forEach(el => { el.style.color = ''; });
+    const ro = this.$('[data-ro]'); if (ro) ro.textContent = 'static mode · ' + msg;
   }
   resizeGL() {
     const gl = this.gl; if (!gl) return;
