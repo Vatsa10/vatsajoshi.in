@@ -54,6 +54,8 @@ a:hover{color:#ff6a3d}
 <a href="#s5" onClick="{{ go5 }}">Contact</a>
 </nav>
 <div style="pointer-events:auto;justify-self:end;display:flex;gap:8px;align-items:center">
+<a data-soc="1" href="https://github.com/Vatsa10" target="_blank" rel="noopener" aria-label="GitHub" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(244,243,240,.22);background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f4f3f0" style-hover="border-color:#ff6a3d;color:#ff6a3d"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a>
+<a data-soc="1" href="https://www.linkedin.com/in/vatsa-joshi" target="_blank" rel="noopener" aria-label="LinkedIn" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(244,243,240,.22);background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f4f3f0" style-hover="border-color:#ff6a3d;color:#ff6a3d"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45z"></path></svg></a>
 <a data-res="1" href="assets/Vatsa_Joshi_Resume.pdf" download="Vatsa_Joshi_Resume.pdf" style="white-space:nowrap;flex-shrink:0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(244,243,240,.22);border-radius:999px;padding:10px 14px" style-hover="border-color:#ff6a3d;color:#ff6a3d">Résumé ↓</a>
 <button data-mbtn="1" onClick="{{ toggleMenu }}" aria-label="Open menu" aria-expanded="false" style="white-space:nowrap;flex-shrink:0;display:none;align-items:center;gap:10px;height:44px;padding:0 16px 0 18px;border-radius:999px;border:1px solid rgba(244,243,240,.22);background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f4f3f0;font:400 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><span data-mlab="1">Menu</span><span style="position:relative;width:14px;height:8px;display:block"><span data-mb1="1" style="position:absolute;left:0;top:0;width:14px;height:1px;background:#f4f3f0;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)"></span><span data-mb2="1" style="position:absolute;left:0;bottom:0;width:14px;height:1px;background:#ff6a3d;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)"></span></span></button>
 </div>
@@ -403,6 +405,8 @@ class Component extends DCLogic {
     const nav = this.$('[data-nav]'); if (nav) nav.style.display = n ? 'none' : 'flex';
     const og = this.$('[data-osgrid]'); if (og) og.style.gridTemplateColumns = innerWidth < 1100 ? 'minmax(0,1fr)' : 'minmax(0,640px) minmax(0,440px)';
     const osr = this.$('[data-osr]'); if (osr) osr.style.display = innerHeight < 640 && innerWidth < 1100 ? 'none' : 'flex';
+    // social buttons match the pill beside them: 44px touch targets next to Menu on phones, 34px next to Résumé on desktop
+    this.$$('[data-soc]').forEach(el => { el.style.width = el.style.height = n ? '44px' : '34px'; });
     const mb = this.$('[data-mbtn]'), rs = this.$('[data-res]'); if (mb) mb.style.display = n ? 'flex' : 'none'; if (rs) rs.style.display = n ? 'none' : '';
     if (!n && this.menuOpen) this.setMenu(false);
     const h = this.$('[data-hdr]'); if (h) h.style.gridTemplateColumns = n ? 'minmax(0,1fr) auto' : 'minmax(0,1fr) auto minmax(0,1fr)';
@@ -621,7 +625,7 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
       this.tex = (w, h, ifmt, type, data, filt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, gl.RGBA, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
       this.fbo = texs => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); texs.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(texs.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer incomplete'); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; };
       const N = MX * MX, pd = new Float32Array(N * 4), vd = new Float32Array(N * 4);
-      for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u), r = .02 + Math.random() * .12, sp = 9 + Math.random() * 16; vd[i * 4] = s * Math.cos(th) * sp; vd[i * 4 + 1] = u * sp * .7; vd[i * 4 + 2] = s * Math.sin(th) * sp; pd[i * 4] = s * Math.cos(th) * r; pd[i * 4 + 1] = u * r * .7; pd[i * 4 + 2] = s * Math.sin(th) * r - 4; pd[i * 4 + 3] = 1; }
+      for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, s = Math.sqrt(1 - u * u), r = .02 + Math.random() * .12, sp = this.reduced ? 0 : 9 + Math.random() * 16; vd[i * 4] = s * Math.cos(th) * sp; vd[i * 4 + 1] = u * sp * .7; vd[i * 4 + 2] = s * Math.sin(th) * sp; pd[i * 4] = s * Math.cos(th) * r; pd[i * 4 + 1] = u * r * .7; pd[i * 4 + 2] = s * Math.sin(th) * r - 4; pd[i * 4 + 3] = 1; }
       const mkSim = fmt => [0, 1].map(() => { const p = this.tex(MX, MX, fmt, gl.FLOAT, pd, gl.NEAREST), v = this.tex(MX, MX, fmt, gl.FLOAT, vd, gl.NEAREST); return { p, v, f: this.fbo([p, v]) }; });
       // some drivers expose the float extension but still reject 32F MRT framebuffers
       try { if (!f32 || this.force16) throw 0; this.sim = mkSim(gl.RGBA32F); this.simFmt = '32f'; } catch (e) { this.sim = mkSim(gl.RGBA16F); this.simFmt = '16f'; }
@@ -832,7 +836,8 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     }
     const dy = y - this.lastY; this.lastY = y; this.vel += (dy - this.vel) * .12;
     const vn = this.reduced ? 0 : Math.min(1, Math.abs(this.vel) / 60);
-    const intro = this.reduced ? 1 : Math.min(1, (performance.now() - this.t0) / 1500);
+    // reduced motion = calm, not frozen: no intro burst, scroll jitter or scramble, but shapes still drift, rotate and glide
+    const intro = Math.min(1, (performance.now() - this.t0) / 1500), calm = this.reduced ? .5 : 1;
     const wp = Math.max(0, Math.min(3.999, ((S[1] ? S[1].ls : 0) - .1) / .6 * 4)), wi = Math.floor(wp), wf = wp - wi;
     const sg = wi >= 3 ? 3 : wi + sm(.6, 1, wf);
     const gT = route >= 0 ? this.CASES[route].glyph : (this.hover >= 0 ? this.hover : sg);
@@ -869,14 +874,14 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     const E = L(ca.e, cb.e), C = L(ca.c, cb.c);
     const PAR = [.5, .3, 1, 1, .7, 1, 0], pw = route >= 0 ? .3 : PAR[k] + (PAR[k2] - PAR[k]) * w;
     E[0] += this.px * .55 * pw; E[1] += this.py * .32 * pw;
-    const ec = this.reduced ? 1 : 1 - Math.exp(-dt * 3);
+    const ec = 1 - Math.exp(-dt * 3);
     for (let j = 0; j < 3; j++) { this.eye[j] += (E[j] - this.eye[j]) * ec; this.ctr[j] += (C[j] - this.ctr[j]) * ec; }
     const cam = this.mats(this.eye, this.ctr);
 
     const gc = route >= 0 ? (mob ? [0, hh * .5, 0] : [hw * .5, 0, 0]) : (mob ? [0, hh * .42, 0] : [hw * .48, 0, 0]);
     const gs = route >= 0 ? (mob ? hw * .5 : Math.min(1.5, hw * .3)) : (mob ? hw * .48 : Math.min(1.3, hw * .27));
     const nc = mob ? [0, 1.6, 0] : [1.8, 0, 0], ns = mob ? .42 : .85;
-    const Nn = this.S * this.S, tt = this.reduced ? 0 : t;
+    const Nn = this.S * this.S, tt = t * calm;
 
     gl.disable(gl.BLEND);
     const src = this.sim[this.pi], dst = this.sim[1 - this.pi], P = this.Psim, u = P.u;
@@ -887,11 +892,11 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     bt(4, this.ghTex, u.uGh); gl.uniform1i(u.uCells, this.ghCells || 371);
     const cS = S[4], rT = cS ? sm(-.05, .4, cS.ls) : 1; this.rise = (this.rise ?? 0) + (rT - (this.rise ?? 0)) * (1 - Math.exp(-dt * 6)); gl.uniform1f(u.uRise, route >= 0 ? 1 : this.rise);
     gl.uniform1f(u.uT, tt); gl.uniform1f(u.uDt, Math.min(dt, 1 / 30)); gl.uniform1f(u.uW, w); gl.uniform1f(u.uGlyph, Math.min(3, Math.max(0, this.glyph)));
-    gl.uniform1f(u.uChaos, this.charge); gl.uniform1f(u.uBurst, this.burst); gl.uniform1f(u.uDiv, this.div); gl.uniform1f(u.uSwirl, this.reduced ? 0 : this.swirl);
-    gl.uniform1f(u.uAspect, A); gl.uniform1f(u.uReduced, this.reduced ? 1 : 0); gl.uniform1f(u.uK, 26);
+    gl.uniform1f(u.uChaos, this.charge); gl.uniform1f(u.uBurst, this.burst); gl.uniform1f(u.uDiv, this.div); gl.uniform1f(u.uSwirl, this.swirl * (this.reduced ? .4 : 1));
+    gl.uniform1f(u.uAspect, A); gl.uniform1f(u.uReduced, 0); gl.uniform1f(u.uK, 26);
     gl.uniform1f(u.uNoise, .16 + vn * 1.3 + (1 - intro) * .6 + this.charge * 5); gl.uniform1f(u.uIntro, intro);
     gl.uniform1f(u.uGS, gs); gl.uniform1f(u.uNS, ns);
-    const ot = performance.now() / 1000 * (this.reduced ? 0 : 1), br = Math.sin(ot * .9), sw = Math.sin(ot * .35);
+    const ot = performance.now() / 1000 * calm, br = Math.sin(ot * .9), sw = Math.sin(ot * .35);
     const heroOn = route < 0 && k === 0 && intro >= 1, fT = heroOn && this.mouse.down ? 1 : 0;
     const fuse0 = this.fuse || 0; this.fuse = fuse0 + (fT - fuse0) * (1 - Math.exp(-dt * (fT ? 1.6 : 3.2)));
     if (fuse0 > .55 && !fT && !this.relT) { this.relT = 1; this.burst = Math.max(this.burst, .55); } if (fT) this.relT = 0;
@@ -925,7 +930,7 @@ void main(){vec3 c=texture(uS,vUv).rgb+texture(uB,vUv).rgb*.5;c=1.-exp(-c*uExp);
     gl.uniform3fv(ur.uAcc, this.hex(this.props.accent));
     const ph = ((t + 1.5) % 6.5) / 2.6;
     gl.uniform1f(ur.uScan, ph < 1 ? -hw * 1.15 + ph * hw * 2.3 : 999);
-    gl.uniform1f(ur.uHero, route < 0 && k === 0 && intro >= 1 && !this.reduced ? 1 - w : 0);
+    gl.uniform1f(ur.uHero, route < 0 && k === 0 && intro >= 1 ? 1 - w : 0);
     gl.bindVertexArray(this.vaoP); gl.drawArrays(gl.POINTS, 0, Nn);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(this.vaoQ);
