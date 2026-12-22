@@ -1,0 +1,55 @@
+# Vatsa Joshi
+
+> Vatsa Joshi is an applied AI engineer. He builds tool-calling AI agents, the retrieval behind them and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
+
+Website: https://www.vatsajoshi.in/
+LinkedIn: https://www.linkedin.com/in/vatsa-joshi
+GitHub: https://github.com/Vatsa10
+Resume: https://www.vatsajoshi.in/assets/Vatsa_Joshi_Resume.pdf
+
+## Projects
+
+- Vera: 96 tools in one marketing AI assistant. Details: TypeScript, OpenAI Agents SDK, MongoDB.
+- Legal case platform: 99.4% of AI-read document values correct. Details: Next.js, Postgres, pgvector, OCR.
+- Aethonix: 83/100 real questions answered with sources by a company-chat agent. Details: Python, FastAPI, OpenSearch.
+- Tabl: 680 ms personalised restaurant menu, in production. Details: Next.js, Supabase, pgvector.
+- Canary: 47→61 of 95 leads captured in a chat-widget eval. Details: Express, OpenAI Responses API.
+- FlowFin: 359/359 backend tests on an accounts platform. Details: Express, Prisma, Postgres.
+- Minibooks: 23 books behind a cited book-writing engine. Details: BAML, Claude, Supabase.
+- BharatLaw.ai: 8M judgments, 25x cheaper to process. Details: LLM pipelines.
+- claude-multimodel: 2,000+ npm downloads. Details: Node CLI, open source.
+- Pointer: <0.6 s per decision, voice-driven Windows agent. Details: Rust.
+- memori: 227 tests on an agent memory system. Details: LoCoMo, LongMemEval.
+- Hisaab: 4 delivery apps in one spend tracker. Details: Read-only tracker.
+
+## Experience
+
+- Optivus Technologies (Jun 2026 to now): Founding AI Engineer. Agents, evals, document AI and retrieval for marketing, legal and restaurant products.
+- Starborn (Jun 2026 to now): Founding Engineer, contract. Parenting platform and a multi-agent book engine with cited answers.
+- Maaya AI (Apr to Jun 2026): Founding AI Engineer. Agent memory and retrieval, recall evals with regression gates.
+- Promact (Jan to May 2026): Software Engineer Trainee, AI. Legal AI tools used by 50 to 60 law firms.
+- ASU and Navrachana University (Jun 2025 to Jul 2026): AI Engineer, research. A grounded health assistant with hallucination evals and red-teaming.
+- Internships (2025): Hiraeth Tech, Prodigal AI, Sparks To Ideas.
+- Navrachana University (2022 to 2026): B.Tech, Computer Science. IEEE Xplore paper on deepfake detection.
+
+## Common questions
+
+### Who is Vatsa Joshi?
+
+Vatsa Joshi is an applied AI engineer. He builds tool-calling AI agents, the retrieval behind them and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
+
+### What does Vatsa Joshi specialise in?
+
+AI agents, eval design, retrieval (RAG and hybrid search), document AI, and making AI cheaper and faster to run. He works mainly in TypeScript, Python and Postgres.
+
+### What has he built?
+
+Twelve products and projects are on this page. They include Vera, a marketing AI assistant with 96 tools; a legal case platform where 99.4% of AI-read values were correct on internal test sets; Tabl, a personalised restaurant menu in production; and claude-multimodel, an open-source tool with over 2,000 npm downloads.
+
+### How does he prove that an AI agent works?
+
+With golden sets, blind comparisons and red-team tests. In one blind test over 40 conversations, an agent he rebuilt won 33, tied 7 and lost none against the system it replaced.
+
+### How can I contact Vatsa Joshi?
+
+Message him on LinkedIn at linkedin.com/in/vatsa-joshi, or see his code on GitHub at github.com/Vatsa10. His resume is linked below.
