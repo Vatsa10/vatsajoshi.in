@@ -3,6 +3,7 @@
 > Vatsa Joshi is an applied AI engineer. He builds tool-calling AI agents, the retrieval behind them and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
 
 Website: https://www.vatsajoshi.in/
+Email: vatsajoshi2@gmail.com
 LinkedIn: https://www.linkedin.com/in/vatsa-joshi
 GitHub: https://github.com/Vatsa10
 Resume: https://www.vatsajoshi.in/assets/Vatsa_Joshi_Resume.pdf
@@ -52,4 +53,4 @@ With golden sets, blind comparisons and red-team tests. In one blind test over 4
 
 ### How can I contact Vatsa Joshi?
 
-Message him on LinkedIn at linkedin.com/in/vatsa-joshi, or see his code on GitHub at github.com/Vatsa10. His resume is linked below.
+Email vatsajoshi2@gmail.com, or message him on LinkedIn at linkedin.com/in/vatsa-joshi. See his code on GitHub at github.com/Vatsa10. His resume is linked below.
