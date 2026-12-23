@@ -1,12 +1,37 @@
 {
   "redirects": [
     {
+      "source": "/projects",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/projects.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/experience",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/projects",
+      "source": "/blog/:path*",
       "destination": "/",
       "permanent": false
     }
