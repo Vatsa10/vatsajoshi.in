@@ -1,8 +1,9 @@
 # Vatsa Joshi
 
-> Vatsa Joshi is an applied AI engineer. He builds tool-calling AI agents, the retrieval behind them and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
+> Vatsa Joshi is an applied AI engineer. He takes a client's messy problem to a system people rely on, and proves it with numbers: agents, retrieval, document AI and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
 
 Website: https://www.vatsajoshi.in/
+20-second version: https://www.vatsajoshi.in/brief
 Email: vatsajoshi2@gmail.com
 LinkedIn: https://www.linkedin.com/in/vatsa-joshi
 GitHub: https://github.com/Vatsa10
@@ -19,16 +20,21 @@ Resume: https://www.vatsajoshi.in/assets/Vatsa_Joshi_Resume.pdf
 - Minibooks: 23 books behind a cited book-writing engine. Details: BAML, Claude, Supabase.
 - BharatLaw.ai: 8M judgments, 25x cheaper to process. Details: LLM pipelines.
 - claude-multimodel: 2,000+ npm downloads. Details: Node CLI, open source.
-- Pointer: <0.6 s per decision, voice-driven Windows agent. Details: Rust.
+- Pointer: 60 ms per decision on a local model, for a computer-use agent. Details: Rust.
 - memori: 227 tests on an agent memory system. Details: LoCoMo, LongMemEval.
 - Hisaab: 4 delivery apps in one spend tracker. Details: Read-only tracker.
 
 ## Experience
 
-- Optivus Technologies (Jun 2026 to now): Founding AI Engineer. Agents, evals, document AI and retrieval for marketing, legal and restaurant products.
-- Starborn (Jun 2026 to now): Founding Engineer, contract. Parenting platform and a multi-agent book engine with cited answers.
+- Optivus Technologies (Jun 2026 to now): Founding AI Engineer, first after the founders. Leads client delivery, from scoping with the client to running it after launch.
+- Starborn (Jun 2026 to now): Founding Engineer, contract. A US behavioral-science parenting startup. Builds the core product and its AI systems.
+  - Platform: behavior tracking, rate charts modeled on the Standard Celeration Chart, co-parent accounts and a 12-screen assessment with a scored verdict, reviewed by a behavior scientist.
+  - Minibooks: a multi-agent engine that writes cited 25 to 30 page parenting books and drops any citation that does not trace to evidence.
+  - Cognitive: per-child agents that turn behavior logs into functional-analysis profiles, a course generator with per-claim citation checks, and a clinical moderation agent grounded in AAP and BACB standards.
+  - Guardrailed features: a voice assistant with an output validator, answers from 23 books (14k passages), and a case chat at about $0.0001 per message.
+  - Research: integrating Meta TRIBE v2 for predicted fMRI responses, and exploring EEG and behavioral signals.
 - Maaya AI (Apr to Jun 2026): Founding AI Engineer. Agent memory and retrieval, recall evals with regression gates.
-- Promact (Jan to May 2026): Software Engineer Trainee, AI. Legal AI tools used by 50 to 60 law firms.
+- Promact (Jan to Apr 2026): Software Engineer Trainee, AI. The only AI engineer on a team of 10. Legal AI used by 50 to 60 law firms.
 - ASU and Navrachana University (Jun 2025 to Jul 2026): AI Engineer, research. A grounded health assistant with hallucination evals and red-teaming.
 - Internships (2025): Hiraeth Tech, Prodigal AI, Sparks To Ideas.
 - Navrachana University (2022 to 2026): B.Tech, Computer Science. IEEE Xplore paper on deepfake detection.
@@ -37,7 +43,7 @@ Resume: https://www.vatsajoshi.in/assets/Vatsa_Joshi_Resume.pdf
 
 ### Who is Vatsa Joshi?
 
-Vatsa Joshi is an applied AI engineer. He builds tool-calling AI agents, the retrieval behind them and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
+Vatsa Joshi is an applied AI engineer. He takes a client's messy problem to a system people rely on, and proves it with numbers: agents, retrieval, document AI and the evals that test them. He has held three founding-engineer roles, at Optivus Technologies, Starborn and Maaya AI.
 
 ### What does Vatsa Joshi specialise in?
 
